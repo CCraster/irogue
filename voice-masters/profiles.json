@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "description": "iRogue 20 组角色与系统音色唯一事实源（含 21 份 24kHz 未处理干声母版及校验摘要、角色映射与多音字读音词典）",
+  "ttsModels": {
+    "voice_clone": "Qwen__Qwen3-TTS-12Hz-1.7B-Base",
+    "custom_voice": "Qwen__Qwen3-TTS-12Hz-1.7B-CustomVoice",
+    "voice_design": "Qwen__Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+  },
+  "pronunciationOverrides": {
+    "联调": "连条",
+    "调风扇": "条风扇",
+    "线上 P0 故障": "线上 P 零 故障",
+    "QPS": "Q P S",
+    "DDL": "D D L",
+    "5%": "百分之五",
+    "还在长": "还在涨",
+    "漏锁一行": "漏锁一航",
+    "行锁": "航锁",
+    "战场已满（5/5）": "战场已满。",
+    "——": "，",
+    "……": "，"
+  },
+  "profiles": {
+    "knight": {
+      "engine": "voice_clone",
+      "postFx": "hero_clean",
+      "refWav": "knight.raw.wav",
+      "refSha256": "6fa25cfb735a4d403bb2aa828561400bb4fa8fbefdaa6a89c45f4bd5077f7fd8",
+      "refText": "并发已就绪，跟我下深渊！"
+    },
+    "hero_concurrency": {
+      "engine": "voice_clone",
+      "postFx": "hero_comms",
+      "refWav": "hero_concurrency.raw.wav",
+      "refSha256": "8681649bf7bbe5dac9bb223f43385fd1309872162c7a1cd4fae07db9983484e1",
+      "refText": "集结轻兵，抢占先机。"
+    },
+    "hero_resilience": {
+      "engine": "voice_clone",
+      "postFx": "hero_comms",
+      "refWav": "hero_resilience.raw.wav",
+      "refSha256": "66f7ee8940a8d2f185239d14a3b07d6337d652b305f78382069882037cef5dcd",
+      "refText": "稳住阵线，积蓄反击。"
+    },
+    "hero_ops": {
+      "engine": "voice_clone",
+      "postFx": "hero_comms",
+      "refWav": "hero_ops.raw.wav",
+      "refSha256": "cb2240845d6251e8b73356a5b65fb2f8ecf91367611f230d982504202fb33c5b",
+      "refText": "锁定弱点，精准清场。"
+    },
+    "boss_deadlock": {
+      "engine": "custom_voice",
+      "postFx": "boss_cold",
+      "qwenSpeaker": "uncle_fu"
+    },
+    "boss_partition": {
+      "engine": "voice_clone",
+      "postFx": "boss_twin",
+      "refWav": "boss_partition.raw.wav",
+      "refSha256": "48f459a8389393d84cfdd78ba2f70459c1fd966a960b7db568a57c587018760f",
+      "refText": "两份主权，等一份仲裁。",
+      "intenseRefWav": "boss_partition_intense.raw.wav",
+      "intenseRefSha256": "2619df8e3e585e1aa1bc64a367b4cd79108049e4252d5ea88e9861942b9765b0",
+      "intenseRefText": "这一刻，我们都是主宰！"
+    },
+    "boss_spike": {
+      "engine": "voice_clone",
+      "postFx": "boss_overdrive",
+      "refWav": "boss_spike.raw.wav",
+      "refSha256": "04a7df6ed8c7e14866394f82752ebd7474d91b7864fe220918c29888706f4c21",
+      "refText": "倒计时结束，容量考试开始。",
+      "intenseRefWav": "boss_spike_intense.raw.wav",
+      "intenseRefSha256": "9c1f107fc87cff6efee2da59d183dd69ace57621f8b14afc90384988196957dd",
+      "intenseRefText": "流量翻倍，防线全开！"
+    },
+    "boss_abyss": {
+      "engine": "voice_clone",
+      "postFx": "boss_abyss",
+      "refWav": "boss_abyss.raw.wav",
+      "refSha256": "5b4e07af623c47286d0c4b9dd47b1e77050f774b2a12e63066567a950d761906",
+      "refText": "让我看看，你靠什么活下来。",
+      "intenseRefWav": "boss_abyss_intense.raw.wav",
+      "intenseRefSha256": "a02785ee87572e755a1ab6e917b2af8851e2d2b3be0b81959cd92824e379ca6f",
+      "intenseRefText": "你的战术，我已看透！"
+    },
+    "archetype_glitch": {
+      "engine": "voice_clone",
+      "postFx": "enemy_glitch",
+      "refWav": "archetype_glitch.raw.wav",
+      "refSha256": "a63ed24fdc3aba91c0f005b51797a94546feb2b2792d7f492d55a98105dd3720",
+      "refText": "字段随便填，反正是连条？"
+    },
+    "archetype_tentacles": {
+      "engine": "voice_clone",
+      "postFx": "enemy_dark",
+      "refWav": "archetype_tentacles.raw.wav",
+      "refSha256": "c9c1023af82d3fc8963bb186714f3e81243fe4416821227a48ea1f3148feaeda",
+      "refText": "只要一直等，任务就还活着。"
+    },
+    "archetype_radar": {
+      "engine": "voice_clone",
+      "postFx": "enemy_dark",
+      "refWav": "archetype_radar.raw.wav",
+      "refSha256": "4c16cc3d22b3eb958f2bb2a0b9dffa2ee6109b60b9d85ed909b96fc9870af5c2",
+      "refText": "索引？我喜欢每一行都看一遍。"
+    },
+    "archetype_frost": {
+      "engine": "voice_clone",
+      "postFx": "enemy_frost",
+      "refWav": "archetype_frost.raw.wav",
+      "refSha256": "e6cd9d8e041cf52a4269752781d30a3b31389fd2a46806fb43200849baf2a642",
+      "refText": "缓存同一秒过期，数据库一起加班。"
+    },
+    "archetype_chains": {
+      "engine": "custom_voice",
+      "postFx": "enemy_cold",
+      "qwenSpeaker": "uncle_fu"
+    },
+    "archetype_twin": {
+      "engine": "voice_clone",
+      "postFx": "enemy_twin",
+      "refWav": "archetype_twin.raw.wav",
+      "refSha256": "60100b30806bdc8e1d53a395a3ccc62dbe422d3ec0b734662cae5353bb9dd681",
+      "refText": "这份数据，应该听谁的？"
+    },
+    "archetype_flood": {
+      "engine": "voice_clone",
+      "postFx": "enemy_overdrive",
+      "refWav": "archetype_flood.raw.wav",
+      "refSha256": "5af3458b5505b46a5434221e06a4ab7ba9b32434c12564d0931cadccb33eaec9",
+      "refText": "一次失败，多层放大。"
+    },
+    "system_ai": {
+      "engine": "voice_clone",
+      "postFx": "hero_comms",
+      "refWav": "system_ai.raw.wav",
+      "refSha256": "fdd83852b81d9a3b2e348cfa82fa0b8aeded8cf55e1697baba7422fa9d058db1",
+      "refText": "请先攻击嘲讽目标，当前算力不足。"
+    },
+    "ally_striker": {
+      "engine": "voice_clone",
+      "postFx": "hero_clean",
+      "refWav": "ally_striker.raw.wav",
+      "refSha256": "48fd0ca5c0454681b96f79f45b535538ea9b8cc9678eba2234d2906d884c5aa3",
+      "refText": "轻装突击，抢占先手，目标已锁定！"
+    },
+    "ally_bastion": {
+      "engine": "voice_clone",
+      "postFx": "hero_clean",
+      "refWav": "ally_bastion.raw.wav",
+      "refSha256": "b2971a68f079e3b51caf1e048faa05af71ec48227feccbfd0e25c446cff8ad48",
+      "refText": "重甲合拢，稳守防线，休想越雷池一步！"
+    },
+    "ally_reaper": {
+      "engine": "voice_clone",
+      "postFx": "enemy_cold",
+      "refWav": "ally_reaper.raw.wav",
+      "refSha256": "b5e494da91d3abf45b75b095dcd5d40aa47f5b3fc32b2f6395eac856e3fd3232",
+      "refText": "任务已有终点，所有冗余在此终结。"
+    },
+    "ally_vanguard": {
+      "engine": "voice_clone",
+      "postFx": "hero_clean",
+      "refWav": "ally_vanguard.raw.wav",
+      "refSha256": "3ec8a98905413bdc734a7396b9f2787f8d22e7352011c524404389dc968eedda",
+      "refText": "阵型稳住，随时准备协同突进！"
+    }
+  },
+  "actorMap": {
+    "knight": "knight",
+    "concurrency": "hero_concurrency",
+    "resilience": "hero_resilience",
+    "ops": "hero_ops",
+    "system": "system_ai",
+    "enc_boss_deadlock": "boss_deadlock",
+    "enc_boss_partition": "boss_partition",
+    "enc_5_spike": "boss_spike",
+    "enc_boss_abyss": "boss_abyss",
+    "enc_1_script": "archetype_glitch",
+    "enc_incident_entry": "archetype_glitch",
+    "enc_elite_race": "archetype_glitch",
+    "enc_2_leak": "archetype_tentacles",
+    "enc_elite_wild_coro": "archetype_tentacles",
+    "enc_elite_bigkey": "archetype_tentacles",
+    "enc_3_slow_query": "archetype_radar",
+    "enc_surge_entry": "archetype_radar",
+    "enc_4_avalanche": "archetype_frost",
+    "enc_surge_cache": "archetype_frost",
+    "enc_incident_cascade": "archetype_frost",
+    "enc_incident_pressure": "archetype_frost",
+    "enc_elite_deadlock": "archetype_chains",
+    "enc_elite_lock_table": "archetype_chains",
+    "enc_genesis_chan_block": "archetype_chains",
+    "enc_elite_split_brain": "archetype_twin",
+    "enc_surge_replica_lag": "archetype_twin",
+    "enc_incident_retry": "archetype_flood"
+  }
+}

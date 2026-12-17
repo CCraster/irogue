@@ -1,0 +1,5600 @@
+{
+  "knight/1": {
+    "text": "并发已就绪，跟我下深渊！",
+    "leadInMs": 0,
+    "durationMs": 2020,
+    "url": "/audio/voice/knight/1.a179e36bc5e1.m4a"
+  },
+  "knight/2": {
+    "text": "这把光剑专斩线上 P0 故障。",
+    "leadInMs": 0,
+    "durationMs": 2410,
+    "url": "/audio/voice/knight/2.dff3bfe304a4.m4a"
+  },
+  "knight/3": {
+    "text": "全息牌库已预热，随时出击！",
+    "leadInMs": 0,
+    "durationMs": 2190,
+    "url": "/audio/voice/knight/3.e6377a31cb8b.m4a"
+  },
+  "knight/4": {
+    "text": "零泄漏，护盾满格，出发！",
+    "leadInMs": 0,
+    "durationMs": 2060,
+    "url": "/audio/voice/knight/4.ad8c221ce61a.m4a"
+  },
+  "knight/5": {
+    "text": "别光戳头盔，算力炉已经满转啦。",
+    "leadInMs": 0,
+    "durationMs": 2670,
+    "url": "/audio/voice/knight/5.9a2239aca86d.m4a"
+  },
+  "knight/6": {
+    "text": "周五晚上也敢发布？那我陪你守机房。",
+    "leadInMs": 0,
+    "durationMs": 3210,
+    "url": "/audio/voice/knight/6.f8f37a513b13.m4a"
+  },
+  "knight/7": {
+    "text": "牌库洗得很匀，起手保底已校准。",
+    "leadInMs": 0,
+    "durationMs": 2560,
+    "url": "/audio/voice/knight/7.3404703af8c2.m4a"
+  },
+  "knight/8": {
+    "text": "护目镜里全是绿色健康指标，状态极佳。",
+    "leadInMs": 0,
+    "durationMs": 2800,
+    "url": "/audio/voice/knight/8.16c0dc5511dd.m4a"
+  },
+  "knight/9": {
+    "text": "每张卡背后都是一段真实踩坑史。",
+    "leadInMs": 0,
+    "durationMs": 2600,
+    "url": "/audio/voice/knight/9.9f7891925681.m4a"
+  },
+  "knight/10": {
+    "text": "深渊第十层的洪峰在等我们，走吧！",
+    "leadInMs": 0,
+    "durationMs": 2400,
+    "url": "/audio/voice/knight/10.7a6833a6859b.m4a"
+  },
+  "knight/tease_1": {
+    "text": "别急别急，再点我也不会掉隐藏装备的！",
+    "leadInMs": 0,
+    "durationMs": 2950,
+    "url": "/audio/voice/knight/tease_1.03d64569c99e.m4a"
+  },
+  "knight/tease_2": {
+    "text": "喂，机壳都被你敲出回音啦！",
+    "leadInMs": 0,
+    "durationMs": 2310,
+    "url": "/audio/voice/knight/tease_2.9d4af5467610.m4a"
+  },
+  "knight/tease_3": {
+    "text": "这个频率……你是在做手工压力测试吗？",
+    "leadInMs": 0,
+    "durationMs": 2580,
+    "url": "/audio/voice/knight/tease_3.8e7ddca4b0ca.m4a"
+  },
+  "knight/tease_4": {
+    "text": "停一停，指标面板都要被你晃晕了！",
+    "leadInMs": 0,
+    "durationMs": 2610,
+    "url": "/audio/voice/knight/tease_4.ec39e279913a.m4a"
+  },
+  "knight/frenzy_1": {
+    "text": "投降！已检测到超高频连点，自动为你颁发光速手勋章！",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/knight/frenzy_1.242c4b446b13.m4a"
+  },
+  "knight/frenzy_2": {
+    "text": "再戳下去我真要触发限流保护了啊！",
+    "leadInMs": 0,
+    "durationMs": 2760,
+    "url": "/audio/voice/knight/frenzy_2.21643ec62b1b.m4a"
+  },
+  "knight/frenzy_3": {
+    "text": "行行行，算你赢了，快去开一局实战吧！",
+    "leadInMs": 0,
+    "durationMs": 3250,
+    "url": "/audio/voice/knight/frenzy_3.05ca59469993.m4a"
+  },
+  "knight/frenzy_4": {
+    "text": "警告：交互装置情绪值已拉满，请温柔对待设备！",
+    "leadInMs": 0,
+    "durationMs": 3590,
+    "url": "/audio/voice/knight/frenzy_4.7e959d293ade.m4a"
+  },
+  "concurrency/select": {
+    "text": "集结轻兵，抢占先机。",
+    "leadInMs": 0,
+    "durationMs": 2080,
+    "url": "/audio/voice/concurrency/select.f646159a8d8b.m4a"
+  },
+  "concurrency/skill": {
+    "text": "协程轻装上阵，退出也要准时。",
+    "leadInMs": 0,
+    "durationMs": 2550,
+    "url": "/audio/voice/concurrency/skill.eaea5c760a59.m4a"
+  },
+  "concurrency/tap_2": {
+    "text": "队列有边界，风扇才有余量。",
+    "leadInMs": 0,
+    "durationMs": 2290,
+    "url": "/audio/voice/concurrency/tap_2.2ac5079950ea.m4a"
+  },
+  "concurrency/tap_3": {
+    "text": "先管生命周期，再谈吞吐。",
+    "leadInMs": 0,
+    "durationMs": 2580,
+    "url": "/audio/voice/concurrency/tap_3.36cca11ec363.m4a"
+  },
+  "concurrency/tap_4": {
+    "text": "别让后台任务悄悄游离在视野外。",
+    "leadInMs": 0,
+    "durationMs": 2450,
+    "url": "/audio/voice/concurrency/tap_4.730bea741225.m4a"
+  },
+  "concurrency/tap_5": {
+    "text": "算力够用时，一波铺场最讲节奏。",
+    "leadInMs": 0,
+    "durationMs": 2960,
+    "url": "/audio/voice/concurrency/tap_5.196ec97ee162.m4a"
+  },
+  "concurrency/tap_6": {
+    "text": "共享状态加好锁，突袭才不翻车。",
+    "leadInMs": 0,
+    "durationMs": 2750,
+    "url": "/audio/voice/concurrency/tap_6.00fe943b9a75.m4a"
+  },
+  "concurrency/tap_7": {
+    "text": "上下文取消一响，全员立刻收队。",
+    "leadInMs": 0,
+    "durationMs": 2870,
+    "url": "/audio/voice/concurrency/tap_7.a4d5d53fc503.m4a"
+  },
+  "concurrency/tap_8": {
+    "text": "小兵成群，光环亮起就能改写战局。",
+    "leadInMs": 0,
+    "durationMs": 3240,
+    "url": "/audio/voice/concurrency/tap_8.afa7b07647ac.m4a"
+  },
+  "concurrency/tap_9": {
+    "text": "调度器已预热，下张低费卡准备就绪。",
+    "leadInMs": 0,
+    "durationMs": 3250,
+    "url": "/audio/voice/concurrency/tap_9.6f2482e54b48.m4a"
+  },
+  "concurrency/tap_10": {
+    "text": "通道通畅，延迟低到几乎感觉不到。",
+    "leadInMs": 0,
+    "durationMs": 3030,
+    "url": "/audio/voice/concurrency/tap_10.1c9b67507de3.m4a"
+  },
+  "concurrency/tease_1": {
+    "text": "喂，狂点我也不会多给你 1 点算力啊！",
+    "leadInMs": 0,
+    "durationMs": 2790,
+    "url": "/audio/voice/concurrency/tease_1.51bbbafc0a92.m4a"
+  },
+  "concurrency/tease_2": {
+    "text": "护目镜都让你点出指纹了！",
+    "leadInMs": 0,
+    "durationMs": 1730,
+    "url": "/audio/voice/concurrency/tease_2.1df286ea1938.m4a"
+  },
+  "concurrency/tease_3": {
+    "text": "别戳了别戳了，出牌区在下面呢！",
+    "leadInMs": 0,
+    "durationMs": 2330,
+    "url": "/audio/voice/concurrency/tease_3.b721ec65b8c9.m4a"
+  },
+  "concurrency/tease_4": {
+    "text": "这点击 QPS 都快触发我自己限流了！",
+    "leadInMs": 0,
+    "durationMs": 2770,
+    "url": "/audio/voice/concurrency/tease_4.d3f72d9d1675.m4a"
+  },
+  "concurrency/tease_5": {
+    "text": "手速挺快啊，要不要把这劲儿留着打连击？",
+    "leadInMs": 0,
+    "durationMs": 3100,
+    "url": "/audio/voice/concurrency/tease_5.3919fd746b99.m4a"
+  },
+  "concurrency/frenzy_1": {
+    "text": "行行行，算你手速比协程还快，快出牌吧！",
+    "leadInMs": 0,
+    "durationMs": 3700,
+    "url": "/audio/voice/concurrency/frenzy_1.b682fabbd825.m4a"
+  },
+  "concurrency/frenzy_2": {
+    "text": "投降了投降了，别戳了，我认真打还不行吗！",
+    "leadInMs": 0,
+    "durationMs": 3690,
+    "url": "/audio/voice/concurrency/frenzy_2.505646a4162f.m4a"
+  },
+  "concurrency/frenzy_3": {
+    "text": "检测到指挥官沉迷戳头像，全场节点正在围观……",
+    "leadInMs": 0,
+    "durationMs": 3810,
+    "url": "/audio/voice/concurrency/frenzy_3.b8d274303650.m4a"
+  },
+  "concurrency/frenzy_4": {
+    "text": "再点我真要给自己加个防抖锁了！",
+    "leadInMs": 0,
+    "durationMs": 2750,
+    "url": "/audio/voice/concurrency/frenzy_4.605e48f94377.m4a"
+  },
+  "concurrency/frenzy_5": {
+    "text": "好好好，全机房就你手速最快，现在能出牌了吗？",
+    "leadInMs": 0,
+    "durationMs": 3950,
+    "url": "/audio/voice/concurrency/frenzy_5.0faa7dff3ed1.m4a"
+  },
+  "concurrency/sit_enemy_crisis_1": {
+    "text": "对面核心快顶不住了，趁现在一波带走！",
+    "leadInMs": 0,
+    "durationMs": 2980,
+    "url": "/audio/voice/concurrency/sit_enemy_crisis_1.7296c4b32382.m4a"
+  },
+  "concurrency/sit_enemy_crisis_2": {
+    "text": "红警拉满，是时候给这波事故画上句号了！",
+    "leadInMs": 0,
+    "durationMs": 3300,
+    "url": "/audio/voice/concurrency/sit_enemy_crisis_2.081f62a47e39.m4a"
+  },
+  "concurrency/sit_enemy_crisis_3": {
+    "text": "斩杀线就在眼前，稳稳拿下这一局！",
+    "leadInMs": 0,
+    "durationMs": 2710,
+    "url": "/audio/voice/concurrency/sit_enemy_crisis_3.3b8eb4219c4e.m4a"
+  },
+  "concurrency/sit_player_crisis_1": {
+    "text": "可用性拉响红警，稳住节奏还能极限翻盘！",
+    "leadInMs": 0,
+    "durationMs": 3460,
+    "url": "/audio/voice/concurrency/sit_player_crisis_1.6daf17db1e9c.m4a"
+  },
+  "concurrency/sit_player_crisis_2": {
+    "text": "剩血皮才叫刺激，看这手兜底止血！",
+    "leadInMs": 0,
+    "durationMs": 3230,
+    "url": "/audio/voice/concurrency/sit_player_crisis_2.dce248daf069.m4a"
+  },
+  "concurrency/sit_player_crisis_3": {
+    "text": "别慌，先保住防线再反打！",
+    "leadInMs": 0,
+    "durationMs": 2110,
+    "url": "/audio/voice/concurrency/sit_player_crisis_3.1c67c22107e4.m4a"
+  },
+  "concurrency/sit_player_dominating_1": {
+    "text": "满血巡航，今天机房温度格外宜人。",
+    "leadInMs": 0,
+    "durationMs": 3090,
+    "url": "/audio/voice/concurrency/sit_player_dominating_1.1e19894de5be.m4a"
+  },
+  "concurrency/sit_player_dominating_2": {
+    "text": "这波压制力，对面错误日志都要写不下了。",
+    "leadInMs": 0,
+    "durationMs": 3020,
+    "url": "/audio/voice/concurrency/sit_player_dominating_2.1fe808b6fc42.m4a"
+  },
+  "concurrency/sit_player_dominating_3": {
+    "text": "调度丝滑如水，完全按我们的剧本走！",
+    "leadInMs": 0,
+    "durationMs": 2990,
+    "url": "/audio/voice/concurrency/sit_player_dominating_3.61a3b548f2c2.m4a"
+  },
+  "concurrency/sit_hand_stuck_1": {
+    "text": "算力见底了，先结束回合攒波资源吧。",
+    "leadInMs": 0,
+    "durationMs": 2730,
+    "url": "/audio/voice/concurrency/sit_hand_stuck_1.1552c569484d.m4a"
+  },
+  "concurrency/sit_hand_stuck_2": {
+    "text": "满手好牌就是算力差一点，太真实了。",
+    "leadInMs": 0,
+    "durationMs": 2940,
+    "url": "/audio/voice/concurrency/sit_hand_stuck_2.5de70d322fdc.m4a"
+  },
+  "concurrency/sit_hand_stuck_3": {
+    "text": "这回合先收手养精蓄锐，下回合再爆发！",
+    "leadInMs": 0,
+    "durationMs": 3450,
+    "url": "/audio/voice/concurrency/sit_hand_stuck_3.891906c6fe06.m4a"
+  },
+  "resilience/select": {
+    "text": "稳住阵线，积蓄反击。",
+    "leadInMs": 0,
+    "durationMs": 2880,
+    "url": "/audio/voice/resilience/select.3ff4e89ee363.m4a"
+  },
+  "resilience/skill": {
+    "text": "先稳住核心，再收拾告警。",
+    "leadInMs": 0,
+    "durationMs": 3290,
+    "url": "/audio/voice/resilience/skill.dcc34496e20a.m4a"
+  },
+  "resilience/tap_2": {
+    "text": "护盾有预算，重试也一样。",
+    "leadInMs": 0,
+    "durationMs": 3610,
+    "url": "/audio/voice/resilience/tap_2.0de36448fb3e.m4a"
+  },
+  "resilience/tap_3": {
+    "text": "切换之前，先确认谁是主。",
+    "leadInMs": 0,
+    "durationMs": 3000,
+    "url": "/audio/voice/resilience/tap_3.fd9ec602b47a.m4a"
+  },
+  "resilience/tap_4": {
+    "text": "入口拦住异常，后排就能安心输出。",
+    "leadInMs": 0,
+    "durationMs": 3750,
+    "url": "/audio/voice/resilience/tap_4.211892dfd2ac.m4a"
+  },
+  "resilience/tap_5": {
+    "text": "熔断不是认输，是为了更快恢复。",
+    "leadInMs": 0,
+    "durationMs": 3540,
+    "url": "/audio/voice/resilience/tap_5.37cae83cc26f.m4a"
+  },
+  "resilience/tap_6": {
+    "text": "单点扛不住时，多活防线自然接上。",
+    "leadInMs": 0,
+    "durationMs": 4120,
+    "url": "/audio/voice/resilience/tap_6.12ff261ef5ce.m4a"
+  },
+  "resilience/tap_7": {
+    "text": "一层护甲一分底气，洪峰来也不慌。",
+    "leadInMs": 0,
+    "durationMs": 3800,
+    "url": "/audio/voice/resilience/tap_7.f9410a69ecee.m4a"
+  },
+  "resilience/tap_8": {
+    "text": "缓存热键护好了，数据库才能喘口气。",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/resilience/tap_8.d44b9f324d0d.m4a"
+  },
+  "resilience/tap_9": {
+    "text": "能降级保核心，就绝不让整条链路垮掉。",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/resilience/tap_9.2eeb6bbe4349.m4a"
+  },
+  "resilience/tap_10": {
+    "text": "演练过一百次的切流，上场自然从容。",
+    "leadInMs": 0,
+    "durationMs": 3920,
+    "url": "/audio/voice/resilience/tap_10.6864804ddd12.m4a"
+  },
+  "resilience/tease_1": {
+    "text": "喂，狂点我也不会多给你 1 点算力啊！",
+    "leadInMs": 0,
+    "durationMs": 3490,
+    "url": "/audio/voice/resilience/tease_1.5e161092a05d.m4a"
+  },
+  "resilience/tease_2": {
+    "text": "护目镜都让你点出指纹了！",
+    "leadInMs": 0,
+    "durationMs": 2470,
+    "url": "/audio/voice/resilience/tease_2.0c0d62102ac2.m4a"
+  },
+  "resilience/tease_3": {
+    "text": "别戳了别戳了，出牌区在下面呢！",
+    "leadInMs": 0,
+    "durationMs": 3660,
+    "url": "/audio/voice/resilience/tease_3.3267f76ed291.m4a"
+  },
+  "resilience/tease_4": {
+    "text": "这点击 QPS 都快触发我自己限流了！",
+    "leadInMs": 0,
+    "durationMs": 3890,
+    "url": "/audio/voice/resilience/tease_4.846ded986ac7.m4a"
+  },
+  "resilience/tease_5": {
+    "text": "手速挺快啊，要不要把这劲儿留着打连击？",
+    "leadInMs": 0,
+    "durationMs": 3820,
+    "url": "/audio/voice/resilience/tease_5.ba9276639e67.m4a"
+  },
+  "resilience/frenzy_1": {
+    "text": "行行行，算你手速比协程还快，快出牌吧！",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/resilience/frenzy_1.0d83540a7bc8.m4a"
+  },
+  "resilience/frenzy_2": {
+    "text": "投降了投降了，别戳了，我认真打还不行吗！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/resilience/frenzy_2.495657dadfd7.m4a"
+  },
+  "resilience/frenzy_3": {
+    "text": "检测到指挥官沉迷戳头像，全场节点正在围观……",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/resilience/frenzy_3.339f30773a59.m4a"
+  },
+  "resilience/frenzy_4": {
+    "text": "再点我真要给自己加个防抖锁了！",
+    "leadInMs": 0,
+    "durationMs": 3450,
+    "url": "/audio/voice/resilience/frenzy_4.93f537fe77e2.m4a"
+  },
+  "resilience/frenzy_5": {
+    "text": "好好好，全机房就你手速最快，现在能出牌了吗？",
+    "leadInMs": 0,
+    "durationMs": 4410,
+    "url": "/audio/voice/resilience/frenzy_5.0b72429b5290.m4a"
+  },
+  "resilience/sit_enemy_crisis_1": {
+    "text": "对面核心快顶不住了，趁现在一波带走！",
+    "leadInMs": 0,
+    "durationMs": 3150,
+    "url": "/audio/voice/resilience/sit_enemy_crisis_1.401ff82cd72e.m4a"
+  },
+  "resilience/sit_enemy_crisis_2": {
+    "text": "红警拉满，是时候给这波事故画上句号了！",
+    "leadInMs": 0,
+    "durationMs": 3630,
+    "url": "/audio/voice/resilience/sit_enemy_crisis_2.d17b2abf92a8.m4a"
+  },
+  "resilience/sit_enemy_crisis_3": {
+    "text": "斩杀线就在眼前，稳稳拿下这一局！",
+    "leadInMs": 0,
+    "durationMs": 3960,
+    "url": "/audio/voice/resilience/sit_enemy_crisis_3.b56c88ba7b6f.m4a"
+  },
+  "resilience/sit_player_crisis_1": {
+    "text": "可用性拉响红警，稳住节奏还能极限翻盘！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/resilience/sit_player_crisis_1.ce1e236b0b4b.m4a"
+  },
+  "resilience/sit_player_crisis_2": {
+    "text": "剩血皮才叫刺激，看这手兜底止血！",
+    "leadInMs": 0,
+    "durationMs": 3980,
+    "url": "/audio/voice/resilience/sit_player_crisis_2.bf0dcbc15759.m4a"
+  },
+  "resilience/sit_player_crisis_3": {
+    "text": "别慌，先保住防线再反打！",
+    "leadInMs": 0,
+    "durationMs": 3050,
+    "url": "/audio/voice/resilience/sit_player_crisis_3.21c8371cb6ba.m4a"
+  },
+  "resilience/sit_player_dominating_1": {
+    "text": "满血巡航，今天机房温度格外宜人。",
+    "leadInMs": 0,
+    "durationMs": 4060,
+    "url": "/audio/voice/resilience/sit_player_dominating_1.cf98111196cb.m4a"
+  },
+  "resilience/sit_player_dominating_2": {
+    "text": "这波压制力，对面错误日志都要写不下了。",
+    "leadInMs": 0,
+    "durationMs": 3650,
+    "url": "/audio/voice/resilience/sit_player_dominating_2.2894f510f9ad.m4a"
+  },
+  "resilience/sit_player_dominating_3": {
+    "text": "调度丝滑如水，完全按我们的剧本走！",
+    "leadInMs": 0,
+    "durationMs": 4110,
+    "url": "/audio/voice/resilience/sit_player_dominating_3.2ebae4896be9.m4a"
+  },
+  "resilience/sit_hand_stuck_1": {
+    "text": "算力见底了，先结束回合攒波资源吧。",
+    "leadInMs": 0,
+    "durationMs": 4020,
+    "url": "/audio/voice/resilience/sit_hand_stuck_1.9b61d556dcbc.m4a"
+  },
+  "resilience/sit_hand_stuck_2": {
+    "text": "满手好牌就是算力差一点，太真实了。",
+    "leadInMs": 0,
+    "durationMs": 4310,
+    "url": "/audio/voice/resilience/sit_hand_stuck_2.3d0c40505f3f.m4a"
+  },
+  "resilience/sit_hand_stuck_3": {
+    "text": "这回合先收手养精蓄锐，下回合再爆发！",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/resilience/sit_hand_stuck_3.1bd69137eda8.m4a"
+  },
+  "ops/select": {
+    "text": "锁定弱点，精准清场。",
+    "leadInMs": 0,
+    "durationMs": 2640,
+    "url": "/audio/voice/ops/select.2df605c71702.m4a"
+  },
+  "ops/skill": {
+    "text": "先看火焰图，再调风扇。",
+    "leadInMs": 0,
+    "durationMs": 2630,
+    "url": "/audio/voice/ops/skill.0f2312d52b5c.m4a"
+  },
+  "ops/tap_2": {
+    "text": "指标告诉方向，堆栈给出位置。",
+    "leadInMs": 0,
+    "durationMs": 2710,
+    "url": "/audio/voice/ops/tap_2.71e83f10531e.m4a"
+  },
+  "ops/tap_3": {
+    "text": "止血要快，结论要有证据。",
+    "leadInMs": 0,
+    "durationMs": 2380,
+    "url": "/audio/voice/ops/tap_3.b3ccc6a1b4bf.m4a"
+  },
+  "ops/tap_4": {
+    "text": "冻住关键威胁，再补上一记精准拆解。",
+    "leadInMs": 0,
+    "durationMs": 3350,
+    "url": "/audio/voice/ops/tap_4.8e3eb5fd6ce6.m4a"
+  },
+  "ops/tap_5": {
+    "text": "链路探针亮起，慢节点无处可藏。",
+    "leadInMs": 0,
+    "durationMs": 3590,
+    "url": "/audio/voice/ops/tap_5.82202d00a49b.m4a"
+  },
+  "ops/tap_6": {
+    "text": "改动先灰度，回滚包永远在手边。",
+    "leadInMs": 0,
+    "durationMs": 3200,
+    "url": "/audio/voice/ops/tap_6.85a26bf247b0.m4a"
+  },
+  "ops/tap_7": {
+    "text": "抓到根因之前，先别盲目扩副本。",
+    "leadInMs": 0,
+    "durationMs": 3110,
+    "url": "/audio/voice/ops/tap_7.f94ed6bcd251.m4a"
+  },
+  "ops/tap_8": {
+    "text": "黄金五分钟，节奏比手速更重要。",
+    "leadInMs": 0,
+    "durationMs": 3190,
+    "url": "/audio/voice/ops/tap_8.2340610ea1f1.m4a"
+  },
+  "ops/tap_9": {
+    "text": "全链路追踪就位，每一跳都清清楚楚。",
+    "leadInMs": 0,
+    "durationMs": 3570,
+    "url": "/audio/voice/ops/tap_9.0569bd8dd88a.m4a"
+  },
+  "ops/tap_10": {
+    "text": "清理掉多余噪音，关键信号一眼就能看见。",
+    "leadInMs": 0,
+    "durationMs": 3970,
+    "url": "/audio/voice/ops/tap_10.997b9eb08a97.m4a"
+  },
+  "ops/tease_1": {
+    "text": "喂，狂点我也不会多给你 1 点算力啊！",
+    "leadInMs": 0,
+    "durationMs": 4000,
+    "url": "/audio/voice/ops/tease_1.d38210f3d4cd.m4a"
+  },
+  "ops/tease_2": {
+    "text": "护目镜都让你点出指纹了！",
+    "leadInMs": 0,
+    "durationMs": 2080,
+    "url": "/audio/voice/ops/tease_2.7376d4045a0c.m4a"
+  },
+  "ops/tease_3": {
+    "text": "别戳了别戳了，出牌区在下面呢！",
+    "leadInMs": 0,
+    "durationMs": 2320,
+    "url": "/audio/voice/ops/tease_3.43b887e4cf05.m4a"
+  },
+  "ops/tease_4": {
+    "text": "这点击 QPS 都快触发我自己限流了！",
+    "leadInMs": 0,
+    "durationMs": 3260,
+    "url": "/audio/voice/ops/tease_4.63b6b45b3409.m4a"
+  },
+  "ops/tease_5": {
+    "text": "手速挺快啊，要不要把这劲儿留着打连击？",
+    "leadInMs": 0,
+    "durationMs": 3840,
+    "url": "/audio/voice/ops/tease_5.24c736d2c4da.m4a"
+  },
+  "ops/frenzy_1": {
+    "text": "行行行，算你手速比协程还快，快出牌吧！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/ops/frenzy_1.640ae14a9b10.m4a"
+  },
+  "ops/frenzy_2": {
+    "text": "投降了投降了，别戳了，我认真打还不行吗！",
+    "leadInMs": 0,
+    "durationMs": 3510,
+    "url": "/audio/voice/ops/frenzy_2.7cece9b0e822.m4a"
+  },
+  "ops/frenzy_3": {
+    "text": "检测到指挥官沉迷戳头像，全场节点正在围观……",
+    "leadInMs": 0,
+    "durationMs": 3830,
+    "url": "/audio/voice/ops/frenzy_3.78910a7ed524.m4a"
+  },
+  "ops/frenzy_4": {
+    "text": "再点我真要给自己加个防抖锁了！",
+    "leadInMs": 0,
+    "durationMs": 2120,
+    "url": "/audio/voice/ops/frenzy_4.14300a6545ec.m4a"
+  },
+  "ops/frenzy_5": {
+    "text": "好好好，全机房就你手速最快，现在能出牌了吗？",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/ops/frenzy_5.6c40474ee270.m4a"
+  },
+  "ops/sit_enemy_crisis_1": {
+    "text": "对面核心快顶不住了，趁现在一波带走！",
+    "leadInMs": 0,
+    "durationMs": 3420,
+    "url": "/audio/voice/ops/sit_enemy_crisis_1.f02a0bbb7fc9.m4a"
+  },
+  "ops/sit_enemy_crisis_2": {
+    "text": "红警拉满，是时候给这波事故画上句号了！",
+    "leadInMs": 0,
+    "durationMs": 3870,
+    "url": "/audio/voice/ops/sit_enemy_crisis_2.081bc866a4bb.m4a"
+  },
+  "ops/sit_enemy_crisis_3": {
+    "text": "斩杀线就在眼前，稳稳拿下这一局！",
+    "leadInMs": 0,
+    "durationMs": 3060,
+    "url": "/audio/voice/ops/sit_enemy_crisis_3.004676f935c8.m4a"
+  },
+  "ops/sit_player_crisis_1": {
+    "text": "可用性拉响红警，稳住节奏还能极限翻盘！",
+    "leadInMs": 0,
+    "durationMs": 4030,
+    "url": "/audio/voice/ops/sit_player_crisis_1.b1582fad0359.m4a"
+  },
+  "ops/sit_player_crisis_2": {
+    "text": "剩血皮才叫刺激，看这手兜底止血！",
+    "leadInMs": 0,
+    "durationMs": 3660,
+    "url": "/audio/voice/ops/sit_player_crisis_2.fa29380b9cd6.m4a"
+  },
+  "ops/sit_player_crisis_3": {
+    "text": "别慌，先保住防线再反打！",
+    "leadInMs": 0,
+    "durationMs": 2640,
+    "url": "/audio/voice/ops/sit_player_crisis_3.70b8d8837a35.m4a"
+  },
+  "ops/sit_player_dominating_1": {
+    "text": "满血巡航，今天机房温度格外宜人。",
+    "leadInMs": 0,
+    "durationMs": 3040,
+    "url": "/audio/voice/ops/sit_player_dominating_1.8184bef0ff94.m4a"
+  },
+  "ops/sit_player_dominating_2": {
+    "text": "这波压制力，对面错误日志都要写不下了。",
+    "leadInMs": 0,
+    "durationMs": 3010,
+    "url": "/audio/voice/ops/sit_player_dominating_2.27f592faf96b.m4a"
+  },
+  "ops/sit_player_dominating_3": {
+    "text": "调度丝滑如水，完全按我们的剧本走！",
+    "leadInMs": 0,
+    "durationMs": 3940,
+    "url": "/audio/voice/ops/sit_player_dominating_3.85281779b78e.m4a"
+  },
+  "ops/sit_hand_stuck_1": {
+    "text": "算力见底了，先结束回合攒波资源吧。",
+    "leadInMs": 0,
+    "durationMs": 3550,
+    "url": "/audio/voice/ops/sit_hand_stuck_1.6e38923e8493.m4a"
+  },
+  "ops/sit_hand_stuck_2": {
+    "text": "满手好牌就是算力差一点，太真实了。",
+    "leadInMs": 0,
+    "durationMs": 3270,
+    "url": "/audio/voice/ops/sit_hand_stuck_2.4f3c6486d993.m4a"
+  },
+  "ops/sit_hand_stuck_3": {
+    "text": "这回合先收手养精蓄锐，下回合再爆发！",
+    "leadInMs": 0,
+    "durationMs": 3680,
+    "url": "/audio/voice/ops/sit_hand_stuck_3.a0b40b78a0f0.m4a"
+  },
+  "enc_1_script/intro": {
+    "text": "字段随便填，反正是联调？",
+    "leadInMs": 0,
+    "durationMs": 2760,
+    "url": "/audio/voice/enc_1_script/intro.d7cc1bf73af1.m4a"
+  },
+  "enc_1_script/lowHp": {
+    "text": "最后一批脚本，执行！",
+    "leadInMs": 0,
+    "durationMs": 1980,
+    "url": "/audio/voice/enc_1_script/lowHp.0267b9e572c5.m4a"
+  },
+  "enc_1_script/skill": {
+    "text": "脏请求还会继续涌入！",
+    "leadInMs": 0,
+    "durationMs": 2410,
+    "url": "/audio/voice/enc_1_script/skill.484a8a45a0ae.m4a"
+  },
+  "enc_1_script/heavyHit": {
+    "text": "这条输入被拦住了！",
+    "leadInMs": 0,
+    "durationMs": 1310,
+    "url": "/audio/voice/enc_1_script/heavyHit.0c962b11ae4b.m4a"
+  },
+  "enc_1_script/quip_1": {
+    "text": "空字段和负数，网关敢收吗？",
+    "leadInMs": 0,
+    "durationMs": 2680,
+    "url": "/audio/voice/enc_1_script/quip_1.c87384b4af7f.m4a"
+  },
+  "enc_1_script/quip_2": {
+    "text": "脚本循环跑着呢，挡得住几个？",
+    "leadInMs": 0,
+    "durationMs": 2790,
+    "url": "/audio/voice/enc_1_script/quip_2.a5a564e45e66.m4a"
+  },
+  "enc_1_script/quip_3": {
+    "text": "把测试库地址写错也没关系吧？",
+    "leadInMs": 0,
+    "durationMs": 2400,
+    "url": "/audio/voice/enc_1_script/quip_3.81df58530505.m4a"
+  },
+  "enc_1_script/quip_4": {
+    "text": "超大数组发过去了，接稳！",
+    "leadInMs": 0,
+    "durationMs": 2830,
+    "url": "/audio/voice/enc_1_script/quip_4.5ea53591cd57.m4a"
+  },
+  "enc_1_script/quip_5": {
+    "text": "少一个参数校验，多一份惊喜。",
+    "leadInMs": 0,
+    "durationMs": 2440,
+    "url": "/audio/voice/enc_1_script/quip_5.ad833d910b61.m4a"
+  },
+  "enc_1_script/quip_6": {
+    "text": "联调环境而已，顺便扫下入口。",
+    "leadInMs": 0,
+    "durationMs": 3050,
+    "url": "/audio/voice/enc_1_script/quip_6.6610a738a936.m4a"
+  },
+  "enc_2_leak/intro": {
+    "text": "只要一直等，任务就还活着。",
+    "leadInMs": 0,
+    "durationMs": 3270,
+    "url": "/audio/voice/enc_2_leak/intro.74ca753b017e.m4a"
+  },
+  "enc_2_leak/lowHp": {
+    "text": "还剩一条协程在等。",
+    "leadInMs": 0,
+    "durationMs": 2360,
+    "url": "/audio/voice/enc_2_leak/lowHp.885453818e62.m4a"
+  },
+  "enc_2_leak/skill": {
+    "text": "这些等待永远不会结束！",
+    "leadInMs": 0,
+    "durationMs": 2320,
+    "url": "/audio/voice/enc_2_leak/skill.ff3e0799f2bc.m4a"
+  },
+  "enc_2_leak/heavyHit": {
+    "text": "你切断了我的触手！",
+    "leadInMs": 0,
+    "durationMs": 2310,
+    "url": "/audio/voice/enc_2_leak/heavyHit.1de3a82659ba.m4a"
+  },
+  "enc_2_leak/quip_1": {
+    "text": "又开了一批协程，谁记得关？",
+    "leadInMs": 0,
+    "durationMs": 3220,
+    "url": "/audio/voice/enc_2_leak/quip_1.454ce184a264.m4a"
+  },
+  "enc_2_leak/quip_2": {
+    "text": "通道没人收，我就在这耗着。",
+    "leadInMs": 0,
+    "durationMs": 2680,
+    "url": "/audio/voice/enc_2_leak/quip_2.9d78c4c497be.m4a"
+  },
+  "enc_2_leak/quip_3": {
+    "text": "内存曲线正在悄悄往上爬哦。",
+    "leadInMs": 0,
+    "durationMs": 2760,
+    "url": "/audio/voice/enc_2_leak/quip_3.1bde79f99032.m4a"
+  },
+  "enc_2_leak/quip_4": {
+    "text": "超时取消？我假装没听见。",
+    "leadInMs": 0,
+    "durationMs": 3230,
+    "url": "/audio/voice/enc_2_leak/quip_4.c7ace73cabdb.m4a"
+  },
+  "enc_2_leak/quip_5": {
+    "text": "堆栈里全是我的老熟人。",
+    "leadInMs": 0,
+    "durationMs": 2500,
+    "url": "/audio/voice/enc_2_leak/quip_5.cd61ef85632f.m4a"
+  },
+  "enc_2_leak/quip_6": {
+    "text": "机架还没满，再留几个常驻吧。",
+    "leadInMs": 0,
+    "durationMs": 3310,
+    "url": "/audio/voice/enc_2_leak/quip_6.9d150a7bb566.m4a"
+  },
+  "enc_3_slow_query/intro": {
+    "text": "索引？我喜欢每一行都看一遍。",
+    "leadInMs": 0,
+    "durationMs": 4330,
+    "url": "/audio/voice/enc_3_slow_query/intro.d2bef53ca216.m4a"
+  },
+  "enc_3_slow_query/lowHp": {
+    "text": "最后一行就在眼前。",
+    "leadInMs": 0,
+    "durationMs": 2300,
+    "url": "/audio/voice/enc_3_slow_query/lowHp.2953fdcb9a80.m4a"
+  },
+  "enc_3_slow_query/skill": {
+    "text": "整片数据都要一起扫描！",
+    "leadInMs": 0,
+    "durationMs": 2240,
+    "url": "/audio/voice/enc_3_slow_query/skill.d34ac91ad893.m4a"
+  },
+  "enc_3_slow_query/heavyHit": {
+    "text": "扫描光束偏了！",
+    "leadInMs": 0,
+    "durationMs": 1460,
+    "url": "/audio/voice/enc_3_slow_query/heavyHit.58fede1ffa72.m4a"
+  },
+  "enc_3_slow_query/quip_1": {
+    "text": "条件列加函数，索引立刻失效！",
+    "leadInMs": 0,
+    "durationMs": 3510,
+    "url": "/audio/voice/enc_3_slow_query/quip_1.c21321f2a6fc.m4a"
+  },
+  "enc_3_slow_query/quip_2": {
+    "text": "连接池开始排队，味道真好。",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_3_slow_query/quip_2.51cc8ddf5205.m4a"
+  },
+  "enc_3_slow_query/quip_3": {
+    "text": "百万行扫一遍，才花几秒钟嘛。",
+    "leadInMs": 0,
+    "durationMs": 3120,
+    "url": "/audio/voice/enc_3_slow_query/quip_3.e0480edc15b6.m4a"
+  },
+  "enc_3_slow_query/quip_4": {
+    "text": "执行计划？还是别打开吓自己。",
+    "leadInMs": 0,
+    "durationMs": 3220,
+    "url": "/audio/voice/enc_3_slow_query/quip_4.70e5653bf8f9.m4a"
+  },
+  "enc_3_slow_query/quip_5": {
+    "text": "排序用上临时表，节奏慢下来！",
+    "leadInMs": 0,
+    "durationMs": 3160,
+    "url": "/audio/voice/enc_3_slow_query/quip_5.32d32b3169c3.m4a"
+  },
+  "enc_3_slow_query/quip_6": {
+    "text": "每多查一列，回表就更热闹。",
+    "leadInMs": 0,
+    "durationMs": 3060,
+    "url": "/audio/voice/enc_3_slow_query/quip_6.84e0cb040f60.m4a"
+  },
+  "enc_4_avalanche/intro": {
+    "text": "缓存同一秒过期，数据库一起加班。",
+    "leadInMs": 0,
+    "durationMs": 3950,
+    "url": "/audio/voice/enc_4_avalanche/intro.6c2fa423bc61.m4a"
+  },
+  "enc_4_avalanche/lowHp": {
+    "text": "最后一波回源！",
+    "leadInMs": 0,
+    "durationMs": 2600,
+    "url": "/audio/voice/enc_4_avalanche/lowHp.6b5f94fc0fb2.m4a"
+  },
+  "enc_4_avalanche/skill": {
+    "text": "回源请求已经堵满了！",
+    "leadInMs": 0,
+    "durationMs": 2510,
+    "url": "/audio/voice/enc_4_avalanche/skill.031af9bdd914.m4a"
+  },
+  "enc_4_avalanche/heavyHit": {
+    "text": "冷却管道裂开了！",
+    "leadInMs": 0,
+    "durationMs": 1690,
+    "url": "/audio/voice/enc_4_avalanche/heavyHit.7571383a4431.m4a"
+  },
+  "enc_4_avalanche/quip_1": {
+    "text": "同一秒到期，数据库准备好了吗？",
+    "leadInMs": 0,
+    "durationMs": 3930,
+    "url": "/audio/voice/enc_4_avalanche/quip_1.a6f01532ca4b.m4a"
+  },
+  "enc_4_avalanche/quip_2": {
+    "text": "热键刚失效，请求全挤进来了！",
+    "leadInMs": 0,
+    "durationMs": 3160,
+    "url": "/audio/voice/enc_4_avalanche/quip_2.4f0166e9d56a.m4a"
+  },
+  "enc_4_avalanche/quip_3": {
+    "text": "没有过期抖动，雪崩才够壮观。",
+    "leadInMs": 0,
+    "durationMs": 4100,
+    "url": "/audio/voice/enc_4_avalanche/quip_3.8550c1547ce1.m4a"
+  },
+  "enc_4_avalanche/quip_4": {
+    "text": "回源队列拉满，挡住算你厉害。",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_4_avalanche/quip_4.962d314808d3.m4a"
+  },
+  "enc_4_avalanche/quip_5": {
+    "text": "空值也在狂查，穿透最省力了。",
+    "leadInMs": 0,
+    "durationMs": 3680,
+    "url": "/audio/voice/enc_4_avalanche/quip_5.617f4aebf181.m4a"
+  },
+  "enc_4_avalanche/quip_6": {
+    "text": "冷却管道裂开，谁先扛不住？",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_4_avalanche/quip_6.8df28ccd17e5.m4a"
+  },
+  "enc_5_spike/intro": {
+    "text": "倒计时结束，容量考试开始。",
+    "leadInMs": 250,
+    "durationMs": 3030,
+    "url": "/audio/voice/enc_5_spike/intro.f1d9f1fbe48c.m4a"
+  },
+  "enc_5_spike/phase2": {
+    "text": "流量翻倍，防线全开！",
+    "leadInMs": 500,
+    "durationMs": 2290,
+    "url": "/audio/voice/enc_5_spike/phase2.534c4969420b.m4a"
+  },
+  "enc_5_spike/lowHp": {
+    "text": "洪峰还没退！",
+    "leadInMs": 0,
+    "durationMs": 1250,
+    "url": "/audio/voice/enc_5_spike/lowHp.6cdc916e58b6.m4a"
+  },
+  "enc_5_spike/skill": {
+    "text": "洪峰才刚刚开始！",
+    "leadInMs": 0,
+    "durationMs": 1630,
+    "url": "/audio/voice/enc_5_spike/skill.818baa79904b.m4a"
+  },
+  "enc_5_spike/heavyHit": {
+    "text": "峰顶被削掉了！",
+    "leadInMs": 0,
+    "durationMs": 1480,
+    "url": "/audio/voice/enc_5_spike/heavyHit.594d83d717b1.m4a"
+  },
+  "enc_5_spike/quip_1": {
+    "text": "零点钟声刚响，峰值还在攀升！",
+    "leadInMs": 0,
+    "durationMs": 3090,
+    "url": "/audio/voice/enc_5_spike/quip_1.edcabbda614c.m4a"
+  },
+  "enc_5_spike/quip_2": {
+    "text": "备用容量够吗？再加一倍压测！",
+    "leadInMs": 0,
+    "durationMs": 3040,
+    "url": "/audio/voice/enc_5_spike/quip_2.2c5761d56650.m4a"
+  },
+  "enc_5_spike/quip_3": {
+    "text": "限流阈值一松，全链路都得抖。",
+    "leadInMs": 0,
+    "durationMs": 3440,
+    "url": "/audio/voice/enc_5_spike/quip_3.6032fa457d06.m4a"
+  },
+  "enc_5_spike/quip_4": {
+    "text": "慢依赖拖住队列，节奏归我了！",
+    "leadInMs": 0,
+    "durationMs": 3630,
+    "url": "/audio/voice/enc_5_spike/quip_4.deae09f0ee6f.m4a"
+  },
+  "enc_5_spike/quip_5": {
+    "text": "想靠重启扛洪峰？只会越堵越紧。",
+    "leadInMs": 0,
+    "durationMs": 3840,
+    "url": "/audio/voice/enc_5_spike/quip_5.d948152821f2.m4a"
+  },
+  "enc_elite_deadlock/intro": {
+    "text": "你等我，我也在等你。",
+    "leadInMs": 0,
+    "durationMs": 3050,
+    "url": "/audio/voice/enc_elite_deadlock/intro.e1278042cc8e.m4a"
+  },
+  "enc_elite_deadlock/lowHp": {
+    "text": "还有一把锁！",
+    "leadInMs": 0,
+    "durationMs": 1470,
+    "url": "/audio/voice/enc_elite_deadlock/lowHp.df247646d941.m4a"
+  },
+  "enc_elite_deadlock/skill": {
+    "text": "这次谁也别想先走！",
+    "leadInMs": 0,
+    "durationMs": 2870,
+    "url": "/audio/voice/enc_elite_deadlock/skill.d9a43af5ea2a.m4a"
+  },
+  "enc_elite_deadlock/heavyHit": {
+    "text": "锁链断了一环！",
+    "leadInMs": 0,
+    "durationMs": 1470,
+    "url": "/audio/voice/enc_elite_deadlock/heavyHit.71654716b442.m4a"
+  },
+  "enc_elite_deadlock/quip_1": {
+    "text": "先拿 A 锁再等 B，多整齐的环！",
+    "leadInMs": 0,
+    "durationMs": 3020,
+    "url": "/audio/voice/enc_elite_deadlock/quip_1.3ddc02a06f46.m4a"
+  },
+  "enc_elite_deadlock/quip_2": {
+    "text": "临界区里发网络请求，最安逸。",
+    "leadInMs": 0,
+    "durationMs": 3250,
+    "url": "/audio/voice/enc_elite_deadlock/quip_2.ab6de1e5bfa2.m4a"
+  },
+  "enc_elite_deadlock/quip_3": {
+    "text": "事务都不放手，谁先超时退出？",
+    "leadInMs": 0,
+    "durationMs": 3570,
+    "url": "/audio/voice/enc_elite_deadlock/quip_3.80b1a5ce4581.m4a"
+  },
+  "enc_elite_deadlock/quip_4": {
+    "text": "等待图画成一个圆，真漂亮。",
+    "leadInMs": 0,
+    "durationMs": 3970,
+    "url": "/audio/voice/enc_elite_deadlock/quip_4.6fc376057f21.m4a"
+  },
+  "enc_elite_deadlock/quip_5": {
+    "text": "加锁顺序相反，谁也别想通过。",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_elite_deadlock/quip_5.ef998d7b3235.m4a"
+  },
+  "enc_elite_deadlock/quip_6": {
+    "text": "再来几个并发，把入口彻底冻住。",
+    "leadInMs": 0,
+    "durationMs": 4130,
+    "url": "/audio/voice/enc_elite_deadlock/quip_6.f14325491578.m4a"
+  },
+  "enc_elite_split_brain/intro": {
+    "text": "这份数据，应该听谁的？",
+    "leadInMs": 0,
+    "durationMs": 2500,
+    "url": "/audio/voice/enc_elite_split_brain/intro.d5ea2df1be47.m4a"
+  },
+  "enc_elite_split_brain/lowHp": {
+    "text": "旧主还在写入。",
+    "leadInMs": 0,
+    "durationMs": 1210,
+    "url": "/audio/voice/enc_elite_split_brain/lowHp.eeb6be956a55.m4a"
+  },
+  "enc_elite_split_brain/skill": {
+    "text": "两颗主核都在下命令！",
+    "leadInMs": 0,
+    "durationMs": 1610,
+    "url": "/audio/voice/enc_elite_split_brain/skill.ad065d9a31fd.m4a"
+  },
+  "enc_elite_split_brain/heavyHit": {
+    "text": "另一颗核心受损了！",
+    "leadInMs": 0,
+    "durationMs": 1980,
+    "url": "/audio/voice/enc_elite_split_brain/heavyHit.811b808b41ce.m4a"
+  },
+  "enc_elite_split_brain/quip_1": {
+    "text": "网络一断，我们俩都是主节点！",
+    "leadInMs": 0,
+    "durationMs": 2720,
+    "url": "/audio/voice/enc_elite_split_brain/quip_1.12bca06159c4.m4a"
+  },
+  "enc_elite_split_brain/quip_2": {
+    "text": "旧租约还没觉察，继续写数据！",
+    "leadInMs": 0,
+    "durationMs": 2780,
+    "url": "/audio/voice/enc_elite_split_brain/quip_2.20d21b017052.m4a"
+  },
+  "enc_elite_split_brain/quip_3": {
+    "text": "没有隔离令牌，存储凭啥拦我？",
+    "leadInMs": 0,
+    "durationMs": 3060,
+    "url": "/audio/voice/enc_elite_split_brain/quip_3.46559dbaadf6.m4a"
+  },
+  "enc_elite_split_brain/quip_4": {
+    "text": "两份账本同时涨，恢复时慢慢对。",
+    "leadInMs": 0,
+    "durationMs": 3360,
+    "url": "/audio/voice/enc_elite_split_brain/quip_4.995ef1fc2dbd.m4a"
+  },
+  "enc_elite_split_brain/quip_5": {
+    "text": "仲裁还没落地，主权归我一半！",
+    "leadInMs": 0,
+    "durationMs": 3420,
+    "url": "/audio/voice/enc_elite_split_brain/quip_5.54f17bbd38f7.m4a"
+  },
+  "enc_elite_split_brain/quip_6": {
+    "text": "双主齐发指令，你先拆哪一边？",
+    "leadInMs": 0,
+    "durationMs": 3430,
+    "url": "/audio/voice/enc_elite_split_brain/quip_6.1bd707b56c8c.m4a"
+  },
+  "enc_elite_race/intro": {
+    "text": "偶发一次，也值得检查。",
+    "leadInMs": 0,
+    "durationMs": 2640,
+    "url": "/audio/voice/enc_elite_race/intro.320e0d188ed3.m4a"
+  },
+  "enc_elite_race/lowHp": {
+    "text": "最后一次并发写入！",
+    "leadInMs": 0,
+    "durationMs": 1350,
+    "url": "/audio/voice/enc_elite_race/lowHp.d7340f21bf12.m4a"
+  },
+  "enc_elite_race/skill": {
+    "text": "这些等待永远不会结束！",
+    "leadInMs": 0,
+    "durationMs": 2450,
+    "url": "/audio/voice/enc_elite_race/skill.379f907f1c55.m4a"
+  },
+  "enc_elite_race/heavyHit": {
+    "text": "你抓到了竞态！",
+    "leadInMs": 0,
+    "durationMs": 900,
+    "url": "/audio/voice/enc_elite_race/heavyHit.5b58fe058732.m4a"
+  },
+  "enc_elite_race/quip_1": {
+    "text": "本地跑十次全绿，线上偏偏崩！",
+    "leadInMs": 0,
+    "durationMs": 3050,
+    "url": "/audio/voice/enc_elite_race/quip_1.ecbadbf82cf7.m4a"
+  },
+  "enc_elite_race/quip_2": {
+    "text": "两个协程同时写，谁覆盖算谁的。",
+    "leadInMs": 0,
+    "durationMs": 3480,
+    "url": "/audio/voice/enc_elite_race/quip_2.23e217e0bae5.m4a"
+  },
+  "enc_elite_race/quip_3": {
+    "text": "没开竞态检测，就当没发生过？",
+    "leadInMs": 0,
+    "durationMs": 3290,
+    "url": "/audio/voice/enc_elite_race/quip_3.e75da4519e7f.m4a"
+  },
+  "enc_elite_race/quip_4": {
+    "text": "临界区漏锁一行，够你查半夜。",
+    "leadInMs": 0,
+    "durationMs": 3150,
+    "url": "/audio/voice/enc_elite_race/quip_4.25343047ac32.m4a"
+  },
+  "enc_elite_race/quip_5": {
+    "text": "偶现一次的故障，最爱藏在角落。",
+    "leadInMs": 0,
+    "durationMs": 3140,
+    "url": "/audio/voice/enc_elite_race/quip_5.62745bbb490a.m4a"
+  },
+  "enc_elite_race/quip_6": {
+    "text": "共享变量裸奔，余额怎么变负了？",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_elite_race/quip_6.789ef1ccd454.m4a"
+  },
+  "enc_boss_deadlock/intro": {
+    "text": "每个人都拿着别人需要的钥匙。",
+    "leadInMs": 250,
+    "durationMs": 3200,
+    "url": "/audio/voice/enc_boss_deadlock/intro.da802fc7e5cf.m4a"
+  },
+  "enc_boss_deadlock/phase2": {
+    "text": "最后一环，封死出口！",
+    "leadInMs": 500,
+    "durationMs": 2450,
+    "url": "/audio/voice/enc_boss_deadlock/phase2.ead7f298ad08.m4a"
+  },
+  "enc_boss_deadlock/lowHp": {
+    "text": "我会锁住最后一道门！",
+    "leadInMs": 0,
+    "durationMs": 2070,
+    "url": "/audio/voice/enc_boss_deadlock/lowHp.941d4dfe0026.m4a"
+  },
+  "enc_boss_deadlock/skill": {
+    "text": "这次谁也别想先走！",
+    "leadInMs": 0,
+    "durationMs": 1990,
+    "url": "/audio/voice/enc_boss_deadlock/skill.be720a85da19.m4a"
+  },
+  "enc_boss_deadlock/heavyHit": {
+    "text": "监牢竟然裂开了！",
+    "leadInMs": 0,
+    "durationMs": 2420,
+    "url": "/audio/voice/enc_boss_deadlock/heavyHit.93eced0ea68b.m4a"
+  },
+  "enc_boss_deadlock/quip_1": {
+    "text": "四把锁首尾相连，钥匙都在对面。",
+    "leadInMs": 0,
+    "durationMs": 4060,
+    "url": "/audio/voice/enc_boss_deadlock/quip_1.7b71bc766bb1.m4a"
+  },
+  "enc_boss_deadlock/quip_2": {
+    "text": "想解开死锁？先猜猜先放哪把！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_boss_deadlock/quip_2.3c2d76ab1d1f.m4a"
+  },
+  "enc_boss_deadlock/quip_3": {
+    "text": "持锁等待越久，队列越长越稳。",
+    "leadInMs": 0,
+    "durationMs": 3730,
+    "url": "/audio/voice/enc_boss_deadlock/quip_3.5459720995f0.m4a"
+  },
+  "enc_boss_deadlock/quip_4": {
+    "text": "整座监牢的线程都在原地打转。",
+    "leadInMs": 0,
+    "durationMs": 3080,
+    "url": "/audio/voice/enc_boss_deadlock/quip_4.5d5bae5cec90.m4a"
+  },
+  "enc_boss_deadlock/quip_5": {
+    "text": "重连风暴一起来，锁竞争翻倍！",
+    "leadInMs": 0,
+    "durationMs": 3990,
+    "url": "/audio/voice/enc_boss_deadlock/quip_5.e92bfc2b1cc8.m4a"
+  },
+  "enc_boss_deadlock/quip_6": {
+    "text": "只有统一顺序，才配走出这里。",
+    "leadInMs": 0,
+    "durationMs": 3430,
+    "url": "/audio/voice/enc_boss_deadlock/quip_6.0cac78cf64ff.m4a"
+  },
+  "enc_elite_lock_table/intro": {
+    "text": "事务还开着，队伍已经排远了。",
+    "leadInMs": 0,
+    "durationMs": 3960,
+    "url": "/audio/voice/enc_elite_lock_table/intro.6ccedfc80495.m4a"
+  },
+  "enc_elite_lock_table/lowHp": {
+    "text": "等我提交最后一行！",
+    "leadInMs": 0,
+    "durationMs": 2530,
+    "url": "/audio/voice/enc_elite_lock_table/lowHp.bfb4c2f051fd.m4a"
+  },
+  "enc_elite_lock_table/heavyHit": {
+    "text": "谁中断了事务？",
+    "leadInMs": 0,
+    "durationMs": 1550,
+    "url": "/audio/voice/enc_elite_lock_table/heavyHit.534d944eba11.m4a"
+  },
+  "enc_elite_lock_table/quip_1": {
+    "text": "长事务还没提交，DDL 继续排队！",
+    "leadInMs": 0,
+    "durationMs": 3890,
+    "url": "/audio/voice/enc_elite_lock_table/quip_1.7fbfc93e01ed.m4a"
+  },
+  "enc_elite_lock_table/quip_2": {
+    "text": "元数据锁一卡，整张表都安静了。",
+    "leadInMs": 0,
+    "durationMs": 3570,
+    "url": "/audio/voice/enc_elite_lock_table/quip_2.703fafed1eb4.m4a"
+  },
+  "enc_elite_lock_table/quip_3": {
+    "text": "把远程调用放进事务，稳稳占锁。",
+    "leadInMs": 0,
+    "durationMs": 4170,
+    "url": "/audio/voice/enc_elite_lock_table/quip_3.89125d4c6b55.m4a"
+  },
+  "enc_elite_lock_table/quip_4": {
+    "text": "连接池很快见底，还不赶紧拆？",
+    "leadInMs": 0,
+    "durationMs": 3160,
+    "url": "/audio/voice/enc_elite_lock_table/quip_4.c62d163a8ed8.m4a"
+  },
+  "enc_elite_lock_table/quip_5": {
+    "text": "大批量更新不分批，行锁全升级！",
+    "leadInMs": 0,
+    "durationMs": 3730,
+    "url": "/audio/voice/enc_elite_lock_table/quip_5.925df80ebec4.m4a"
+  },
+  "enc_elite_lock_table/quip_6": {
+    "text": "等待队列排到门口了，听见了吗？",
+    "leadInMs": 0,
+    "durationMs": 3690,
+    "url": "/audio/voice/enc_elite_lock_table/quip_6.7de52a8769db.m4a"
+  },
+  "enc_boss_partition/intro": {
+    "text": "两份主权，等一份仲裁。",
+    "leadInMs": 250,
+    "durationMs": 2900,
+    "url": "/audio/voice/enc_boss_partition/intro.15254eb7dd4f.m4a"
+  },
+  "enc_boss_partition/phase2": {
+    "text": "这一刻，我们都是主宰！",
+    "leadInMs": 500,
+    "durationMs": 2680,
+    "url": "/audio/voice/enc_boss_partition/phase2.909c70a32ded.m4a"
+  },
+  "enc_boss_partition/lowHp": {
+    "text": "最后的主权属于我！",
+    "leadInMs": 0,
+    "durationMs": 2220,
+    "url": "/audio/voice/enc_boss_partition/lowHp.90ff3a04f559.m4a"
+  },
+  "enc_boss_partition/skill": {
+    "text": "两颗主核都在下命令！",
+    "leadInMs": 0,
+    "durationMs": 2100,
+    "url": "/audio/voice/enc_boss_partition/skill.6b07452bac95.m4a"
+  },
+  "enc_boss_partition/heavyHit": {
+    "text": "两边都感到了冲击！",
+    "leadInMs": 0,
+    "durationMs": 1900,
+    "url": "/audio/voice/enc_boss_partition/heavyHit.e37b9fffe75b.m4a"
+  },
+  "enc_boss_partition/quip_1": {
+    "text": "机房链路一抖，两颗魂同时苏醒！",
+    "leadInMs": 0,
+    "durationMs": 3200,
+    "url": "/audio/voice/enc_boss_partition/quip_1.34b1d0434c25.m4a"
+  },
+  "enc_boss_partition/quip_2": {
+    "text": "多数派不在你那边，写入照常！",
+    "leadInMs": 0,
+    "durationMs": 2840,
+    "url": "/audio/voice/enc_boss_partition/quip_2.b627fc2202a2.m4a"
+  },
+  "enc_boss_partition/quip_3": {
+    "text": "纪元号都没递增，拿什么防旧主？",
+    "leadInMs": 0,
+    "durationMs": 2850,
+    "url": "/audio/voice/enc_boss_partition/quip_3.33b6327f46c8.m4a"
+  },
+  "enc_boss_partition/quip_4": {
+    "text": "分区恢复那一刻，冲突才最精彩。",
+    "leadInMs": 0,
+    "durationMs": 3320,
+    "url": "/audio/voice/enc_boss_partition/quip_4.bf705d6e510d.m4a"
+  },
+  "enc_boss_partition/quip_5": {
+    "text": "两份主权互不让步，来仲裁吧！",
+    "leadInMs": 0,
+    "durationMs": 2540,
+    "url": "/audio/voice/enc_boss_partition/quip_5.504efc04bcec.m4a"
+  },
+  "enc_boss_partition/quip_6": {
+    "text": "脑裂双魂联手，防线守得住吗？",
+    "leadInMs": 0,
+    "durationMs": 3170,
+    "url": "/audio/voice/enc_boss_partition/quip_6.6a1f308dd99b.m4a"
+  },
+  "enc_incident_entry/intro": {
+    "text": "这次变更，指标同意了吗？",
+    "leadInMs": 0,
+    "durationMs": 2780,
+    "url": "/audio/voice/enc_incident_entry/intro.20da938fafb4.m4a"
+  },
+  "enc_incident_entry/lowHp": {
+    "text": "最后一个实例还在。",
+    "leadInMs": 0,
+    "durationMs": 1300,
+    "url": "/audio/voice/enc_incident_entry/lowHp.40c41d89481a.m4a"
+  },
+  "enc_incident_entry/heavyHit": {
+    "text": "灰度被暂停了！",
+    "leadInMs": 0,
+    "durationMs": 1120,
+    "url": "/audio/voice/enc_incident_entry/heavyHit.5dfb384c1410.m4a"
+  },
+  "enc_incident_entry/quip_1": {
+    "text": "灰度刚放 5%，告警灯先亮了！",
+    "leadInMs": 0,
+    "durationMs": 2910,
+    "url": "/audio/voice/enc_incident_entry/quip_1.00545a8be2ae.m4a"
+  },
+  "enc_incident_entry/quip_2": {
+    "text": "兼容字段改了含义，旧版全懵！",
+    "leadInMs": 0,
+    "durationMs": 2990,
+    "url": "/audio/voice/enc_incident_entry/quip_2.d2dda5de45b8.m4a"
+  },
+  "enc_incident_entry/quip_3": {
+    "text": "还没看清指标，怎么敢继续扩量？",
+    "leadInMs": 0,
+    "durationMs": 2600,
+    "url": "/audio/voice/enc_incident_entry/quip_3.64cc612258d8.m4a"
+  },
+  "enc_incident_entry/quip_4": {
+    "text": "回滚包准备好了吗？现在就测！",
+    "leadInMs": 0,
+    "durationMs": 2420,
+    "url": "/audio/voice/enc_incident_entry/quip_4.98aeabcc3d21.m4a"
+  },
+  "enc_incident_entry/quip_5": {
+    "text": "日志里刷满解码错，真热闹啊。",
+    "leadInMs": 0,
+    "durationMs": 3230,
+    "url": "/audio/voice/enc_incident_entry/quip_5.7bbb5386ebc6.m4a"
+  },
+  "enc_incident_entry/quip_6": {
+    "text": "小流量先踩雷，算我提醒你了。",
+    "leadInMs": 0,
+    "durationMs": 3020,
+    "url": "/audio/voice/enc_incident_entry/quip_6.6bb3f0f7e75b.m4a"
+  },
+  "enc_incident_pressure/intro": {
+    "text": "先止血，后找根因。",
+    "leadInMs": 0,
+    "durationMs": 2730,
+    "url": "/audio/voice/enc_incident_pressure/intro.ab3770f2c2ad.m4a"
+  },
+  "enc_incident_pressure/lowHp": {
+    "text": "最后一批流量来了！",
+    "leadInMs": 0,
+    "durationMs": 2710,
+    "url": "/audio/voice/enc_incident_pressure/lowHp.8dc96703d7f2.m4a"
+  },
+  "enc_incident_pressure/heavyHit": {
+    "text": "告警声变小了！",
+    "leadInMs": 0,
+    "durationMs": 2290,
+    "url": "/audio/voice/enc_incident_pressure/heavyHit.f4ede85aa5bd.m4a"
+  },
+  "enc_incident_pressure/quip_1": {
+    "text": "黄金五分钟倒计时，手忙脚乱了吗？",
+    "leadInMs": 0,
+    "durationMs": 3840,
+    "url": "/audio/voice/enc_incident_pressure/quip_1.3d74040dc1df.m4a"
+  },
+  "enc_incident_pressure/quip_2": {
+    "text": "报错和延迟齐飞，先保核心链路！",
+    "leadInMs": 0,
+    "durationMs": 3720,
+    "url": "/audio/voice/enc_incident_pressure/quip_2.3ca16caea3e1.m4a"
+  },
+  "enc_incident_pressure/quip_3": {
+    "text": "乱重启只会丢光现场证据哦。",
+    "leadInMs": 0,
+    "durationMs": 2860,
+    "url": "/audio/voice/enc_incident_pressure/quip_3.fb12ed52f573.m4a"
+  },
+  "enc_incident_pressure/quip_4": {
+    "text": "限流、降级、回滚，顺序别搞反！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_incident_pressure/quip_4.dac3514b233e.m4a"
+  },
+  "enc_incident_pressure/quip_5": {
+    "text": "全员告警响成一片，盯紧大盘！",
+    "leadInMs": 0,
+    "durationMs": 3610,
+    "url": "/audio/voice/enc_incident_pressure/quip_5.619e2de3ef95.m4a"
+  },
+  "enc_incident_pressure/quip_6": {
+    "text": "止血慢一拍，雪球滚成山！",
+    "leadInMs": 0,
+    "durationMs": 3160,
+    "url": "/audio/voice/enc_incident_pressure/quip_6.fbc0f8627f34.m4a"
+  },
+  "enc_surge_entry/lowHp": {
+    "text": "还差最后一次回表。",
+    "leadInMs": 0,
+    "durationMs": 1770,
+    "url": "/audio/voice/enc_surge_entry/lowHp.58ac24e2eafc.m4a"
+  },
+  "enc_surge_entry/heavyHit": {
+    "text": "你找到了索引！",
+    "leadInMs": 0,
+    "durationMs": 1390,
+    "url": "/audio/voice/enc_surge_entry/heavyHit.8807a344f484.m4a"
+  },
+  "enc_surge_entry/quip_1": {
+    "text": "查询边界失守，慢请求全涌进来！",
+    "leadInMs": 0,
+    "durationMs": 3530,
+    "url": "/audio/voice/enc_surge_entry/quip_1.9ac6fde35b11.m4a"
+  },
+  "enc_surge_entry/quip_2": {
+    "text": "热点参数没走索引，开始扫表！",
+    "leadInMs": 0,
+    "durationMs": 3590,
+    "url": "/audio/voice/enc_surge_entry/quip_2.ff84bfc4183b.m4a"
+  },
+  "enc_surge_entry/quip_3": {
+    "text": "小流量没事，并发一高立刻原形毕露。",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_surge_entry/quip_3.c2af2fc620cd.m4a"
+  },
+  "enc_surge_entry/quip_4": {
+    "text": "接口还没设超时，慢慢等我扫完。",
+    "leadInMs": 0,
+    "durationMs": 3590,
+    "url": "/audio/voice/enc_surge_entry/quip_4.28abd3484300.m4a"
+  },
+  "enc_surge_entry/quip_5": {
+    "text": "回表次数翻倍，磁盘开始发烫！",
+    "leadInMs": 0,
+    "durationMs": 3200,
+    "url": "/audio/voice/enc_surge_entry/quip_5.52bf7825cdeb.m4a"
+  },
+  "enc_surge_entry/quip_6": {
+    "text": "第一关热身而已，先把计划看清。",
+    "leadInMs": 0,
+    "durationMs": 3500,
+    "url": "/audio/voice/enc_surge_entry/quip_6.58824fc3de97.m4a"
+  },
+  "enc_surge_cache/lowHp": {
+    "text": "热点又要失效了！",
+    "leadInMs": 0,
+    "durationMs": 1880,
+    "url": "/audio/voice/enc_surge_cache/lowHp.8c2d4fc4789b.m4a"
+  },
+  "enc_surge_cache/heavyHit": {
+    "text": "命中率开始回升了！",
+    "leadInMs": 0,
+    "durationMs": 1870,
+    "url": "/audio/voice/enc_surge_cache/heavyHit.d1ad2f8119f0.m4a"
+  },
+  "enc_surge_cache/quip_1": {
+    "text": "缓存命中率骤降，后端顶得住吗？",
+    "leadInMs": 0,
+    "durationMs": 3990,
+    "url": "/audio/voice/enc_surge_cache/quip_1.7bc5463ac675.m4a"
+  },
+  "enc_surge_cache/quip_2": {
+    "text": "大键刷新撞车，回源瞬间拉满！",
+    "leadInMs": 0,
+    "durationMs": 3510,
+    "url": "/audio/voice/enc_surge_cache/quip_2.2e741c6c147f.m4a"
+  },
+  "enc_surge_cache/quip_3": {
+    "text": "热点突袭一轮接一轮，稳住阵脚！",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_surge_cache/quip_3.b4f934fae8f2.m4a"
+  },
+  "enc_surge_cache/quip_4": {
+    "text": "单键合并没开，千个请求一起查库。",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_surge_cache/quip_4.8478488c34da.m4a"
+  },
+  "enc_surge_cache/quip_5": {
+    "text": "预热还没跑完，流量已经冲进门！",
+    "leadInMs": 0,
+    "durationMs": 3270,
+    "url": "/audio/voice/enc_surge_cache/quip_5.11f3ff940c35.m4a"
+  },
+  "enc_surge_cache/quip_6": {
+    "text": "守住缓存层，别让压力直灌底层！",
+    "leadInMs": 0,
+    "durationMs": 3860,
+    "url": "/audio/voice/enc_surge_cache/quip_6.cea68095efa0.m4a"
+  },
+  "enc_incident_retry/intro": {
+    "text": "一次失败，多层放大。",
+    "leadInMs": 0,
+    "durationMs": 2120,
+    "url": "/audio/voice/enc_incident_retry/intro.dce8f108706a.m4a"
+  },
+  "enc_incident_retry/lowHp": {
+    "text": "还剩最后一次机会。",
+    "leadInMs": 0,
+    "durationMs": 1540,
+    "url": "/audio/voice/enc_incident_retry/lowHp.c1fa1434c700.m4a"
+  },
+  "enc_incident_retry/skill": {
+    "text": "再试一次，再来一波！",
+    "leadInMs": 0,
+    "durationMs": 1820,
+    "url": "/audio/voice/enc_incident_retry/skill.96b0bc96ab8c.m4a"
+  },
+  "enc_incident_retry/heavyHit": {
+    "text": "这次重试被截断了！",
+    "leadInMs": 0,
+    "durationMs": 1360,
+    "url": "/audio/voice/enc_incident_retry/heavyHit.2a94f85ee697.m4a"
+  },
+  "enc_incident_retry/quip_1": {
+    "text": "超时一次，三层上游一起重试！",
+    "leadInMs": 0,
+    "durationMs": 2750,
+    "url": "/audio/voice/enc_incident_retry/quip_1.a36ca0e4f926.m4a"
+  },
+  "enc_incident_retry/quip_2": {
+    "text": "没有退避抖动，流量瞬间翻十倍！",
+    "leadInMs": 0,
+    "durationMs": 2810,
+    "url": "/audio/voice/enc_incident_retry/quip_2.09cf00316f07.m4a"
+  },
+  "enc_incident_retry/quip_3": {
+    "text": "重试风暴最喜欢打刚恢复的节点。",
+    "leadInMs": 0,
+    "durationMs": 2360,
+    "url": "/audio/voice/enc_incident_retry/quip_3.48d24fbd4d6c.m4a"
+  },
+  "enc_incident_retry/quip_4": {
+    "text": "错误率越高，我的援军就越多！",
+    "leadInMs": 0,
+    "durationMs": 2270,
+    "url": "/audio/voice/enc_incident_retry/quip_4.46c3455dd7bb.m4a"
+  },
+  "enc_incident_retry/quip_5": {
+    "text": "不设重试预算，谁也别想降温。",
+    "leadInMs": 0,
+    "durationMs": 2550,
+    "url": "/audio/voice/enc_incident_retry/quip_5.e81d61da832e.m4a"
+  },
+  "enc_incident_retry/quip_6": {
+    "text": "一层放大三倍，三层就是海啸！",
+    "leadInMs": 0,
+    "durationMs": 2640,
+    "url": "/audio/voice/enc_incident_retry/quip_6.5f85b472579f.m4a"
+  },
+  "enc_genesis_chan_block/intro": {
+    "text": "等到有人来接，我才让路。",
+    "leadInMs": 0,
+    "durationMs": 2860,
+    "url": "/audio/voice/enc_genesis_chan_block/intro.131bce948050.m4a"
+  },
+  "enc_genesis_chan_block/lowHp": {
+    "text": "我还守着最后一个空位。",
+    "leadInMs": 0,
+    "durationMs": 2810,
+    "url": "/audio/voice/enc_genesis_chan_block/lowHp.cee1b3afccb6.m4a"
+  },
+  "enc_genesis_chan_block/skill": {
+    "text": "队尾又堵住了！",
+    "leadInMs": 0,
+    "durationMs": 1880,
+    "url": "/audio/voice/enc_genesis_chan_block/skill.3039eb13fb75.m4a"
+  },
+  "enc_genesis_chan_block/heavyHit": {
+    "text": "队列松动了！",
+    "leadInMs": 0,
+    "durationMs": 1410,
+    "url": "/audio/voice/enc_genesis_chan_block/heavyHit.91de8d5b3874.m4a"
+  },
+  "enc_genesis_chan_block/quip_1": {
+    "text": "对面已经走了，你还要发吗？",
+    "leadInMs": 0,
+    "durationMs": 4170,
+    "url": "/audio/voice/enc_genesis_chan_block/quip_1.bfab20d12884.m4a"
+  },
+  "enc_genesis_chan_block/quip_2": {
+    "text": "缓冲区只剩最后一格。",
+    "leadInMs": 0,
+    "durationMs": 2930,
+    "url": "/audio/voice/enc_genesis_chan_block/quip_2.ec5ea495e347.m4a"
+  },
+  "enc_genesis_chan_block/quip_3": {
+    "text": "取消信号传到这里了吗？",
+    "leadInMs": 0,
+    "durationMs": 3100,
+    "url": "/audio/voice/enc_genesis_chan_block/quip_3.f22a1375fc74.m4a"
+  },
+  "enc_genesis_chan_block/quip_4": {
+    "text": "再等一位接收者。",
+    "leadInMs": 0,
+    "durationMs": 2370,
+    "url": "/audio/voice/enc_genesis_chan_block/quip_4.89e1a84cc640.m4a"
+  },
+  "enc_genesis_chan_block/quip_5": {
+    "text": "满队列里藏着我的护卫。",
+    "leadInMs": 0,
+    "durationMs": 3250,
+    "url": "/audio/voice/enc_genesis_chan_block/quip_5.7fcfd3be1dcb.m4a"
+  },
+  "enc_genesis_chan_block/quip_6": {
+    "text": "换一条路也会堵住。",
+    "leadInMs": 0,
+    "durationMs": 2290,
+    "url": "/audio/voice/enc_genesis_chan_block/quip_6.91b8cbd4c79b.m4a"
+  },
+  "enc_elite_wild_coro/intro": {
+    "text": "一份任务，分出千百个我。",
+    "leadInMs": 0,
+    "durationMs": 2830,
+    "url": "/audio/voice/enc_elite_wild_coro/intro.8afff9a95158.m4a"
+  },
+  "enc_elite_wild_coro/lowHp": {
+    "text": "再给我一个许可！",
+    "leadInMs": 0,
+    "durationMs": 1370,
+    "url": "/audio/voice/enc_elite_wild_coro/lowHp.45c203cca05d.m4a"
+  },
+  "enc_elite_wild_coro/skill": {
+    "text": "再开两条支线！",
+    "leadInMs": 0,
+    "durationMs": 2180,
+    "url": "/audio/voice/enc_elite_wild_coro/skill.9b88a7aaed92.m4a"
+  },
+  "enc_elite_wild_coro/heavyHit": {
+    "text": "一整队都被收回了！",
+    "leadInMs": 0,
+    "durationMs": 1950,
+    "url": "/audio/voice/enc_elite_wild_coro/heavyHit.c39f25819f8f.m4a"
+  },
+  "enc_elite_wild_coro/quip_1": {
+    "text": "每个任务都能分出新兵！",
+    "leadInMs": 0,
+    "durationMs": 2090,
+    "url": "/audio/voice/enc_elite_wild_coro/quip_1.5a20c85d4052.m4a"
+  },
+  "enc_elite_wild_coro/quip_2": {
+    "text": "并发上限是多少来着？",
+    "leadInMs": 0,
+    "durationMs": 1810,
+    "url": "/audio/voice/enc_elite_wild_coro/quip_2.dcd3d2fe3f29.m4a"
+  },
+  "enc_elite_wild_coro/quip_3": {
+    "text": "谁把最后一个许可拿走了？",
+    "leadInMs": 0,
+    "durationMs": 2300,
+    "url": "/audio/voice/enc_elite_wild_coro/quip_3.98c2b6557725.m4a"
+  },
+  "enc_elite_wild_coro/quip_4": {
+    "text": "队列尽头还有一支大军。",
+    "leadInMs": 0,
+    "durationMs": 1980,
+    "url": "/audio/voice/enc_elite_wild_coro/quip_4.ef290a68fc45.m4a"
+  },
+  "enc_elite_wild_coro/quip_5": {
+    "text": "连接池已经见底了。",
+    "leadInMs": 0,
+    "durationMs": 2060,
+    "url": "/audio/voice/enc_elite_wild_coro/quip_5.5839ab76e14b.m4a"
+  },
+  "enc_elite_wild_coro/quip_6": {
+    "text": "等待的比出战的还多！",
+    "leadInMs": 0,
+    "durationMs": 2300,
+    "url": "/audio/voice/enc_elite_wild_coro/quip_6.7f44539360ef.m4a"
+  },
+  "enc_surge_replica_lag/intro": {
+    "text": "你看到的，是几秒前的我。",
+    "leadInMs": 0,
+    "durationMs": 2940,
+    "url": "/audio/voice/enc_surge_replica_lag/intro.64a8bca2f7dd.m4a"
+  },
+  "enc_surge_replica_lag/lowHp": {
+    "text": "快追上主库了！",
+    "leadInMs": 0,
+    "durationMs": 1290,
+    "url": "/audio/voice/enc_surge_replica_lag/lowHp.29df44882579.m4a"
+  },
+  "enc_surge_replica_lag/skill": {
+    "text": "旧影，护住前排！",
+    "leadInMs": 0,
+    "durationMs": 2410,
+    "url": "/audio/voice/enc_surge_replica_lag/skill.52a51d4f6839.m4a"
+  },
+  "enc_surge_replica_lag/heavyHit": {
+    "text": "旧影裂开了！",
+    "leadInMs": 0,
+    "durationMs": 1380,
+    "url": "/audio/voice/enc_surge_replica_lag/heavyHit.4241ac2a8063.m4a"
+  },
+  "enc_surge_replica_lag/quip_1": {
+    "text": "日志还在半路上呢。",
+    "leadInMs": 0,
+    "durationMs": 1490,
+    "url": "/audio/voice/enc_surge_replica_lag/quip_1.8ebbedc357ea.m4a"
+  },
+  "enc_surge_replica_lag/quip_2": {
+    "text": "你读到的是昨天的胜利。",
+    "leadInMs": 0,
+    "durationMs": 2210,
+    "url": "/audio/voice/enc_surge_replica_lag/quip_2.f8fbec4b463f.m4a"
+  },
+  "enc_surge_replica_lag/quip_3": {
+    "text": "副本只差最后一笔。",
+    "leadInMs": 0,
+    "durationMs": 2050,
+    "url": "/audio/voice/enc_surge_replica_lag/quip_3.f07ab89ce8e5.m4a"
+  },
+  "enc_surge_replica_lag/quip_4": {
+    "text": "给旧版本再套一层盾。",
+    "leadInMs": 0,
+    "durationMs": 1730,
+    "url": "/audio/voice/enc_surge_replica_lag/quip_4.b1c5168543f8.m4a"
+  },
+  "enc_surge_replica_lag/quip_5": {
+    "text": "刚写完就来读？",
+    "leadInMs": 0,
+    "durationMs": 1200,
+    "url": "/audio/voice/enc_surge_replica_lag/quip_5.8706bda44bc3.m4a"
+  },
+  "enc_surge_replica_lag/quip_6": {
+    "text": "下一次回放就能追上。",
+    "leadInMs": 0,
+    "durationMs": 1890,
+    "url": "/audio/voice/enc_surge_replica_lag/quip_6.63b9113057ae.m4a"
+  },
+  "enc_elite_bigkey/intro": {
+    "text": "这一把钥匙藏着整座仓库。",
+    "leadInMs": 0,
+    "durationMs": 2600,
+    "url": "/audio/voice/enc_elite_bigkey/intro.71a72c7a59a5.m4a"
+  },
+  "enc_elite_bigkey/lowHp": {
+    "text": "最后一个分片还在！",
+    "leadInMs": 0,
+    "durationMs": 1950,
+    "url": "/audio/voice/enc_elite_bigkey/lowHp.420698596adf.m4a"
+  },
+  "enc_elite_bigkey/skill": {
+    "text": "全量载入，继续膨胀！",
+    "leadInMs": 0,
+    "durationMs": 2760,
+    "url": "/audio/voice/enc_elite_bigkey/skill.03ce7be1fe4b.m4a"
+  },
+  "enc_elite_bigkey/heavyHit": {
+    "text": "你拆掉了一大片！",
+    "leadInMs": 0,
+    "durationMs": 1450,
+    "url": "/audio/voice/enc_elite_bigkey/heavyHit.b515325c8339.m4a"
+  },
+  "enc_elite_bigkey/quip_1": {
+    "text": "要一次取走整个集合吗？",
+    "leadInMs": 0,
+    "durationMs": 1950,
+    "url": "/audio/voice/enc_elite_bigkey/quip_1.2a4b838257ba.m4a"
+  },
+  "enc_elite_bigkey/quip_2": {
+    "text": "一把钥匙就能填满带宽。",
+    "leadInMs": 0,
+    "durationMs": 2360,
+    "url": "/audio/voice/enc_elite_bigkey/quip_2.71b8401b77ae.m4a"
+  },
+  "enc_elite_bigkey/quip_3": {
+    "text": "慢慢拆，我还在长。",
+    "leadInMs": 0,
+    "durationMs": 2750,
+    "url": "/audio/voice/enc_elite_bigkey/quip_3.c222707dc00d.m4a"
+  },
+  "enc_elite_bigkey/quip_4": {
+    "text": "一页装不下我的影子。",
+    "leadInMs": 0,
+    "durationMs": 2060,
+    "url": "/audio/voice/enc_elite_bigkey/quip_4.88246ec21c7e.m4a"
+  },
+  "enc_elite_bigkey/quip_5": {
+    "text": "只查一个键，怎么会慢？",
+    "leadInMs": 0,
+    "durationMs": 2320,
+    "url": "/audio/voice/enc_elite_bigkey/quip_5.db785b185509.m4a"
+  },
+  "enc_elite_bigkey/quip_6": {
+    "text": "看清返回的数据量了吗？",
+    "leadInMs": 0,
+    "durationMs": 1920,
+    "url": "/audio/voice/enc_elite_bigkey/quip_6.766649f70879.m4a"
+  },
+  "enc_incident_cascade/intro": {
+    "text": "一处超时，整条链路陪我等。",
+    "leadInMs": 0,
+    "durationMs": 3050,
+    "url": "/audio/voice/enc_incident_cascade/intro.e09456b955fc.m4a"
+  },
+  "enc_incident_cascade/lowHp": {
+    "text": "最后一跳还在等待！",
+    "leadInMs": 0,
+    "durationMs": 1790,
+    "url": "/audio/voice/enc_incident_cascade/lowHp.ec6a928131ed.m4a"
+  },
+  "enc_incident_cascade/skill": {
+    "text": "寒潮沿原路返回！",
+    "leadInMs": 0,
+    "durationMs": 2520,
+    "url": "/audio/voice/enc_incident_cascade/skill.63f8e17b345b.m4a"
+  },
+  "enc_incident_cascade/heavyHit": {
+    "text": "你截断了寒潮！",
+    "leadInMs": 0,
+    "durationMs": 2170,
+    "url": "/audio/voice/enc_incident_cascade/heavyHit.62b8e54f835d.m4a"
+  },
+  "enc_incident_cascade/quip_1": {
+    "text": "下游在等，上游也在等。",
+    "leadInMs": 0,
+    "durationMs": 3190,
+    "url": "/audio/voice/enc_incident_cascade/quip_1.198718cbfea9.m4a"
+  },
+  "enc_incident_cascade/quip_2": {
+    "text": "最后一毫秒归我！",
+    "leadInMs": 0,
+    "durationMs": 1920,
+    "url": "/audio/voice/enc_incident_cascade/quip_2.ece6ffdce8dc.m4a"
+  },
+  "enc_incident_cascade/quip_3": {
+    "text": "连接池里已经结冰了。",
+    "leadInMs": 0,
+    "durationMs": 2300,
+    "url": "/audio/voice/enc_incident_cascade/quip_3.74d633ad437e.m4a"
+  },
+  "enc_incident_cascade/quip_4": {
+    "text": "再重试一次，寒潮就更强。",
+    "leadInMs": 0,
+    "durationMs": 3350,
+    "url": "/audio/voice/enc_incident_cascade/quip_4.cbc0a3366273.m4a"
+  },
+  "enc_incident_cascade/quip_5": {
+    "text": "你的熔断器醒了吗？",
+    "leadInMs": 0,
+    "durationMs": 1540,
+    "url": "/audio/voice/enc_incident_cascade/quip_5.8e4660770356.m4a"
+  },
+  "enc_incident_cascade/quip_6": {
+    "text": "从最慢的一跳开始冻结。",
+    "leadInMs": 0,
+    "durationMs": 2270,
+    "url": "/audio/voice/enc_incident_cascade/quip_6.7c55f1616d72.m4a"
+  },
+  "enc_boss_abyss/intro": {
+    "text": "让我看看，你靠什么活下来。",
+    "leadInMs": 250,
+    "durationMs": 2810,
+    "url": "/audio/voice/enc_boss_abyss/intro.b5a4c56124eb.m4a"
+  },
+  "enc_boss_abyss/phase2": {
+    "text": "你的战术，我已看透！",
+    "leadInMs": 500,
+    "durationMs": 2250,
+    "url": "/audio/voice/enc_boss_abyss/phase2.06b4db885b56.m4a"
+  },
+  "enc_boss_abyss/lowHp": {
+    "text": "裁决核心进入极限！",
+    "leadInMs": 0,
+    "durationMs": 1970,
+    "url": "/audio/voice/enc_boss_abyss/lowHp.e7acb3d274d7.m4a"
+  },
+  "enc_boss_abyss/skill": {
+    "text": "裁决即刻生效！",
+    "leadInMs": 0,
+    "durationMs": 1630,
+    "url": "/audio/voice/enc_boss_abyss/skill.252e22f01a18.m4a"
+  },
+  "enc_boss_abyss/heavyHit": {
+    "text": "这招超出了预测！",
+    "leadInMs": 0,
+    "durationMs": 1530,
+    "url": "/audio/voice/enc_boss_abyss/heavyHit.b5da3dbd8ffe.m4a"
+  },
+  "enc_boss_abyss/quip_1": {
+    "text": "你的阵型已经暴露了。",
+    "leadInMs": 0,
+    "durationMs": 1440,
+    "url": "/audio/voice/enc_boss_abyss/quip_1.845d1b2e8574.m4a"
+  },
+  "enc_boss_abyss/quip_2": {
+    "text": "来多少，我就清多少。",
+    "leadInMs": 0,
+    "durationMs": 2230,
+    "url": "/audio/voice/enc_boss_abyss/quip_2.cf47350d09bc.m4a"
+  },
+  "enc_boss_abyss/quip_3": {
+    "text": "护盾也有裂开的那一刻。",
+    "leadInMs": 0,
+    "durationMs": 1850,
+    "url": "/audio/voice/enc_boss_abyss/quip_3.de23b2c53966.m4a"
+  },
+  "enc_boss_abyss/quip_4": {
+    "text": "最强的节点最怕严寒。",
+    "leadInMs": 0,
+    "durationMs": 2200,
+    "url": "/audio/voice/enc_boss_abyss/quip_4.201a9ffeaafb.m4a"
+  },
+  "enc_boss_abyss/quip_5": {
+    "text": "还剩多少余力？",
+    "leadInMs": 0,
+    "durationMs": 1210,
+    "url": "/audio/voice/enc_boss_abyss/quip_5.e88288ad2605.m4a"
+  },
+  "enc_boss_abyss/quip_6": {
+    "text": "这次裁决将持续到最后。",
+    "leadInMs": 0,
+    "durationMs": 1900,
+    "url": "/audio/voice/enc_boss_abyss/quip_6.9241c683ae02.m4a"
+  },
+  "enc_1_script/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2750,
+    "url": "/audio/voice/enc_1_script/tease_1.7447f78eaf06.m4a"
+  },
+  "enc_1_script/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 2870,
+    "url": "/audio/voice/enc_1_script/tease_2.d892df0ec7ab.m4a"
+  },
+  "enc_1_script/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3520,
+    "url": "/audio/voice/enc_1_script/tease_3.5116137f7c41.m4a"
+  },
+  "enc_1_script/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3410,
+    "url": "/audio/voice/enc_1_script/tease_4.f4d287744396.m4a"
+  },
+  "enc_1_script/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3360,
+    "url": "/audio/voice/enc_1_script/tease_5.508071bd1243.m4a"
+  },
+  "enc_1_script/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4030,
+    "url": "/audio/voice/enc_1_script/frenzy_1.6afa2628f5e3.m4a"
+  },
+  "enc_1_script/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3190,
+    "url": "/audio/voice/enc_1_script/frenzy_2.46a92a0b7909.m4a"
+  },
+  "enc_1_script/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3040,
+    "url": "/audio/voice/enc_1_script/frenzy_3.6b78dea30d5a.m4a"
+  },
+  "enc_1_script/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 3750,
+    "url": "/audio/voice/enc_1_script/frenzy_4.ac2425c8f1bf.m4a"
+  },
+  "enc_1_script/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_1_script/frenzy_5.16c6f414d3b8.m4a"
+  },
+  "enc_1_script/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3360,
+    "url": "/audio/voice/enc_1_script/sit_enemy_crisis_1.efaa4140043d.m4a"
+  },
+  "enc_1_script/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_1_script/sit_enemy_crisis_2.f8e9127e4fc1.m4a"
+  },
+  "enc_1_script/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3270,
+    "url": "/audio/voice/enc_1_script/sit_enemy_crisis_3.73d10b6b64ac.m4a"
+  },
+  "enc_1_script/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3480,
+    "url": "/audio/voice/enc_1_script/sit_player_crisis_1.a3ddf0af4559.m4a"
+  },
+  "enc_1_script/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 3400,
+    "url": "/audio/voice/enc_1_script/sit_player_crisis_2.382b48040f76.m4a"
+  },
+  "enc_1_script/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3370,
+    "url": "/audio/voice/enc_1_script/sit_player_crisis_3.e4a8de044026.m4a"
+  },
+  "enc_1_script/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2860,
+    "url": "/audio/voice/enc_1_script/sit_player_dominating_1.4e3354685e86.m4a"
+  },
+  "enc_1_script/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_1_script/sit_player_dominating_2.2601819087c5.m4a"
+  },
+  "enc_1_script/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 2830,
+    "url": "/audio/voice/enc_1_script/sit_player_dominating_3.c61dec8a035a.m4a"
+  },
+  "enc_1_script/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 3500,
+    "url": "/audio/voice/enc_1_script/sit_hand_stuck_1.318831b5867e.m4a"
+  },
+  "enc_1_script/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3040,
+    "url": "/audio/voice/enc_1_script/sit_hand_stuck_2.826099cce4bd.m4a"
+  },
+  "enc_2_leak/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2870,
+    "url": "/audio/voice/enc_2_leak/tease_1.59a967d37125.m4a"
+  },
+  "enc_2_leak/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3410,
+    "url": "/audio/voice/enc_2_leak/tease_2.97d2855e9cae.m4a"
+  },
+  "enc_2_leak/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3460,
+    "url": "/audio/voice/enc_2_leak/tease_3.c4e902d24427.m4a"
+  },
+  "enc_2_leak/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 4080,
+    "url": "/audio/voice/enc_2_leak/tease_4.6bb7f7366eba.m4a"
+  },
+  "enc_2_leak/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3500,
+    "url": "/audio/voice/enc_2_leak/tease_5.e0dcb28c8b92.m4a"
+  },
+  "enc_2_leak/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_2_leak/frenzy_1.0fe0cc72b6e4.m4a"
+  },
+  "enc_2_leak/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 4170,
+    "url": "/audio/voice/enc_2_leak/frenzy_2.266164b94fc3.m4a"
+  },
+  "enc_2_leak/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3670,
+    "url": "/audio/voice/enc_2_leak/frenzy_3.f063f8e3ff3b.m4a"
+  },
+  "enc_2_leak/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 3990,
+    "url": "/audio/voice/enc_2_leak/frenzy_4.8f6c404eba45.m4a"
+  },
+  "enc_2_leak/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_2_leak/frenzy_5.e16aaca09f3b.m4a"
+  },
+  "enc_2_leak/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3930,
+    "url": "/audio/voice/enc_2_leak/sit_enemy_crisis_1.6654b5de7c42.m4a"
+  },
+  "enc_2_leak/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4870,
+    "url": "/audio/voice/enc_2_leak/sit_enemy_crisis_2.463e0e9fc79b.m4a"
+  },
+  "enc_2_leak/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3380,
+    "url": "/audio/voice/enc_2_leak/sit_enemy_crisis_3.c8bb0b29a23b.m4a"
+  },
+  "enc_2_leak/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3920,
+    "url": "/audio/voice/enc_2_leak/sit_player_crisis_1.006741a086ac.m4a"
+  },
+  "enc_2_leak/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4310,
+    "url": "/audio/voice/enc_2_leak/sit_player_crisis_2.45db39799c1d.m4a"
+  },
+  "enc_2_leak/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3600,
+    "url": "/audio/voice/enc_2_leak/sit_player_crisis_3.655e7a3707c0.m4a"
+  },
+  "enc_2_leak/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2630,
+    "url": "/audio/voice/enc_2_leak/sit_player_dominating_1.9970363a1f03.m4a"
+  },
+  "enc_2_leak/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3860,
+    "url": "/audio/voice/enc_2_leak/sit_player_dominating_2.124de1850da0.m4a"
+  },
+  "enc_2_leak/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3410,
+    "url": "/audio/voice/enc_2_leak/sit_player_dominating_3.890e589b1196.m4a"
+  },
+  "enc_2_leak/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 3790,
+    "url": "/audio/voice/enc_2_leak/sit_hand_stuck_1.664f9696cfdd.m4a"
+  },
+  "enc_2_leak/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3930,
+    "url": "/audio/voice/enc_2_leak/sit_hand_stuck_2.cd72f566ecf2.m4a"
+  },
+  "enc_3_slow_query/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2630,
+    "url": "/audio/voice/enc_3_slow_query/tease_1.23a7c06f05f9.m4a"
+  },
+  "enc_3_slow_query/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 2550,
+    "url": "/audio/voice/enc_3_slow_query/tease_2.6061062f3d13.m4a"
+  },
+  "enc_3_slow_query/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3250,
+    "url": "/audio/voice/enc_3_slow_query/tease_3.48d51f72ad51.m4a"
+  },
+  "enc_3_slow_query/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3840,
+    "url": "/audio/voice/enc_3_slow_query/tease_4.925bb0a5ff23.m4a"
+  },
+  "enc_3_slow_query/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_3_slow_query/tease_5.0c8e06f33d44.m4a"
+  },
+  "enc_3_slow_query/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4170,
+    "url": "/audio/voice/enc_3_slow_query/frenzy_1.04182e70b3bc.m4a"
+  },
+  "enc_3_slow_query/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_3_slow_query/frenzy_2.1876543352f2.m4a"
+  },
+  "enc_3_slow_query/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3220,
+    "url": "/audio/voice/enc_3_slow_query/frenzy_3.7d55556200e5.m4a"
+  },
+  "enc_3_slow_query/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4040,
+    "url": "/audio/voice/enc_3_slow_query/frenzy_4.fa51a07d2299.m4a"
+  },
+  "enc_3_slow_query/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4320,
+    "url": "/audio/voice/enc_3_slow_query/frenzy_5.c4fb8909b1ad.m4a"
+  },
+  "enc_3_slow_query/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3390,
+    "url": "/audio/voice/enc_3_slow_query/sit_enemy_crisis_1.e9e6517dd3ae.m4a"
+  },
+  "enc_3_slow_query/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_3_slow_query/sit_enemy_crisis_2.0605290f5ca2.m4a"
+  },
+  "enc_3_slow_query/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3400,
+    "url": "/audio/voice/enc_3_slow_query/sit_enemy_crisis_3.14f572a53f65.m4a"
+  },
+  "enc_3_slow_query/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3940,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_crisis_1.8fd7d4c5bbd7.m4a"
+  },
+  "enc_3_slow_query/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 3580,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_crisis_2.2f836126a806.m4a"
+  },
+  "enc_3_slow_query/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 4010,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_crisis_3.84c87c8ea8e7.m4a"
+  },
+  "enc_3_slow_query/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2880,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_dominating_1.1a075e327795.m4a"
+  },
+  "enc_3_slow_query/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3970,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_dominating_2.82b01ac3db75.m4a"
+  },
+  "enc_3_slow_query/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 2770,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_dominating_3.06c7813457ef.m4a"
+  },
+  "enc_3_slow_query/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4140,
+    "url": "/audio/voice/enc_3_slow_query/sit_hand_stuck_1.43b2d0f789fa.m4a"
+  },
+  "enc_3_slow_query/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3640,
+    "url": "/audio/voice/enc_3_slow_query/sit_hand_stuck_2.358c5ef659ee.m4a"
+  },
+  "enc_4_avalanche/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2560,
+    "url": "/audio/voice/enc_4_avalanche/tease_1.ac91ca3b2244.m4a"
+  },
+  "enc_4_avalanche/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3240,
+    "url": "/audio/voice/enc_4_avalanche/tease_2.fca54bdaebf5.m4a"
+  },
+  "enc_4_avalanche/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3520,
+    "url": "/audio/voice/enc_4_avalanche/tease_3.841cbbb631ce.m4a"
+  },
+  "enc_4_avalanche/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3570,
+    "url": "/audio/voice/enc_4_avalanche/tease_4.90691e1d5821.m4a"
+  },
+  "enc_4_avalanche/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_4_avalanche/tease_5.f64de5e401f1.m4a"
+  },
+  "enc_4_avalanche/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4300,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_1.a25298b1fb8d.m4a"
+  },
+  "enc_4_avalanche/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 4160,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_2.cc1e67d6804a.m4a"
+  },
+  "enc_4_avalanche/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3860,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_3.c100182aee45.m4a"
+  },
+  "enc_4_avalanche/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4090,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_4.68070c84a2d0.m4a"
+  },
+  "enc_4_avalanche/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4270,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_5.e3b9e034b1e4.m4a"
+  },
+  "enc_4_avalanche/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 4040,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_1.68d63e7ec04e.m4a"
+  },
+  "enc_4_avalanche/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4760,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_2.bc717358c36d.m4a"
+  },
+  "enc_4_avalanche/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_3.1c8e3aeea50c.m4a"
+  },
+  "enc_4_avalanche/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3600,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_1.8458488f9c93.m4a"
+  },
+  "enc_4_avalanche/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4220,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_2.095c7aa20cb7.m4a"
+  },
+  "enc_4_avalanche/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3720,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_3.5262f2366cfa.m4a"
+  },
+  "enc_4_avalanche/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 3030,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_1.a2491e5b9d50.m4a"
+  },
+  "enc_4_avalanche/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_2.52a85d054c73.m4a"
+  },
+  "enc_4_avalanche/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3060,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_3.f4907f2084f4.m4a"
+  },
+  "enc_4_avalanche/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_4_avalanche/sit_hand_stuck_1.ad3a26e90e1f.m4a"
+  },
+  "enc_4_avalanche/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_4_avalanche/sit_hand_stuck_2.cf8190c76cbe.m4a"
+  },
+  "enc_5_spike/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2430,
+    "url": "/audio/voice/enc_5_spike/tease_1.01b071cb9530.m4a"
+  },
+  "enc_5_spike/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3200,
+    "url": "/audio/voice/enc_5_spike/tease_2.ffb490137631.m4a"
+  },
+  "enc_5_spike/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3260,
+    "url": "/audio/voice/enc_5_spike/tease_3.ba983b15bb32.m4a"
+  },
+  "enc_5_spike/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3310,
+    "url": "/audio/voice/enc_5_spike/tease_4.bcca2c9a512f.m4a"
+  },
+  "enc_5_spike/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3200,
+    "url": "/audio/voice/enc_5_spike/tease_5.7f48bf1fd643.m4a"
+  },
+  "enc_5_spike/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_5_spike/frenzy_1.81b9b547b57b.m4a"
+  },
+  "enc_5_spike/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3890,
+    "url": "/audio/voice/enc_5_spike/frenzy_2.36233ca3982a.m4a"
+  },
+  "enc_5_spike/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3410,
+    "url": "/audio/voice/enc_5_spike/frenzy_3.f3cebcbe787c.m4a"
+  },
+  "enc_5_spike/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_5_spike/frenzy_4.96ee1c999693.m4a"
+  },
+  "enc_5_spike/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 3990,
+    "url": "/audio/voice/enc_5_spike/frenzy_5.072fcb226962.m4a"
+  },
+  "enc_5_spike/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_5_spike/sit_enemy_crisis_1.e7ea133e1827.m4a"
+  },
+  "enc_5_spike/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4270,
+    "url": "/audio/voice/enc_5_spike/sit_enemy_crisis_2.6211ee006ccb.m4a"
+  },
+  "enc_5_spike/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3100,
+    "url": "/audio/voice/enc_5_spike/sit_enemy_crisis_3.d72a27c7300b.m4a"
+  },
+  "enc_5_spike/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3380,
+    "url": "/audio/voice/enc_5_spike/sit_player_crisis_1.1b923896e00b.m4a"
+  },
+  "enc_5_spike/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 3640,
+    "url": "/audio/voice/enc_5_spike/sit_player_crisis_2.926f30529039.m4a"
+  },
+  "enc_5_spike/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3740,
+    "url": "/audio/voice/enc_5_spike/sit_player_crisis_3.8d730d62414b.m4a"
+  },
+  "enc_5_spike/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 3270,
+    "url": "/audio/voice/enc_5_spike/sit_player_dominating_1.c5b8fe202943.m4a"
+  },
+  "enc_5_spike/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3640,
+    "url": "/audio/voice/enc_5_spike/sit_player_dominating_2.25ad4a0a5ac3.m4a"
+  },
+  "enc_5_spike/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3550,
+    "url": "/audio/voice/enc_5_spike/sit_player_dominating_3.95f7810615b0.m4a"
+  },
+  "enc_5_spike/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_5_spike/sit_hand_stuck_1.b033ccd18259.m4a"
+  },
+  "enc_5_spike/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_5_spike/sit_hand_stuck_2.b0726265d4fa.m4a"
+  },
+  "enc_elite_deadlock/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_elite_deadlock/tease_1.4ddf2925ec92.m4a"
+  },
+  "enc_elite_deadlock/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3820,
+    "url": "/audio/voice/enc_elite_deadlock/tease_2.b11feca5c372.m4a"
+  },
+  "enc_elite_deadlock/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3960,
+    "url": "/audio/voice/enc_elite_deadlock/tease_3.9fb452071113.m4a"
+  },
+  "enc_elite_deadlock/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3940,
+    "url": "/audio/voice/enc_elite_deadlock/tease_4.9be6d42b1a19.m4a"
+  },
+  "enc_elite_deadlock/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3780,
+    "url": "/audio/voice/enc_elite_deadlock/tease_5.efdea63707e8.m4a"
+  },
+  "enc_elite_deadlock/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4280,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_1.d76df0fe27e8.m4a"
+  },
+  "enc_elite_deadlock/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3330,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_2.27c5e91dfc59.m4a"
+  },
+  "enc_elite_deadlock/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3980,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_3.dc92c7d8f252.m4a"
+  },
+  "enc_elite_deadlock/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_4.4bed4a2dae12.m4a"
+  },
+  "enc_elite_deadlock/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_5.c7c4179821d8.m4a"
+  },
+  "enc_elite_deadlock/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_deadlock/sit_enemy_crisis_1.5c8a6d770bc2.m4a"
+  },
+  "enc_elite_deadlock/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4360,
+    "url": "/audio/voice/enc_elite_deadlock/sit_enemy_crisis_2.3a6fb2045b0e.m4a"
+  },
+  "enc_elite_deadlock/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_elite_deadlock/sit_enemy_crisis_3.067f68708650.m4a"
+  },
+  "enc_elite_deadlock/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 5100,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_crisis_1.6d0bfce8068a.m4a"
+  },
+  "enc_elite_deadlock/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4290,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_crisis_2.af89e97f2cb9.m4a"
+  },
+  "enc_elite_deadlock/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_crisis_3.2b0717ee5563.m4a"
+  },
+  "enc_elite_deadlock/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 3150,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_dominating_1.d0379a0948a7.m4a"
+  },
+  "enc_elite_deadlock/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 4270,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_dominating_2.cac06d2eb380.m4a"
+  },
+  "enc_elite_deadlock/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 4280,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_dominating_3.b2ba63d59f8d.m4a"
+  },
+  "enc_elite_deadlock/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_deadlock/sit_hand_stuck_1.5ab79024dc88.m4a"
+  },
+  "enc_elite_deadlock/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_elite_deadlock/sit_hand_stuck_2.4987e109fa5b.m4a"
+  },
+  "enc_elite_split_brain/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2300,
+    "url": "/audio/voice/enc_elite_split_brain/tease_1.f05c8c579742.m4a"
+  },
+  "enc_elite_split_brain/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 2780,
+    "url": "/audio/voice/enc_elite_split_brain/tease_2.3aef41eaf02b.m4a"
+  },
+  "enc_elite_split_brain/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3780,
+    "url": "/audio/voice/enc_elite_split_brain/tease_3.6db0247ff9bd.m4a"
+  },
+  "enc_elite_split_brain/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3360,
+    "url": "/audio/voice/enc_elite_split_brain/tease_4.e9fd61169787.m4a"
+  },
+  "enc_elite_split_brain/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3610,
+    "url": "/audio/voice/enc_elite_split_brain/tease_5.7b18abec533f.m4a"
+  },
+  "enc_elite_split_brain/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_split_brain/frenzy_1.601908a15f55.m4a"
+  },
+  "enc_elite_split_brain/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3310,
+    "url": "/audio/voice/enc_elite_split_brain/frenzy_2.d80dda55bdd8.m4a"
+  },
+  "enc_elite_split_brain/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3610,
+    "url": "/audio/voice/enc_elite_split_brain/frenzy_3.f5a02666b652.m4a"
+  },
+  "enc_elite_split_brain/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_elite_split_brain/frenzy_4.6d5f8fdbd7bc.m4a"
+  },
+  "enc_elite_split_brain/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4230,
+    "url": "/audio/voice/enc_elite_split_brain/frenzy_5.dff9fbb136f5.m4a"
+  },
+  "enc_elite_split_brain/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3560,
+    "url": "/audio/voice/enc_elite_split_brain/sit_enemy_crisis_1.28a6ad364d06.m4a"
+  },
+  "enc_elite_split_brain/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_split_brain/sit_enemy_crisis_2.65cc78a37d8a.m4a"
+  },
+  "enc_elite_split_brain/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3120,
+    "url": "/audio/voice/enc_elite_split_brain/sit_enemy_crisis_3.35fc0e037cbe.m4a"
+  },
+  "enc_elite_split_brain/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3010,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_crisis_1.763d6a2a6603.m4a"
+  },
+  "enc_elite_split_brain/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 2950,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_crisis_2.38990ca3f382.m4a"
+  },
+  "enc_elite_split_brain/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3480,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_crisis_3.3d8cab05a75d.m4a"
+  },
+  "enc_elite_split_brain/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2660,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_dominating_1.8c37a0eeadcf.m4a"
+  },
+  "enc_elite_split_brain/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3840,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_dominating_2.ce077cb3a99a.m4a"
+  },
+  "enc_elite_split_brain/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3330,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_dominating_3.c4e1e6707a2d.m4a"
+  },
+  "enc_elite_split_brain/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 3990,
+    "url": "/audio/voice/enc_elite_split_brain/sit_hand_stuck_1.5819fa819ee2.m4a"
+  },
+  "enc_elite_split_brain/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3430,
+    "url": "/audio/voice/enc_elite_split_brain/sit_hand_stuck_2.5d589caa985b.m4a"
+  },
+  "enc_boss_deadlock/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 3180,
+    "url": "/audio/voice/enc_boss_deadlock/tease_1.db24bdc786a2.m4a"
+  },
+  "enc_boss_deadlock/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3480,
+    "url": "/audio/voice/enc_boss_deadlock/tease_2.1cb00f63b41f.m4a"
+  },
+  "enc_boss_deadlock/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_boss_deadlock/tease_3.8c58cb6c806e.m4a"
+  },
+  "enc_boss_deadlock/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3510,
+    "url": "/audio/voice/enc_boss_deadlock/tease_4.4b3bdbf7bcb8.m4a"
+  },
+  "enc_boss_deadlock/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_boss_deadlock/tease_5.7d84f18e6a7c.m4a"
+  },
+  "enc_boss_deadlock/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4220,
+    "url": "/audio/voice/enc_boss_deadlock/frenzy_1.12bed99f825f.m4a"
+  },
+  "enc_boss_deadlock/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3390,
+    "url": "/audio/voice/enc_boss_deadlock/frenzy_2.656e079815f8.m4a"
+  },
+  "enc_boss_deadlock/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3870,
+    "url": "/audio/voice/enc_boss_deadlock/frenzy_3.d5af67898149.m4a"
+  },
+  "enc_boss_deadlock/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4300,
+    "url": "/audio/voice/enc_boss_deadlock/frenzy_4.4dcdf06f677c.m4a"
+  },
+  "enc_boss_deadlock/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4120,
+    "url": "/audio/voice/enc_boss_deadlock/frenzy_5.d043b0681430.m4a"
+  },
+  "enc_boss_deadlock/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3110,
+    "url": "/audio/voice/enc_boss_deadlock/sit_enemy_crisis_1.ace2eddcb1cd.m4a"
+  },
+  "enc_boss_deadlock/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4270,
+    "url": "/audio/voice/enc_boss_deadlock/sit_enemy_crisis_2.d743511aed87.m4a"
+  },
+  "enc_boss_deadlock/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 4160,
+    "url": "/audio/voice/enc_boss_deadlock/sit_enemy_crisis_3.431c0e50da92.m4a"
+  },
+  "enc_boss_deadlock/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_boss_deadlock/sit_player_crisis_1.127bab9aa6ea.m4a"
+  },
+  "enc_boss_deadlock/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4170,
+    "url": "/audio/voice/enc_boss_deadlock/sit_player_crisis_2.7b6f52fbbb38.m4a"
+  },
+  "enc_boss_deadlock/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3820,
+    "url": "/audio/voice/enc_boss_deadlock/sit_player_crisis_3.89f0f7a9a9a1.m4a"
+  },
+  "enc_boss_deadlock/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2940,
+    "url": "/audio/voice/enc_boss_deadlock/sit_player_dominating_1.46cb01c77988.m4a"
+  },
+  "enc_boss_deadlock/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_boss_deadlock/sit_player_dominating_2.ab8852a044f5.m4a"
+  },
+  "enc_boss_deadlock/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3810,
+    "url": "/audio/voice/enc_boss_deadlock/sit_player_dominating_3.7bf1489d4130.m4a"
+  },
+  "enc_boss_deadlock/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4340,
+    "url": "/audio/voice/enc_boss_deadlock/sit_hand_stuck_1.1b310ed1797a.m4a"
+  },
+  "enc_boss_deadlock/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_boss_deadlock/sit_hand_stuck_2.c04515328322.m4a"
+  },
+  "enc_boss_partition/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2310,
+    "url": "/audio/voice/enc_boss_partition/tease_1.8f801e182f7b.m4a"
+  },
+  "enc_boss_partition/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 2940,
+    "url": "/audio/voice/enc_boss_partition/tease_2.a67736cf9ea4.m4a"
+  },
+  "enc_boss_partition/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3210,
+    "url": "/audio/voice/enc_boss_partition/tease_3.0f7011178f44.m4a"
+  },
+  "enc_boss_partition/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3240,
+    "url": "/audio/voice/enc_boss_partition/tease_4.6603ec2f51db.m4a"
+  },
+  "enc_boss_partition/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3900,
+    "url": "/audio/voice/enc_boss_partition/tease_5.db601f867ac7.m4a"
+  },
+  "enc_boss_partition/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4170,
+    "url": "/audio/voice/enc_boss_partition/frenzy_1.55d8e2e7153d.m4a"
+  },
+  "enc_boss_partition/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3540,
+    "url": "/audio/voice/enc_boss_partition/frenzy_2.f80556895fa6.m4a"
+  },
+  "enc_boss_partition/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3700,
+    "url": "/audio/voice/enc_boss_partition/frenzy_3.c7e86b8a4cb0.m4a"
+  },
+  "enc_boss_partition/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 3060,
+    "url": "/audio/voice/enc_boss_partition/frenzy_4.3dc9be83493b.m4a"
+  },
+  "enc_boss_partition/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_boss_partition/frenzy_5.e8babbe80175.m4a"
+  },
+  "enc_boss_partition/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3170,
+    "url": "/audio/voice/enc_boss_partition/sit_enemy_crisis_1.6aa7f0a062d4.m4a"
+  },
+  "enc_boss_partition/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_boss_partition/sit_enemy_crisis_2.3076a72190b1.m4a"
+  },
+  "enc_boss_partition/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3200,
+    "url": "/audio/voice/enc_boss_partition/sit_enemy_crisis_3.c753316487bc.m4a"
+  },
+  "enc_boss_partition/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3100,
+    "url": "/audio/voice/enc_boss_partition/sit_player_crisis_1.d256a42a3683.m4a"
+  },
+  "enc_boss_partition/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 3390,
+    "url": "/audio/voice/enc_boss_partition/sit_player_crisis_2.971012ab537e.m4a"
+  },
+  "enc_boss_partition/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 4010,
+    "url": "/audio/voice/enc_boss_partition/sit_player_crisis_3.8bb249c1ce21.m4a"
+  },
+  "enc_boss_partition/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2180,
+    "url": "/audio/voice/enc_boss_partition/sit_player_dominating_1.4fc362e293ae.m4a"
+  },
+  "enc_boss_partition/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 2980,
+    "url": "/audio/voice/enc_boss_partition/sit_player_dominating_2.7b8bc7aef599.m4a"
+  },
+  "enc_boss_partition/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3110,
+    "url": "/audio/voice/enc_boss_partition/sit_player_dominating_3.5975efd4749d.m4a"
+  },
+  "enc_boss_partition/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 3850,
+    "url": "/audio/voice/enc_boss_partition/sit_hand_stuck_1.97f1dba13ed1.m4a"
+  },
+  "enc_boss_partition/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4170,
+    "url": "/audio/voice/enc_boss_partition/sit_hand_stuck_2.95c8841b88b5.m4a"
+  },
+  "enc_incident_retry/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2550,
+    "url": "/audio/voice/enc_incident_retry/tease_1.6a226288a9f5.m4a"
+  },
+  "enc_incident_retry/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 2600,
+    "url": "/audio/voice/enc_incident_retry/tease_2.d9c88bad3c00.m4a"
+  },
+  "enc_incident_retry/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3980,
+    "url": "/audio/voice/enc_incident_retry/tease_3.8b2b9d121392.m4a"
+  },
+  "enc_incident_retry/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 2580,
+    "url": "/audio/voice/enc_incident_retry/tease_4.99435e7d3c12.m4a"
+  },
+  "enc_incident_retry/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3170,
+    "url": "/audio/voice/enc_incident_retry/tease_5.3dc2e7bcaac7.m4a"
+  },
+  "enc_incident_retry/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 3900,
+    "url": "/audio/voice/enc_incident_retry/frenzy_1.c6f6e38b3db0.m4a"
+  },
+  "enc_incident_retry/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 2890,
+    "url": "/audio/voice/enc_incident_retry/frenzy_2.a8990c32061d.m4a"
+  },
+  "enc_incident_retry/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_incident_retry/frenzy_3.98953d8cca8d.m4a"
+  },
+  "enc_incident_retry/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 3360,
+    "url": "/audio/voice/enc_incident_retry/frenzy_4.edad918b0898.m4a"
+  },
+  "enc_incident_retry/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 3350,
+    "url": "/audio/voice/enc_incident_retry/frenzy_5.c179209c59fb.m4a"
+  },
+  "enc_incident_retry/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 2950,
+    "url": "/audio/voice/enc_incident_retry/sit_enemy_crisis_1.ef9c349f9eca.m4a"
+  },
+  "enc_incident_retry/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_incident_retry/sit_enemy_crisis_2.dc67fc9ca849.m4a"
+  },
+  "enc_incident_retry/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 2530,
+    "url": "/audio/voice/enc_incident_retry/sit_enemy_crisis_3.ae15e41cefc2.m4a"
+  },
+  "enc_incident_retry/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 2950,
+    "url": "/audio/voice/enc_incident_retry/sit_player_crisis_1.0b0b1fc702fd.m4a"
+  },
+  "enc_incident_retry/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 2940,
+    "url": "/audio/voice/enc_incident_retry/sit_player_crisis_2.792c2131cb42.m4a"
+  },
+  "enc_incident_retry/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3030,
+    "url": "/audio/voice/enc_incident_retry/sit_player_crisis_3.3fd99d9dc1e0.m4a"
+  },
+  "enc_incident_retry/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2360,
+    "url": "/audio/voice/enc_incident_retry/sit_player_dominating_1.fb3ca23d5fa2.m4a"
+  },
+  "enc_incident_retry/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3000,
+    "url": "/audio/voice/enc_incident_retry/sit_player_dominating_2.b88ad92e1ec3.m4a"
+  },
+  "enc_incident_retry/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 2430,
+    "url": "/audio/voice/enc_incident_retry/sit_player_dominating_3.e2e86dca94d1.m4a"
+  },
+  "enc_incident_retry/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 3380,
+    "url": "/audio/voice/enc_incident_retry/sit_hand_stuck_1.eadf51c95f1a.m4a"
+  },
+  "enc_incident_retry/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3070,
+    "url": "/audio/voice/enc_incident_retry/sit_hand_stuck_2.2848b9273e3f.m4a"
+  },
+  "enc_boss_abyss/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2360,
+    "url": "/audio/voice/enc_boss_abyss/tease_1.b381cb4abaec.m4a"
+  },
+  "enc_boss_abyss/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 2850,
+    "url": "/audio/voice/enc_boss_abyss/tease_2.c8d0b9f9dd78.m4a"
+  },
+  "enc_boss_abyss/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3660,
+    "url": "/audio/voice/enc_boss_abyss/tease_3.e2709db7cb2a.m4a"
+  },
+  "enc_boss_abyss/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3610,
+    "url": "/audio/voice/enc_boss_abyss/tease_4.4e4a9adf0cab.m4a"
+  },
+  "enc_boss_abyss/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3600,
+    "url": "/audio/voice/enc_boss_abyss/tease_5.aa83cff868f8.m4a"
+  },
+  "enc_boss_abyss/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_boss_abyss/frenzy_1.d53b9b3cee20.m4a"
+  },
+  "enc_boss_abyss/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3590,
+    "url": "/audio/voice/enc_boss_abyss/frenzy_2.98a21da192e5.m4a"
+  },
+  "enc_boss_abyss/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3560,
+    "url": "/audio/voice/enc_boss_abyss/frenzy_3.a8e1ded56809.m4a"
+  },
+  "enc_boss_abyss/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 3860,
+    "url": "/audio/voice/enc_boss_abyss/frenzy_4.8f47279f93ac.m4a"
+  },
+  "enc_boss_abyss/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4300,
+    "url": "/audio/voice/enc_boss_abyss/frenzy_5.ea361461f064.m4a"
+  },
+  "enc_boss_abyss/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3510,
+    "url": "/audio/voice/enc_boss_abyss/sit_enemy_crisis_1.ef7983ebc2e1.m4a"
+  },
+  "enc_boss_abyss/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4460,
+    "url": "/audio/voice/enc_boss_abyss/sit_enemy_crisis_2.4c1728cfdde9.m4a"
+  },
+  "enc_boss_abyss/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3520,
+    "url": "/audio/voice/enc_boss_abyss/sit_enemy_crisis_3.f1fdc488993d.m4a"
+  },
+  "enc_boss_abyss/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3550,
+    "url": "/audio/voice/enc_boss_abyss/sit_player_crisis_1.7fd0137672bd.m4a"
+  },
+  "enc_boss_abyss/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 3890,
+    "url": "/audio/voice/enc_boss_abyss/sit_player_crisis_2.485311bfd1ed.m4a"
+  },
+  "enc_boss_abyss/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3780,
+    "url": "/audio/voice/enc_boss_abyss/sit_player_crisis_3.f415a2841c90.m4a"
+  },
+  "enc_boss_abyss/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2330,
+    "url": "/audio/voice/enc_boss_abyss/sit_player_dominating_1.fe2493c4cfc3.m4a"
+  },
+  "enc_boss_abyss/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3420,
+    "url": "/audio/voice/enc_boss_abyss/sit_player_dominating_2.0b64ed2a6661.m4a"
+  },
+  "enc_boss_abyss/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3190,
+    "url": "/audio/voice/enc_boss_abyss/sit_player_dominating_3.b4ec1401b76f.m4a"
+  },
+  "enc_boss_abyss/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4120,
+    "url": "/audio/voice/enc_boss_abyss/sit_hand_stuck_1.9652d5a156ed.m4a"
+  },
+  "enc_boss_abyss/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4120,
+    "url": "/audio/voice/enc_boss_abyss/sit_hand_stuck_2.908ff3bf5c44.m4a"
+  },
+  "system/no_energy": {
+    "text": "算力不足",
+    "leadInMs": 0,
+    "durationMs": 1010,
+    "url": "/audio/voice/system/no_energy.c1675f1b0d97.m4a"
+  },
+  "system/wait_turn": {
+    "text": "请等待你的回合",
+    "leadInMs": 0,
+    "durationMs": 1230,
+    "url": "/audio/voice/system/wait_turn.6b481313a386.m4a"
+  },
+  "system/board_full": {
+    "text": "战场已满（5/5）",
+    "leadInMs": 0,
+    "durationMs": 810,
+    "url": "/audio/voice/system/board_full.80ee136adcb5.m4a"
+  },
+  "system/target_ally": {
+    "text": "只能选择友方节点作为目标",
+    "leadInMs": 0,
+    "durationMs": 2040,
+    "url": "/audio/voice/system/target_ally.fa2ef9c6e25f.m4a"
+  },
+  "system/target_enemy_unit": {
+    "text": "只能选择敌方节点作为目标",
+    "leadInMs": 0,
+    "durationMs": 1940,
+    "url": "/audio/voice/system/target_enemy_unit.35c68f3d6b66.m4a"
+  },
+  "system/target_enemy": {
+    "text": "只能选择敌方目标",
+    "leadInMs": 0,
+    "durationMs": 1470,
+    "url": "/audio/voice/system/target_enemy.aff8e6e00a00.m4a"
+  },
+  "system/target_any_unit": {
+    "text": "只能选择场上节点作为目标",
+    "leadInMs": 0,
+    "durationMs": 1940,
+    "url": "/audio/voice/system/target_any_unit.88f491654bc1.m4a"
+  },
+  "system/unit_frozen": {
+    "text": "该节点已被冻结",
+    "leadInMs": 0,
+    "durationMs": 1210,
+    "url": "/audio/voice/system/unit_frozen.4bd102e89819.m4a"
+  },
+  "system/summon_sick": {
+    "text": "本回合刚部署，下回合才能攻击",
+    "leadInMs": 0,
+    "durationMs": 2640,
+    "url": "/audio/voice/system/summon_sick.19a001cff6aa.m4a"
+  },
+  "system/already_acted": {
+    "text": "该节点本回合已行动",
+    "leadInMs": 0,
+    "durationMs": 1560,
+    "url": "/audio/voice/system/already_acted.230cf7a39a79.m4a"
+  },
+  "system/taunt_required": {
+    "text": "必须先攻击嘲讽目标",
+    "leadInMs": 0,
+    "durationMs": 1650,
+    "url": "/audio/voice/system/taunt_required.b1b234769193.m4a"
+  },
+  "system/rush_unit_only": {
+    "text": "突袭首回合只能攻击敌方节点",
+    "leadInMs": 0,
+    "durationMs": 2280,
+    "url": "/audio/voice/system/rush_unit_only.f67c0bf3fd16.m4a"
+  },
+  "system/need_target": {
+    "text": "请选择有效目标",
+    "leadInMs": 0,
+    "durationMs": 1330,
+    "url": "/audio/voice/system/need_target.974f431cfd89.m4a"
+  },
+  "system/pick_target": {
+    "text": "选择目标 · 点空白处取消",
+    "leadInMs": 0,
+    "durationMs": 1020,
+    "url": "/audio/voice/system/pick_target.ab27ed01e969.m4a"
+  },
+  "system/card_gone": {
+    "text": "卡牌已离开手牌",
+    "leadInMs": 0,
+    "durationMs": 1360,
+    "url": "/audio/voice/system/card_gone.ca8374702bc6.m4a"
+  },
+  "system/unit_gone": {
+    "text": "节点已离场",
+    "leadInMs": 0,
+    "durationMs": 1030,
+    "url": "/audio/voice/system/unit_gone.dd273267bd34.m4a"
+  },
+  "system/invalid_action": {
+    "text": "当前无法执行此操作",
+    "leadInMs": 0,
+    "durationMs": 1600,
+    "url": "/audio/voice/system/invalid_action.693e201f5024.m4a"
+  },
+  "system/power_used": {
+    "text": "本回合已使用",
+    "leadInMs": 0,
+    "durationMs": 1120,
+    "url": "/audio/voice/system/power_used.8c96609d42cf.m4a"
+  },
+  "card/unit_gc_reaper_5_4_4": {
+    "text": "任务有终点，资源有归处。",
+    "leadInMs": 0,
+    "durationMs": 2480,
+    "url": "/audio/voice/card/unit_gc_reaper_5_4_4.111e9fffd0f8.m4a"
+  },
+  "card/unit_fortress_bastion_5_3_7": {
+    "text": "各守一地，协同开火。",
+    "leadInMs": 0,
+    "durationMs": 2120,
+    "url": "/audio/voice/card/unit_fortress_bastion_5_3_7.92d36d63b7ee.m4a"
+  },
+  "card/unit_onplay_buff_all_6_4_5": {
+    "text": "人齐了，再往下走。",
+    "leadInMs": 0,
+    "durationMs": 1810,
+    "url": "/audio/voice/card/unit_onplay_buff_all_6_4_5.50a7b1ec3910.m4a"
+  },
+  "card/unit_tank_6_4_8": {
+    "text": "一次一位，账才算得对。",
+    "leadInMs": 0,
+    "durationMs": 2210,
+    "url": "/audio/voice/card/unit_tank_6_4_8.766e27ce1a50.m4a"
+  },
+  "card/unit_big_shield_7_5_7": {
+    "text": "一处告警，异地接力。",
+    "leadInMs": 0,
+    "durationMs": 1780,
+    "url": "/audio/voice/card/unit_big_shield_7_5_7.030c80a96f07.m4a"
+  },
+  "card/unit_fsm_dispatcher_5_4_5": {
+    "text": "状态先持久化，任务随后执行。",
+    "leadInMs": 0,
+    "durationMs": 2980,
+    "url": "/audio/voice/card/unit_fsm_dispatcher_5_4_5.0cad274aebac.m4a"
+  },
+  "card/unit_dag_orchestrator_6_5_5": {
+    "text": "依赖清晰，预算明确。",
+    "leadInMs": 0,
+    "durationMs": 2020,
+    "url": "/audio/voice/card/unit_dag_orchestrator_6_5_5.3b7daa74935f.m4a"
+  },
+  "card/unit_script_runner_3_2_3": {
+    "text": "按序加载，逐条执行。",
+    "leadInMs": 0,
+    "durationMs": 1500,
+    "url": "/audio/voice/card/unit_script_runner_3_2_3.5a47b680a1cd.m4a"
+  },
+  "card/unit_rush_big_5_5_3": {
+    "text": "连接就绪，立刻响应。",
+    "leadInMs": 0,
+    "durationMs": 1420,
+    "url": "/audio/voice/card/unit_rush_big_5_5_3.b08c0dab0874.m4a"
+  },
+  "card/unit_onplay_heal_4_3_4": {
+    "text": "备库跟上了，切换才有底。",
+    "leadInMs": 0,
+    "durationMs": 2590,
+    "url": "/audio/voice/card/unit_onplay_heal_4_3_4.f87fdb3a2d30.m4a"
+  },
+  "card/unit_death_aoe_4_3_2": {
+    "text": "热点压来，举盾；过载炸裂，清场。",
+    "leadInMs": 0,
+    "durationMs": 3540,
+    "url": "/audio/voice/card/unit_death_aoe_4_3_2.df0671250b0b.m4a"
+  },
+  "card/unit_aura_rush_5_3_5": {
+    "text": "连接分散，负载才分散。",
+    "leadInMs": 0,
+    "durationMs": 2250,
+    "url": "/audio/voice/card/unit_aura_rush_5_3_5.c7ffa09b5d7b.m4a"
+  },
+  "card/unit_taunt_death_heal_5_3_6": {
+    "text": "读者并行，写者守序。",
+    "leadInMs": 0,
+    "durationMs": 2330,
+    "url": "/audio/voice/card/unit_taunt_death_heal_5_3_6.bf0da1439ffd.m4a"
+  },
+  "card/unit_onplay_dmg_4_4_3": {
+    "text": "看清路径，再选后端。",
+    "leadInMs": 0,
+    "durationMs": 1800,
+    "url": "/audio/voice/card/unit_onplay_dmg_4_4_3.20113acd030d.m4a"
+  },
+  "card/unit_onplay_spawn_4_2_4": {
+    "text": "每一行都要知道归属。",
+    "leadInMs": 0,
+    "durationMs": 1540,
+    "url": "/audio/voice/card/unit_onplay_spawn_4_2_4.b6f9081a3b9d.m4a"
+  },
+  "card/unit_death_buff_4_3_4": {
+    "text": "前路失败，沿途有补偿。",
+    "leadInMs": 0,
+    "durationMs": 1960,
+    "url": "/audio/voice/card/unit_death_buff_4_3_4.c9c8462ee22e.m4a"
+  },
+  "card/unit_mvcc_5_4_5": {
+    "text": "你读你的快照，我写我的版本。",
+    "leadInMs": 0,
+    "durationMs": 2790,
+    "url": "/audio/voice/card/unit_mvcc_5_4_5.b8d43c9a8068.m4a"
+  },
+  "card/unit_ledger_projector_4_3_5": {
+    "text": "每次变动，都有来处。",
+    "leadInMs": 0,
+    "durationMs": 1870,
+    "url": "/audio/voice/card/unit_ledger_projector_4_3_5.da3942be0390.m4a"
+  },
+  "card/enemy_timeout_flood_4": {
+    "text": "队列涨满，警报连成潮。",
+    "leadInMs": 0,
+    "durationMs": 2650,
+    "url": "/audio/voice/card/enemy_timeout_flood_4.07dd5364b4d7.m4a"
+  },
+  "card/enemy_split_pulse_5_4_5": {
+    "text": "两道王令，一片裂土。",
+    "leadInMs": 0,
+    "durationMs": 2430,
+    "url": "/audio/voice/card/enemy_split_pulse_5_4_5.f3e5652d179c.m4a"
+  },
+  "card/unit_hpa_autoscaler_3_2_3": {
+    "text": "副本就位！",
+    "leadInMs": 0,
+    "durationMs": 760,
+    "url": "/audio/voice/card/unit_hpa_autoscaler_3_2_3.d6c30ac07258.m4a"
+  },
+  "card/unit_shield_reflector_3_2_4": {
+    "text": "反击开始！",
+    "leadInMs": 0,
+    "durationMs": 1100,
+    "url": "/audio/voice/card/unit_shield_reflector_3_2_4.111206305f8a.m4a"
+  },
+  "card/unit_frost_sentinel_2_2_3": {
+    "text": "冰层锁死！",
+    "leadInMs": 0,
+    "durationMs": 980,
+    "url": "/audio/voice/card/unit_frost_sentinel_2_2_3.590ff6dd1df6.m4a"
+  },
+  "card/unit_rush_1_1": {
+    "text": "轻兵突进！",
+    "leadInMs": 0,
+    "durationMs": 720,
+    "url": "/audio/voice/card/unit_rush_1_1.4b6eada7cc6e.m4a"
+  },
+  "card/unit_taunt_1_3": {
+    "text": "先过校验！",
+    "leadInMs": 0,
+    "durationMs": 790,
+    "url": "/audio/voice/card/unit_taunt_1_3.760237671be0.m4a"
+  },
+  "card/unit_shield_2_2": {
+    "text": "热缓存命中。",
+    "leadInMs": 0,
+    "durationMs": 1440,
+    "url": "/audio/voice/card/unit_shield_2_2.865aef5a9c33.m4a"
+  },
+  "card/unit_onplay_draw_2_1": {
+    "text": "消息送达！",
+    "leadInMs": 0,
+    "durationMs": 720,
+    "url": "/audio/voice/card/unit_onplay_draw_2_1.14e61f9adeb6.m4a"
+  },
+  "card/unit_van_2_3": {
+    "text": "染色巡逻就位。",
+    "leadInMs": 0,
+    "durationMs": 1060,
+    "url": "/audio/voice/card/unit_van_2_3.901a315d1fb0.m4a"
+  },
+  "card/unit_taunt_3_2_5": {
+    "text": "限流闸门开启。",
+    "leadInMs": 0,
+    "durationMs": 1170,
+    "url": "/audio/voice/card/unit_taunt_3_2_5.75130826759e.m4a"
+  },
+  "card/unit_onplay_dmg_3_3_2": {
+    "text": "箭已出弦！",
+    "leadInMs": 0,
+    "durationMs": 730,
+    "url": "/audio/voice/card/unit_onplay_dmg_3_3_2.af204f60783e.m4a"
+  },
+  "card/unit_death_summon_4_3_3": {
+    "text": "副本接替到位！",
+    "leadInMs": 0,
+    "durationMs": 1020,
+    "url": "/audio/voice/card/unit_death_summon_4_3_3.0f761b48e159.m4a"
+  },
+  "card/unit_onplay_spawn_2_1_1": {
+    "text": "调度就绪！",
+    "leadInMs": 0,
+    "durationMs": 600,
+    "url": "/audio/voice/card/unit_onplay_spawn_2_1_1.caaeff46c1d7.m4a"
+  },
+  "card/unit_aura_atk_3_2_3": {
+    "text": "通道畅通！",
+    "leadInMs": 0,
+    "durationMs": 800,
+    "url": "/audio/voice/card/unit_aura_atk_3_2_3.190827fa6854.m4a"
+  },
+  "card/unit_shield_taunt_3_2_3": {
+    "text": "边车代理已挂载。",
+    "leadInMs": 0,
+    "durationMs": 1280,
+    "url": "/audio/voice/card/unit_shield_taunt_3_2_3.685aca005e15.m4a"
+  },
+  "card/unit_rush_draw_2_2_1": {
+    "text": "疾风直达！",
+    "leadInMs": 0,
+    "durationMs": 710,
+    "url": "/audio/voice/card/unit_rush_draw_2_2_1.7d9214834e2e.m4a"
+  },
+  "card/unit_onplay_energy_3_2_3": {
+    "text": "航路已明。",
+    "leadInMs": 0,
+    "durationMs": 990,
+    "url": "/audio/voice/card/unit_onplay_energy_3_2_3.9f11ed3d14cc.m4a"
+  },
+  "card/unit_taunt_heal_2_1_4": {
+    "text": "布隆过滤生效。",
+    "leadInMs": 0,
+    "durationMs": 1050,
+    "url": "/audio/voice/card/unit_taunt_heal_2_1_4.4713d9ac02e7.m4a"
+  },
+  "card/unit_shield_draw_3_3_2": {
+    "text": "边缘节点上线。",
+    "leadInMs": 0,
+    "durationMs": 1160,
+    "url": "/audio/voice/card/unit_shield_draw_3_3_2.13e8663447a4.m4a"
+  },
+  "card/unit_onplay_freeze_3_2_4": {
+    "text": "先拿行锁！",
+    "leadInMs": 0,
+    "durationMs": 1080,
+    "url": "/audio/voice/card/unit_onplay_freeze_3_2_4.f2dbd7c44abd.m4a"
+  },
+  "card/unit_onplay_buff_2_2_2": {
+    "text": "主干索引就位！",
+    "leadInMs": 0,
+    "durationMs": 960,
+    "url": "/audio/voice/card/unit_onplay_buff_2_2_2.a756a787254a.m4a"
+  },
+  "card/unit_draw_death_3_3_3": {
+    "text": "字段齐全。",
+    "leadInMs": 0,
+    "durationMs": 930,
+    "url": "/audio/voice/card/unit_draw_death_3_3_3.830a9604f57d.m4a"
+  },
+  "card/unit_replica_canary_3_2_4": {
+    "text": "灰度副本同步。",
+    "leadInMs": 0,
+    "durationMs": 1160,
+    "url": "/audio/voice/card/unit_replica_canary_3_2_4.6814f2288447.m4a"
+  },
+  "card/unit_atomic_view_2_2_3": {
+    "text": "视图切换完成。",
+    "leadInMs": 0,
+    "durationMs": 1210,
+    "url": "/audio/voice/card/unit_atomic_view_2_2_3.8426a25b7c1c.m4a"
+  },
+  "card/unit_spi_hook_3_3_3": {
+    "text": "扩展插件已接入。",
+    "leadInMs": 0,
+    "durationMs": 1280,
+    "url": "/audio/voice/card/unit_spi_hook_3_3_3.fe6b99d4facc.m4a"
+  },
+  "card_atk/unit_gc_reaper_5_4_4": {
+    "text": "回收！",
+    "leadInMs": 0,
+    "durationMs": 550,
+    "url": "/audio/voice/card_atk/unit_gc_reaper_5_4_4.0384fe81d1e2.m4a"
+  },
+  "card_atk/unit_fortress_bastion_5_3_7": {
+    "text": "齐射！",
+    "leadInMs": 0,
+    "durationMs": 640,
+    "url": "/audio/voice/card_atk/unit_fortress_bastion_5_3_7.389f4d077379.m4a"
+  },
+  "card_atk/unit_onplay_buff_all_6_4_5": {
+    "text": "冲锋！",
+    "leadInMs": 0,
+    "durationMs": 420,
+    "url": "/audio/voice/card_atk/unit_onplay_buff_all_6_4_5.21ebba1c378b.m4a"
+  },
+  "card_atk/unit_tank_6_4_8": {
+    "text": "镇压！",
+    "leadInMs": 0,
+    "durationMs": 590,
+    "url": "/audio/voice/card_atk/unit_tank_6_4_8.db5e0cbe3e98.m4a"
+  },
+  "card_atk/unit_fsm_dispatcher_5_4_5": {
+    "text": "流转！",
+    "leadInMs": 0,
+    "durationMs": 530,
+    "url": "/audio/voice/card_atk/unit_fsm_dispatcher_5_4_5.fd3eee9c93d8.m4a"
+  },
+  "card_atk/unit_script_runner_3_2_3": {
+    "text": "执行！",
+    "leadInMs": 0,
+    "durationMs": 420,
+    "url": "/audio/voice/card_atk/unit_script_runner_3_2_3.269724e3d0ef.m4a"
+  },
+  "card_atk/unit_rush_big_5_5_3": {
+    "text": "闪击！",
+    "leadInMs": 0,
+    "durationMs": 600,
+    "url": "/audio/voice/card_atk/unit_rush_big_5_5_3.c2270fde2773.m4a"
+  },
+  "card_atk/unit_death_aoe_4_3_2": {
+    "text": "压上！",
+    "leadInMs": 0,
+    "durationMs": 390,
+    "url": "/audio/voice/card_atk/unit_death_aoe_4_3_2.4c63fa2162ec.m4a"
+  },
+  "card_atk/unit_aura_rush_5_3_5": {
+    "text": "盾击！",
+    "leadInMs": 0,
+    "durationMs": 580,
+    "url": "/audio/voice/card_atk/unit_aura_rush_5_3_5.b13c7c57eab4.m4a"
+  },
+  "card_atk/unit_taunt_death_heal_5_3_6": {
+    "text": "守序！",
+    "leadInMs": 0,
+    "durationMs": 670,
+    "url": "/audio/voice/card_atk/unit_taunt_death_heal_5_3_6.2d882da949f8.m4a"
+  },
+  "card_atk/unit_onplay_spawn_4_2_4": {
+    "text": "切入！",
+    "leadInMs": 0,
+    "durationMs": 400,
+    "url": "/audio/voice/card_atk/unit_onplay_spawn_4_2_4.4a84eff5734a.m4a"
+  },
+  "card_atk/unit_mvcc_5_4_5": {
+    "text": "截断！",
+    "leadInMs": 0,
+    "durationMs": 490,
+    "url": "/audio/voice/card_atk/unit_mvcc_5_4_5.2bb94e91feba.m4a"
+  },
+  "concurrency/leg_cryo_shatter": {
+    "text": "打破等待环，释放算力！",
+    "leadInMs": 0,
+    "durationMs": 2310,
+    "url": "/audio/voice/concurrency/leg_cryo_shatter.58c10d18699e.m4a"
+  },
+  "concurrency/leg_big_burst": {
+    "text": "请求可以泛化，权限必须具体！",
+    "leadInMs": 0,
+    "durationMs": 2870,
+    "url": "/audio/voice/concurrency/leg_big_burst.7870d520ba42.m4a"
+  },
+  "concurrency/leg_tcc_combo": {
+    "text": "先预留，再确认，失败就释放！",
+    "leadInMs": 0,
+    "durationMs": 2810,
+    "url": "/audio/voice/concurrency/leg_tcc_combo.35c684f7998b.m4a"
+  },
+  "concurrency/leg_reconcile_audit": {
+    "text": "差异可解释，修复可追溯！",
+    "leadInMs": 0,
+    "durationMs": 2360,
+    "url": "/audio/voice/concurrency/leg_reconcile_audit.f278a4b4afd1.m4a"
+  },
+  "resilience/leg_cryo_shatter": {
+    "text": "打破等待环，释放算力！",
+    "leadInMs": 0,
+    "durationMs": 2530,
+    "url": "/audio/voice/resilience/leg_cryo_shatter.ceb5eb629048.m4a"
+  },
+  "resilience/leg_big_burst": {
+    "text": "请求可以泛化，权限必须具体！",
+    "leadInMs": 0,
+    "durationMs": 3030,
+    "url": "/audio/voice/resilience/leg_big_burst.a5f9da33a513.m4a"
+  },
+  "resilience/leg_tcc_combo": {
+    "text": "先预留，再确认，失败就释放！",
+    "leadInMs": 0,
+    "durationMs": 4110,
+    "url": "/audio/voice/resilience/leg_tcc_combo.832546055179.m4a"
+  },
+  "resilience/leg_reconcile_audit": {
+    "text": "差异可解释，修复可追溯！",
+    "leadInMs": 0,
+    "durationMs": 3680,
+    "url": "/audio/voice/resilience/leg_reconcile_audit.f398150d7e1f.m4a"
+  },
+  "ops/leg_cryo_shatter": {
+    "text": "打破等待环，释放算力！",
+    "leadInMs": 0,
+    "durationMs": 2540,
+    "url": "/audio/voice/ops/leg_cryo_shatter.442868847370.m4a"
+  },
+  "ops/leg_big_burst": {
+    "text": "请求可以泛化，权限必须具体！",
+    "leadInMs": 0,
+    "durationMs": 3080,
+    "url": "/audio/voice/ops/leg_big_burst.2a7032ba1ff2.m4a"
+  },
+  "ops/leg_tcc_combo": {
+    "text": "先预留，再确认，失败就释放！",
+    "leadInMs": 0,
+    "durationMs": 3170,
+    "url": "/audio/voice/ops/leg_tcc_combo.30370c40927c.m4a"
+  },
+  "ops/leg_reconcile_audit": {
+    "text": "差异可解释，修复可追溯！",
+    "leadInMs": 0,
+    "durationMs": 2600,
+    "url": "/audio/voice/ops/leg_reconcile_audit.f1f10cf57414.m4a"
+  },
+  "concurrency/tac_combo": {
+    "text": "连击接上，继续加速！",
+    "leadInMs": 0,
+    "durationMs": 1770,
+    "url": "/audio/voice/concurrency/tac_combo.4cdd28a73b45.m4a"
+  },
+  "concurrency/tac_spell": {
+    "text": "高并发指令，全线压上！",
+    "leadInMs": 0,
+    "durationMs": 2150,
+    "url": "/audio/voice/concurrency/tac_spell.1f9f62a80e65.m4a"
+  },
+  "concurrency/tac_defense": {
+    "text": "前排就位，掩护输出！",
+    "leadInMs": 0,
+    "durationMs": 2020,
+    "url": "/audio/voice/concurrency/tac_defense.d4a61a902b29.m4a"
+  },
+  "concurrency/tac_kill": {
+    "text": "障碍清除，一路畅通！",
+    "leadInMs": 0,
+    "durationMs": 2130,
+    "url": "/audio/voice/concurrency/tac_kill.18f0357fcb2d.m4a"
+  },
+  "concurrency/tac_rally": {
+    "text": "还没崩，反击才刚开始！",
+    "leadInMs": 0,
+    "durationMs": 2100,
+    "url": "/audio/voice/concurrency/tac_rally.2f3cc22f1441.m4a"
+  },
+  "concurrency/tac_end_turn": {
+    "text": "交给你了，接招吧。",
+    "leadInMs": 0,
+    "durationMs": 1520,
+    "url": "/audio/voice/concurrency/tac_end_turn.822d9057c107.m4a"
+  },
+  "concurrency/banter_reply": {
+    "text": "少说大话，看谁先跑满吞吐！",
+    "leadInMs": 0,
+    "durationMs": 2550,
+    "url": "/audio/voice/concurrency/banter_reply.bc383ac52172.m4a"
+  },
+  "concurrency/victory_boss": {
+    "text": "高并发通盘告捷，全集群恢复满速运转！",
+    "leadInMs": 0,
+    "durationMs": 3580,
+    "url": "/audio/voice/concurrency/victory_boss.e7b8c7a422e7.m4a"
+  },
+  "resilience/tac_combo": {
+    "text": "衔接到位，步步为营！",
+    "leadInMs": 0,
+    "durationMs": 2800,
+    "url": "/audio/voice/resilience/tac_combo.12eaf2c5d3a8.m4a"
+  },
+  "resilience/tac_spell": {
+    "text": "稳住防线，全量执行！",
+    "leadInMs": 0,
+    "durationMs": 2890,
+    "url": "/audio/voice/resilience/tac_spell.4f41cc965013.m4a"
+  },
+  "resilience/tac_defense": {
+    "text": "护盾全开，防线固若金汤！",
+    "leadInMs": 0,
+    "durationMs": 3390,
+    "url": "/audio/voice/resilience/tac_defense.046b05f870a1.m4a"
+  },
+  "resilience/tac_kill": {
+    "text": "威胁已清，稳扎稳打。",
+    "leadInMs": 0,
+    "durationMs": 3060,
+    "url": "/audio/voice/resilience/tac_kill.8b4da3ed9fc7.m4a"
+  },
+  "resilience/tac_rally": {
+    "text": "稳住核心，绝不宕机！",
+    "leadInMs": 0,
+    "durationMs": 2610,
+    "url": "/audio/voice/resilience/tac_rally.36d00dfdc018.m4a"
+  },
+  "resilience/tac_end_turn": {
+    "text": "防线已备，放马过来。",
+    "leadInMs": 0,
+    "durationMs": 2410,
+    "url": "/audio/voice/resilience/tac_end_turn.53d32fe012ad.m4a"
+  },
+  "resilience/banter_reply": {
+    "text": "尽管施压，我的防线从没松过！",
+    "leadInMs": 0,
+    "durationMs": 3720,
+    "url": "/audio/voice/resilience/banter_reply.0166363969e8.m4a"
+  },
+  "resilience/victory_boss": {
+    "text": "全链路稳如磐石，这一战我们守住了底线！",
+    "leadInMs": 0,
+    "durationMs": 4460,
+    "url": "/audio/voice/resilience/victory_boss.41c92b96066b.m4a"
+  },
+  "ops/tac_combo": {
+    "text": "链路打通，乘胜追击！",
+    "leadInMs": 0,
+    "durationMs": 2280,
+    "url": "/audio/voice/ops/tac_combo.f34f7364a21a.m4a"
+  },
+  "ops/tac_spell": {
+    "text": "精准下发，执行到位！",
+    "leadInMs": 0,
+    "durationMs": 2280,
+    "url": "/audio/voice/ops/tac_spell.6933e90b30b1.m4a"
+  },
+  "ops/tac_defense": {
+    "text": "边界守牢，零漏洞！",
+    "leadInMs": 0,
+    "durationMs": 2190,
+    "url": "/audio/voice/ops/tac_defense.141c41b6cc25.m4a"
+  },
+  "ops/tac_kill": {
+    "text": "异常节点已摘除。",
+    "leadInMs": 0,
+    "durationMs": 1450,
+    "url": "/audio/voice/ops/tac_kill.cd751bfcd51a.m4a"
+  },
+  "ops/tac_rally": {
+    "text": "止损成功，接管节奏！",
+    "leadInMs": 0,
+    "durationMs": 1990,
+    "url": "/audio/voice/ops/tac_rally.2797540357bd.m4a"
+  },
+  "ops/tac_end_turn": {
+    "text": "部署完毕，看你如何应对。",
+    "leadInMs": 0,
+    "durationMs": 2320,
+    "url": "/audio/voice/ops/tac_end_turn.ca13cd91f956.m4a"
+  },
+  "ops/banter_reply": {
+    "text": "你的漏洞，日志里写得一清二楚。",
+    "leadInMs": 0,
+    "durationMs": 2680,
+    "url": "/audio/voice/ops/banter_reply.7f6ed2ea1710.m4a"
+  },
+  "ops/victory_boss": {
+    "text": "所有告警清零，机房彻底恢复绿色！",
+    "leadInMs": 0,
+    "durationMs": 3960,
+    "url": "/audio/voice/ops/victory_boss.2a71fd5387c3.m4a"
+  },
+  "system/legendary_drop_1": {
+    "text": "检测到传说级核心模块！",
+    "leadInMs": 0,
+    "durationMs": 1780,
+    "url": "/audio/voice/system/legendary_drop_1.ca4be0951273.m4a"
+  },
+  "system/legendary_drop_2": {
+    "text": "高稀有度传说组件已就绪。",
+    "leadInMs": 0,
+    "durationMs": 1980,
+    "url": "/audio/voice/system/legendary_drop_2.d85ebe16d2f7.m4a"
+  },
+  "knight/camp_upgrade_1": {
+    "text": "这波强化直接拉满，手牌更锋利了！",
+    "leadInMs": 0,
+    "durationMs": 3160,
+    "url": "/audio/voice/knight/camp_upgrade_1.8780f12ab123.m4a"
+  },
+  "knight/camp_upgrade_2": {
+    "text": "核心性能翻倍，下场稳了！",
+    "leadInMs": 0,
+    "durationMs": 1890,
+    "url": "/audio/voice/knight/camp_upgrade_2.de5df4fbaf7b.m4a"
+  },
+  "knight/camp_upgrade_3": {
+    "text": "重构升级完成，架构越打越顺手！",
+    "leadInMs": 0,
+    "durationMs": 2650,
+    "url": "/audio/voice/knight/camp_upgrade_3.1eb4912b234c.m4a"
+  },
+  "knight/camp_heal_1": {
+    "text": "状态拉回来了，继续往深处推进！",
+    "leadInMs": 0,
+    "durationMs": 2370,
+    "url": "/audio/voice/knight/camp_heal_1.cec13080f0ac.m4a"
+  },
+  "concurrency/emote_steady": {
+    "text": "稳住阵脚，一切尽在掌握！",
+    "leadInMs": 0,
+    "durationMs": 2120,
+    "url": "/audio/voice/concurrency/emote_steady.c39725757270.m4a"
+  },
+  "concurrency/emote_nice": {
+    "text": "打得漂亮，这波配合满分！",
+    "leadInMs": 0,
+    "durationMs": 2010,
+    "url": "/audio/voice/concurrency/emote_nice.6ebd795fa3cd.m4a"
+  },
+  "concurrency/emote_power": {
+    "text": "算力拉满，全速出击！",
+    "leadInMs": 0,
+    "durationMs": 1910,
+    "url": "/audio/voice/concurrency/emote_power.0d7701160915.m4a"
+  },
+  "concurrency/emote_bring_it": {
+    "text": "放马过来，看你还有什么招！",
+    "leadInMs": 0,
+    "durationMs": 1850,
+    "url": "/audio/voice/concurrency/emote_bring_it.668820746077.m4a"
+  },
+  "resilience/emote_steady": {
+    "text": "稳住阵线，慌什么。",
+    "leadInMs": 0,
+    "durationMs": 2120,
+    "url": "/audio/voice/resilience/emote_steady.6c0494202262.m4a"
+  },
+  "resilience/emote_nice": {
+    "text": "漂亮，防线纹丝不动！",
+    "leadInMs": 0,
+    "durationMs": 2780,
+    "url": "/audio/voice/resilience/emote_nice.5c49c8c331a6.m4a"
+  },
+  "resilience/emote_power": {
+    "text": "护甲与算力全部就位！",
+    "leadInMs": 0,
+    "durationMs": 2770,
+    "url": "/audio/voice/resilience/emote_power.3d28b298acfb.m4a"
+  },
+  "resilience/emote_bring_it": {
+    "text": "尽管放马过来，尽管试探！",
+    "leadInMs": 0,
+    "durationMs": 3660,
+    "url": "/audio/voice/resilience/emote_bring_it.30f3fc83e16e.m4a"
+  },
+  "ops/emote_steady": {
+    "text": "冷静观察，稳住指标。",
+    "leadInMs": 0,
+    "durationMs": 2330,
+    "url": "/audio/voice/ops/emote_steady.d8b2f597f8eb.m4a"
+  },
+  "ops/emote_nice": {
+    "text": "漂亮，精准命中要害。",
+    "leadInMs": 0,
+    "durationMs": 2030,
+    "url": "/audio/voice/ops/emote_nice.74c6f71218f4.m4a"
+  },
+  "ops/emote_power": {
+    "text": "全链路算力已拉满。",
+    "leadInMs": 0,
+    "durationMs": 1680,
+    "url": "/audio/voice/ops/emote_power.f4a0eac1dad9.m4a"
+  },
+  "ops/emote_bring_it": {
+    "text": "放马过来，你的瓶颈我都看穿了。",
+    "leadInMs": 0,
+    "durationMs": 2620,
+    "url": "/audio/voice/ops/emote_bring_it.18cd2530f4f3.m4a"
+  },
+  "card/unit_race_detector_2_2_2": {
+    "text": "竞态扫描就绪。",
+    "leadInMs": 0,
+    "durationMs": 1230,
+    "url": "/audio/voice/card/unit_race_detector_2_2_2.e1c8f74662cb.m4a"
+  },
+  "card/enemy_lock_table_tx_4_2_6": {
+    "text": "长事务占住入口，全员排队等待！",
+    "leadInMs": 0,
+    "durationMs": 4440,
+    "url": "/audio/voice/card/enemy_lock_table_tx_4_2_6.510238245bbf.m4a"
+  },
+  "enc_elite_lock_table/skill": {
+    "text": "这次谁也别想先走！",
+    "leadInMs": 0,
+    "durationMs": 2870,
+    "url": "/audio/voice/enc_elite_deadlock/skill.d9a43af5ea2a.m4a"
+  },
+  "enc_incident_entry/skill": {
+    "text": "脏请求还会继续涌入！",
+    "leadInMs": 0,
+    "durationMs": 2410,
+    "url": "/audio/voice/enc_1_script/skill.484a8a45a0ae.m4a"
+  },
+  "enc_incident_pressure/skill": {
+    "text": "回源请求已经堵满了！",
+    "leadInMs": 0,
+    "durationMs": 2510,
+    "url": "/audio/voice/enc_4_avalanche/skill.031af9bdd914.m4a"
+  },
+  "enc_surge_entry/intro": {
+    "text": "索引？我喜欢每一行都看一遍。",
+    "leadInMs": 0,
+    "durationMs": 4330,
+    "url": "/audio/voice/enc_3_slow_query/intro.d2bef53ca216.m4a"
+  },
+  "enc_surge_entry/skill": {
+    "text": "整片数据都要一起扫描！",
+    "leadInMs": 0,
+    "durationMs": 2240,
+    "url": "/audio/voice/enc_3_slow_query/skill.d34ac91ad893.m4a"
+  },
+  "enc_surge_cache/intro": {
+    "text": "缓存同一秒过期，数据库一起加班。",
+    "leadInMs": 0,
+    "durationMs": 3950,
+    "url": "/audio/voice/enc_4_avalanche/intro.6c2fa423bc61.m4a"
+  },
+  "enc_surge_cache/skill": {
+    "text": "回源请求已经堵满了！",
+    "leadInMs": 0,
+    "durationMs": 2510,
+    "url": "/audio/voice/enc_4_avalanche/skill.031af9bdd914.m4a"
+  },
+  "enc_elite_race/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2750,
+    "url": "/audio/voice/enc_1_script/tease_1.7447f78eaf06.m4a"
+  },
+  "enc_elite_race/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 2870,
+    "url": "/audio/voice/enc_1_script/tease_2.d892df0ec7ab.m4a"
+  },
+  "enc_elite_race/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3520,
+    "url": "/audio/voice/enc_1_script/tease_3.5116137f7c41.m4a"
+  },
+  "enc_elite_race/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3410,
+    "url": "/audio/voice/enc_1_script/tease_4.f4d287744396.m4a"
+  },
+  "enc_elite_race/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3360,
+    "url": "/audio/voice/enc_1_script/tease_5.508071bd1243.m4a"
+  },
+  "enc_elite_race/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4030,
+    "url": "/audio/voice/enc_1_script/frenzy_1.6afa2628f5e3.m4a"
+  },
+  "enc_elite_race/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3190,
+    "url": "/audio/voice/enc_1_script/frenzy_2.46a92a0b7909.m4a"
+  },
+  "enc_elite_race/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3040,
+    "url": "/audio/voice/enc_1_script/frenzy_3.6b78dea30d5a.m4a"
+  },
+  "enc_elite_race/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 3750,
+    "url": "/audio/voice/enc_1_script/frenzy_4.ac2425c8f1bf.m4a"
+  },
+  "enc_elite_race/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_1_script/frenzy_5.16c6f414d3b8.m4a"
+  },
+  "enc_elite_race/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3360,
+    "url": "/audio/voice/enc_1_script/sit_enemy_crisis_1.efaa4140043d.m4a"
+  },
+  "enc_elite_race/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_1_script/sit_enemy_crisis_2.f8e9127e4fc1.m4a"
+  },
+  "enc_elite_race/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3270,
+    "url": "/audio/voice/enc_1_script/sit_enemy_crisis_3.73d10b6b64ac.m4a"
+  },
+  "enc_elite_race/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3480,
+    "url": "/audio/voice/enc_1_script/sit_player_crisis_1.a3ddf0af4559.m4a"
+  },
+  "enc_elite_race/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 3400,
+    "url": "/audio/voice/enc_1_script/sit_player_crisis_2.382b48040f76.m4a"
+  },
+  "enc_elite_race/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3370,
+    "url": "/audio/voice/enc_1_script/sit_player_crisis_3.e4a8de044026.m4a"
+  },
+  "enc_elite_race/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2860,
+    "url": "/audio/voice/enc_1_script/sit_player_dominating_1.4e3354685e86.m4a"
+  },
+  "enc_elite_race/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_1_script/sit_player_dominating_2.2601819087c5.m4a"
+  },
+  "enc_elite_race/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 2830,
+    "url": "/audio/voice/enc_1_script/sit_player_dominating_3.c61dec8a035a.m4a"
+  },
+  "enc_elite_race/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 3500,
+    "url": "/audio/voice/enc_1_script/sit_hand_stuck_1.318831b5867e.m4a"
+  },
+  "enc_elite_race/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3040,
+    "url": "/audio/voice/enc_1_script/sit_hand_stuck_2.826099cce4bd.m4a"
+  },
+  "enc_elite_lock_table/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_elite_deadlock/tease_1.4ddf2925ec92.m4a"
+  },
+  "enc_elite_lock_table/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3820,
+    "url": "/audio/voice/enc_elite_deadlock/tease_2.b11feca5c372.m4a"
+  },
+  "enc_elite_lock_table/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3960,
+    "url": "/audio/voice/enc_elite_deadlock/tease_3.9fb452071113.m4a"
+  },
+  "enc_elite_lock_table/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3940,
+    "url": "/audio/voice/enc_elite_deadlock/tease_4.9be6d42b1a19.m4a"
+  },
+  "enc_elite_lock_table/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3780,
+    "url": "/audio/voice/enc_elite_deadlock/tease_5.efdea63707e8.m4a"
+  },
+  "enc_elite_lock_table/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4280,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_1.d76df0fe27e8.m4a"
+  },
+  "enc_elite_lock_table/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3330,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_2.27c5e91dfc59.m4a"
+  },
+  "enc_elite_lock_table/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3980,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_3.dc92c7d8f252.m4a"
+  },
+  "enc_elite_lock_table/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_4.4bed4a2dae12.m4a"
+  },
+  "enc_elite_lock_table/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_5.c7c4179821d8.m4a"
+  },
+  "enc_elite_lock_table/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_deadlock/sit_enemy_crisis_1.5c8a6d770bc2.m4a"
+  },
+  "enc_elite_lock_table/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4360,
+    "url": "/audio/voice/enc_elite_deadlock/sit_enemy_crisis_2.3a6fb2045b0e.m4a"
+  },
+  "enc_elite_lock_table/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_elite_deadlock/sit_enemy_crisis_3.067f68708650.m4a"
+  },
+  "enc_elite_lock_table/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 5100,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_crisis_1.6d0bfce8068a.m4a"
+  },
+  "enc_elite_lock_table/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4290,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_crisis_2.af89e97f2cb9.m4a"
+  },
+  "enc_elite_lock_table/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_crisis_3.2b0717ee5563.m4a"
+  },
+  "enc_elite_lock_table/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 3150,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_dominating_1.d0379a0948a7.m4a"
+  },
+  "enc_elite_lock_table/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 4270,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_dominating_2.cac06d2eb380.m4a"
+  },
+  "enc_elite_lock_table/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 4280,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_dominating_3.b2ba63d59f8d.m4a"
+  },
+  "enc_elite_lock_table/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_deadlock/sit_hand_stuck_1.5ab79024dc88.m4a"
+  },
+  "enc_elite_lock_table/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_elite_deadlock/sit_hand_stuck_2.4987e109fa5b.m4a"
+  },
+  "enc_incident_entry/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2750,
+    "url": "/audio/voice/enc_1_script/tease_1.7447f78eaf06.m4a"
+  },
+  "enc_incident_entry/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 2870,
+    "url": "/audio/voice/enc_1_script/tease_2.d892df0ec7ab.m4a"
+  },
+  "enc_incident_entry/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3520,
+    "url": "/audio/voice/enc_1_script/tease_3.5116137f7c41.m4a"
+  },
+  "enc_incident_entry/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3410,
+    "url": "/audio/voice/enc_1_script/tease_4.f4d287744396.m4a"
+  },
+  "enc_incident_entry/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3360,
+    "url": "/audio/voice/enc_1_script/tease_5.508071bd1243.m4a"
+  },
+  "enc_incident_entry/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4030,
+    "url": "/audio/voice/enc_1_script/frenzy_1.6afa2628f5e3.m4a"
+  },
+  "enc_incident_entry/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3190,
+    "url": "/audio/voice/enc_1_script/frenzy_2.46a92a0b7909.m4a"
+  },
+  "enc_incident_entry/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3040,
+    "url": "/audio/voice/enc_1_script/frenzy_3.6b78dea30d5a.m4a"
+  },
+  "enc_incident_entry/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 3750,
+    "url": "/audio/voice/enc_1_script/frenzy_4.ac2425c8f1bf.m4a"
+  },
+  "enc_incident_entry/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_1_script/frenzy_5.16c6f414d3b8.m4a"
+  },
+  "enc_incident_entry/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3360,
+    "url": "/audio/voice/enc_1_script/sit_enemy_crisis_1.efaa4140043d.m4a"
+  },
+  "enc_incident_entry/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_1_script/sit_enemy_crisis_2.f8e9127e4fc1.m4a"
+  },
+  "enc_incident_entry/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3270,
+    "url": "/audio/voice/enc_1_script/sit_enemy_crisis_3.73d10b6b64ac.m4a"
+  },
+  "enc_incident_entry/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3480,
+    "url": "/audio/voice/enc_1_script/sit_player_crisis_1.a3ddf0af4559.m4a"
+  },
+  "enc_incident_entry/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 3400,
+    "url": "/audio/voice/enc_1_script/sit_player_crisis_2.382b48040f76.m4a"
+  },
+  "enc_incident_entry/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3370,
+    "url": "/audio/voice/enc_1_script/sit_player_crisis_3.e4a8de044026.m4a"
+  },
+  "enc_incident_entry/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2860,
+    "url": "/audio/voice/enc_1_script/sit_player_dominating_1.4e3354685e86.m4a"
+  },
+  "enc_incident_entry/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_1_script/sit_player_dominating_2.2601819087c5.m4a"
+  },
+  "enc_incident_entry/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 2830,
+    "url": "/audio/voice/enc_1_script/sit_player_dominating_3.c61dec8a035a.m4a"
+  },
+  "enc_incident_entry/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 3500,
+    "url": "/audio/voice/enc_1_script/sit_hand_stuck_1.318831b5867e.m4a"
+  },
+  "enc_incident_entry/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3040,
+    "url": "/audio/voice/enc_1_script/sit_hand_stuck_2.826099cce4bd.m4a"
+  },
+  "enc_incident_pressure/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2560,
+    "url": "/audio/voice/enc_4_avalanche/tease_1.ac91ca3b2244.m4a"
+  },
+  "enc_incident_pressure/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3240,
+    "url": "/audio/voice/enc_4_avalanche/tease_2.fca54bdaebf5.m4a"
+  },
+  "enc_incident_pressure/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3520,
+    "url": "/audio/voice/enc_4_avalanche/tease_3.841cbbb631ce.m4a"
+  },
+  "enc_incident_pressure/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3570,
+    "url": "/audio/voice/enc_4_avalanche/tease_4.90691e1d5821.m4a"
+  },
+  "enc_incident_pressure/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_4_avalanche/tease_5.f64de5e401f1.m4a"
+  },
+  "enc_incident_pressure/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4300,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_1.a25298b1fb8d.m4a"
+  },
+  "enc_incident_pressure/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 4160,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_2.cc1e67d6804a.m4a"
+  },
+  "enc_incident_pressure/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3860,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_3.c100182aee45.m4a"
+  },
+  "enc_incident_pressure/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4090,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_4.68070c84a2d0.m4a"
+  },
+  "enc_incident_pressure/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4270,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_5.e3b9e034b1e4.m4a"
+  },
+  "enc_incident_pressure/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 4040,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_1.68d63e7ec04e.m4a"
+  },
+  "enc_incident_pressure/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4760,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_2.bc717358c36d.m4a"
+  },
+  "enc_incident_pressure/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_3.1c8e3aeea50c.m4a"
+  },
+  "enc_incident_pressure/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3600,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_1.8458488f9c93.m4a"
+  },
+  "enc_incident_pressure/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4220,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_2.095c7aa20cb7.m4a"
+  },
+  "enc_incident_pressure/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3720,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_3.5262f2366cfa.m4a"
+  },
+  "enc_incident_pressure/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 3030,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_1.a2491e5b9d50.m4a"
+  },
+  "enc_incident_pressure/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_2.52a85d054c73.m4a"
+  },
+  "enc_incident_pressure/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3060,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_3.f4907f2084f4.m4a"
+  },
+  "enc_incident_pressure/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_4_avalanche/sit_hand_stuck_1.ad3a26e90e1f.m4a"
+  },
+  "enc_incident_pressure/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_4_avalanche/sit_hand_stuck_2.cf8190c76cbe.m4a"
+  },
+  "enc_surge_entry/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2630,
+    "url": "/audio/voice/enc_3_slow_query/tease_1.23a7c06f05f9.m4a"
+  },
+  "enc_surge_entry/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 2550,
+    "url": "/audio/voice/enc_3_slow_query/tease_2.6061062f3d13.m4a"
+  },
+  "enc_surge_entry/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3250,
+    "url": "/audio/voice/enc_3_slow_query/tease_3.48d51f72ad51.m4a"
+  },
+  "enc_surge_entry/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3840,
+    "url": "/audio/voice/enc_3_slow_query/tease_4.925bb0a5ff23.m4a"
+  },
+  "enc_surge_entry/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_3_slow_query/tease_5.0c8e06f33d44.m4a"
+  },
+  "enc_surge_entry/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4170,
+    "url": "/audio/voice/enc_3_slow_query/frenzy_1.04182e70b3bc.m4a"
+  },
+  "enc_surge_entry/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_3_slow_query/frenzy_2.1876543352f2.m4a"
+  },
+  "enc_surge_entry/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3220,
+    "url": "/audio/voice/enc_3_slow_query/frenzy_3.7d55556200e5.m4a"
+  },
+  "enc_surge_entry/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4040,
+    "url": "/audio/voice/enc_3_slow_query/frenzy_4.fa51a07d2299.m4a"
+  },
+  "enc_surge_entry/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4320,
+    "url": "/audio/voice/enc_3_slow_query/frenzy_5.c4fb8909b1ad.m4a"
+  },
+  "enc_surge_entry/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3390,
+    "url": "/audio/voice/enc_3_slow_query/sit_enemy_crisis_1.e9e6517dd3ae.m4a"
+  },
+  "enc_surge_entry/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_3_slow_query/sit_enemy_crisis_2.0605290f5ca2.m4a"
+  },
+  "enc_surge_entry/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3400,
+    "url": "/audio/voice/enc_3_slow_query/sit_enemy_crisis_3.14f572a53f65.m4a"
+  },
+  "enc_surge_entry/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3940,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_crisis_1.8fd7d4c5bbd7.m4a"
+  },
+  "enc_surge_entry/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 3580,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_crisis_2.2f836126a806.m4a"
+  },
+  "enc_surge_entry/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 4010,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_crisis_3.84c87c8ea8e7.m4a"
+  },
+  "enc_surge_entry/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2880,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_dominating_1.1a075e327795.m4a"
+  },
+  "enc_surge_entry/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3970,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_dominating_2.82b01ac3db75.m4a"
+  },
+  "enc_surge_entry/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 2770,
+    "url": "/audio/voice/enc_3_slow_query/sit_player_dominating_3.06c7813457ef.m4a"
+  },
+  "enc_surge_entry/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4140,
+    "url": "/audio/voice/enc_3_slow_query/sit_hand_stuck_1.43b2d0f789fa.m4a"
+  },
+  "enc_surge_entry/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3640,
+    "url": "/audio/voice/enc_3_slow_query/sit_hand_stuck_2.358c5ef659ee.m4a"
+  },
+  "enc_surge_cache/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2560,
+    "url": "/audio/voice/enc_4_avalanche/tease_1.ac91ca3b2244.m4a"
+  },
+  "enc_surge_cache/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3240,
+    "url": "/audio/voice/enc_4_avalanche/tease_2.fca54bdaebf5.m4a"
+  },
+  "enc_surge_cache/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3520,
+    "url": "/audio/voice/enc_4_avalanche/tease_3.841cbbb631ce.m4a"
+  },
+  "enc_surge_cache/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3570,
+    "url": "/audio/voice/enc_4_avalanche/tease_4.90691e1d5821.m4a"
+  },
+  "enc_surge_cache/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_4_avalanche/tease_5.f64de5e401f1.m4a"
+  },
+  "enc_surge_cache/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4300,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_1.a25298b1fb8d.m4a"
+  },
+  "enc_surge_cache/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 4160,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_2.cc1e67d6804a.m4a"
+  },
+  "enc_surge_cache/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3860,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_3.c100182aee45.m4a"
+  },
+  "enc_surge_cache/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4090,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_4.68070c84a2d0.m4a"
+  },
+  "enc_surge_cache/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4270,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_5.e3b9e034b1e4.m4a"
+  },
+  "enc_surge_cache/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 4040,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_1.68d63e7ec04e.m4a"
+  },
+  "enc_surge_cache/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4760,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_2.bc717358c36d.m4a"
+  },
+  "enc_surge_cache/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_3.1c8e3aeea50c.m4a"
+  },
+  "enc_surge_cache/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3600,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_1.8458488f9c93.m4a"
+  },
+  "enc_surge_cache/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4220,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_2.095c7aa20cb7.m4a"
+  },
+  "enc_surge_cache/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3720,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_3.5262f2366cfa.m4a"
+  },
+  "enc_surge_cache/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 3030,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_1.a2491e5b9d50.m4a"
+  },
+  "enc_surge_cache/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_2.52a85d054c73.m4a"
+  },
+  "enc_surge_cache/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3060,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_3.f4907f2084f4.m4a"
+  },
+  "enc_surge_cache/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_4_avalanche/sit_hand_stuck_1.ad3a26e90e1f.m4a"
+  },
+  "enc_surge_cache/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_4_avalanche/sit_hand_stuck_2.cf8190c76cbe.m4a"
+  },
+  "enc_genesis_chan_block/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 3340,
+    "url": "/audio/voice/enc_elite_deadlock/tease_1.4ddf2925ec92.m4a"
+  },
+  "enc_genesis_chan_block/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3820,
+    "url": "/audio/voice/enc_elite_deadlock/tease_2.b11feca5c372.m4a"
+  },
+  "enc_genesis_chan_block/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3960,
+    "url": "/audio/voice/enc_elite_deadlock/tease_3.9fb452071113.m4a"
+  },
+  "enc_genesis_chan_block/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3940,
+    "url": "/audio/voice/enc_elite_deadlock/tease_4.9be6d42b1a19.m4a"
+  },
+  "enc_genesis_chan_block/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3780,
+    "url": "/audio/voice/enc_elite_deadlock/tease_5.efdea63707e8.m4a"
+  },
+  "enc_genesis_chan_block/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4280,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_1.d76df0fe27e8.m4a"
+  },
+  "enc_genesis_chan_block/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3330,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_2.27c5e91dfc59.m4a"
+  },
+  "enc_genesis_chan_block/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3980,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_3.dc92c7d8f252.m4a"
+  },
+  "enc_genesis_chan_block/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_4.4bed4a2dae12.m4a"
+  },
+  "enc_genesis_chan_block/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_deadlock/frenzy_5.c7c4179821d8.m4a"
+  },
+  "enc_genesis_chan_block/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_deadlock/sit_enemy_crisis_1.5c8a6d770bc2.m4a"
+  },
+  "enc_genesis_chan_block/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4360,
+    "url": "/audio/voice/enc_elite_deadlock/sit_enemy_crisis_2.3a6fb2045b0e.m4a"
+  },
+  "enc_genesis_chan_block/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_elite_deadlock/sit_enemy_crisis_3.067f68708650.m4a"
+  },
+  "enc_genesis_chan_block/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 5100,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_crisis_1.6d0bfce8068a.m4a"
+  },
+  "enc_genesis_chan_block/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4290,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_crisis_2.af89e97f2cb9.m4a"
+  },
+  "enc_genesis_chan_block/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_crisis_3.2b0717ee5563.m4a"
+  },
+  "enc_genesis_chan_block/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 3150,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_dominating_1.d0379a0948a7.m4a"
+  },
+  "enc_genesis_chan_block/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 4270,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_dominating_2.cac06d2eb380.m4a"
+  },
+  "enc_genesis_chan_block/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 4280,
+    "url": "/audio/voice/enc_elite_deadlock/sit_player_dominating_3.b2ba63d59f8d.m4a"
+  },
+  "enc_genesis_chan_block/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_deadlock/sit_hand_stuck_1.5ab79024dc88.m4a"
+  },
+  "enc_genesis_chan_block/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4210,
+    "url": "/audio/voice/enc_elite_deadlock/sit_hand_stuck_2.4987e109fa5b.m4a"
+  },
+  "enc_elite_wild_coro/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2870,
+    "url": "/audio/voice/enc_2_leak/tease_1.59a967d37125.m4a"
+  },
+  "enc_elite_wild_coro/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3410,
+    "url": "/audio/voice/enc_2_leak/tease_2.97d2855e9cae.m4a"
+  },
+  "enc_elite_wild_coro/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3460,
+    "url": "/audio/voice/enc_2_leak/tease_3.c4e902d24427.m4a"
+  },
+  "enc_elite_wild_coro/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 4080,
+    "url": "/audio/voice/enc_2_leak/tease_4.6bb7f7366eba.m4a"
+  },
+  "enc_elite_wild_coro/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3500,
+    "url": "/audio/voice/enc_2_leak/tease_5.e0dcb28c8b92.m4a"
+  },
+  "enc_elite_wild_coro/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_2_leak/frenzy_1.0fe0cc72b6e4.m4a"
+  },
+  "enc_elite_wild_coro/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 4170,
+    "url": "/audio/voice/enc_2_leak/frenzy_2.266164b94fc3.m4a"
+  },
+  "enc_elite_wild_coro/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3670,
+    "url": "/audio/voice/enc_2_leak/frenzy_3.f063f8e3ff3b.m4a"
+  },
+  "enc_elite_wild_coro/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 3990,
+    "url": "/audio/voice/enc_2_leak/frenzy_4.8f6c404eba45.m4a"
+  },
+  "enc_elite_wild_coro/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_2_leak/frenzy_5.e16aaca09f3b.m4a"
+  },
+  "enc_elite_wild_coro/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3930,
+    "url": "/audio/voice/enc_2_leak/sit_enemy_crisis_1.6654b5de7c42.m4a"
+  },
+  "enc_elite_wild_coro/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4870,
+    "url": "/audio/voice/enc_2_leak/sit_enemy_crisis_2.463e0e9fc79b.m4a"
+  },
+  "enc_elite_wild_coro/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3380,
+    "url": "/audio/voice/enc_2_leak/sit_enemy_crisis_3.c8bb0b29a23b.m4a"
+  },
+  "enc_elite_wild_coro/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3920,
+    "url": "/audio/voice/enc_2_leak/sit_player_crisis_1.006741a086ac.m4a"
+  },
+  "enc_elite_wild_coro/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4310,
+    "url": "/audio/voice/enc_2_leak/sit_player_crisis_2.45db39799c1d.m4a"
+  },
+  "enc_elite_wild_coro/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3600,
+    "url": "/audio/voice/enc_2_leak/sit_player_crisis_3.655e7a3707c0.m4a"
+  },
+  "enc_elite_wild_coro/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2630,
+    "url": "/audio/voice/enc_2_leak/sit_player_dominating_1.9970363a1f03.m4a"
+  },
+  "enc_elite_wild_coro/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3860,
+    "url": "/audio/voice/enc_2_leak/sit_player_dominating_2.124de1850da0.m4a"
+  },
+  "enc_elite_wild_coro/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3410,
+    "url": "/audio/voice/enc_2_leak/sit_player_dominating_3.890e589b1196.m4a"
+  },
+  "enc_elite_wild_coro/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 3790,
+    "url": "/audio/voice/enc_2_leak/sit_hand_stuck_1.664f9696cfdd.m4a"
+  },
+  "enc_elite_wild_coro/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3930,
+    "url": "/audio/voice/enc_2_leak/sit_hand_stuck_2.cd72f566ecf2.m4a"
+  },
+  "enc_surge_replica_lag/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2300,
+    "url": "/audio/voice/enc_elite_split_brain/tease_1.f05c8c579742.m4a"
+  },
+  "enc_surge_replica_lag/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 2780,
+    "url": "/audio/voice/enc_elite_split_brain/tease_2.3aef41eaf02b.m4a"
+  },
+  "enc_surge_replica_lag/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3780,
+    "url": "/audio/voice/enc_elite_split_brain/tease_3.6db0247ff9bd.m4a"
+  },
+  "enc_surge_replica_lag/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3360,
+    "url": "/audio/voice/enc_elite_split_brain/tease_4.e9fd61169787.m4a"
+  },
+  "enc_surge_replica_lag/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3610,
+    "url": "/audio/voice/enc_elite_split_brain/tease_5.7b18abec533f.m4a"
+  },
+  "enc_surge_replica_lag/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_split_brain/frenzy_1.601908a15f55.m4a"
+  },
+  "enc_surge_replica_lag/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 3310,
+    "url": "/audio/voice/enc_elite_split_brain/frenzy_2.d80dda55bdd8.m4a"
+  },
+  "enc_surge_replica_lag/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3610,
+    "url": "/audio/voice/enc_elite_split_brain/frenzy_3.f5a02666b652.m4a"
+  },
+  "enc_surge_replica_lag/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_elite_split_brain/frenzy_4.6d5f8fdbd7bc.m4a"
+  },
+  "enc_surge_replica_lag/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4230,
+    "url": "/audio/voice/enc_elite_split_brain/frenzy_5.dff9fbb136f5.m4a"
+  },
+  "enc_surge_replica_lag/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3560,
+    "url": "/audio/voice/enc_elite_split_brain/sit_enemy_crisis_1.28a6ad364d06.m4a"
+  },
+  "enc_surge_replica_lag/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_elite_split_brain/sit_enemy_crisis_2.65cc78a37d8a.m4a"
+  },
+  "enc_surge_replica_lag/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3120,
+    "url": "/audio/voice/enc_elite_split_brain/sit_enemy_crisis_3.35fc0e037cbe.m4a"
+  },
+  "enc_surge_replica_lag/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3010,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_crisis_1.763d6a2a6603.m4a"
+  },
+  "enc_surge_replica_lag/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 2950,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_crisis_2.38990ca3f382.m4a"
+  },
+  "enc_surge_replica_lag/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3480,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_crisis_3.3d8cab05a75d.m4a"
+  },
+  "enc_surge_replica_lag/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2660,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_dominating_1.8c37a0eeadcf.m4a"
+  },
+  "enc_surge_replica_lag/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3840,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_dominating_2.ce077cb3a99a.m4a"
+  },
+  "enc_surge_replica_lag/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3330,
+    "url": "/audio/voice/enc_elite_split_brain/sit_player_dominating_3.c4e1e6707a2d.m4a"
+  },
+  "enc_surge_replica_lag/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 3990,
+    "url": "/audio/voice/enc_elite_split_brain/sit_hand_stuck_1.5819fa819ee2.m4a"
+  },
+  "enc_surge_replica_lag/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3430,
+    "url": "/audio/voice/enc_elite_split_brain/sit_hand_stuck_2.5d589caa985b.m4a"
+  },
+  "enc_elite_bigkey/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2870,
+    "url": "/audio/voice/enc_2_leak/tease_1.59a967d37125.m4a"
+  },
+  "enc_elite_bigkey/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3410,
+    "url": "/audio/voice/enc_2_leak/tease_2.97d2855e9cae.m4a"
+  },
+  "enc_elite_bigkey/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3460,
+    "url": "/audio/voice/enc_2_leak/tease_3.c4e902d24427.m4a"
+  },
+  "enc_elite_bigkey/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 4080,
+    "url": "/audio/voice/enc_2_leak/tease_4.6bb7f7366eba.m4a"
+  },
+  "enc_elite_bigkey/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 3500,
+    "url": "/audio/voice/enc_2_leak/tease_5.e0dcb28c8b92.m4a"
+  },
+  "enc_elite_bigkey/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_2_leak/frenzy_1.0fe0cc72b6e4.m4a"
+  },
+  "enc_elite_bigkey/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 4170,
+    "url": "/audio/voice/enc_2_leak/frenzy_2.266164b94fc3.m4a"
+  },
+  "enc_elite_bigkey/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3670,
+    "url": "/audio/voice/enc_2_leak/frenzy_3.f063f8e3ff3b.m4a"
+  },
+  "enc_elite_bigkey/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 3990,
+    "url": "/audio/voice/enc_2_leak/frenzy_4.8f6c404eba45.m4a"
+  },
+  "enc_elite_bigkey/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_2_leak/frenzy_5.e16aaca09f3b.m4a"
+  },
+  "enc_elite_bigkey/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 3930,
+    "url": "/audio/voice/enc_2_leak/sit_enemy_crisis_1.6654b5de7c42.m4a"
+  },
+  "enc_elite_bigkey/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4870,
+    "url": "/audio/voice/enc_2_leak/sit_enemy_crisis_2.463e0e9fc79b.m4a"
+  },
+  "enc_elite_bigkey/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 3380,
+    "url": "/audio/voice/enc_2_leak/sit_enemy_crisis_3.c8bb0b29a23b.m4a"
+  },
+  "enc_elite_bigkey/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3920,
+    "url": "/audio/voice/enc_2_leak/sit_player_crisis_1.006741a086ac.m4a"
+  },
+  "enc_elite_bigkey/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4310,
+    "url": "/audio/voice/enc_2_leak/sit_player_crisis_2.45db39799c1d.m4a"
+  },
+  "enc_elite_bigkey/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3600,
+    "url": "/audio/voice/enc_2_leak/sit_player_crisis_3.655e7a3707c0.m4a"
+  },
+  "enc_elite_bigkey/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 2630,
+    "url": "/audio/voice/enc_2_leak/sit_player_dominating_1.9970363a1f03.m4a"
+  },
+  "enc_elite_bigkey/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 3860,
+    "url": "/audio/voice/enc_2_leak/sit_player_dominating_2.124de1850da0.m4a"
+  },
+  "enc_elite_bigkey/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3410,
+    "url": "/audio/voice/enc_2_leak/sit_player_dominating_3.890e589b1196.m4a"
+  },
+  "enc_elite_bigkey/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 3790,
+    "url": "/audio/voice/enc_2_leak/sit_hand_stuck_1.664f9696cfdd.m4a"
+  },
+  "enc_elite_bigkey/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 3930,
+    "url": "/audio/voice/enc_2_leak/sit_hand_stuck_2.cd72f566ecf2.m4a"
+  },
+  "enc_incident_cascade/tease_1": {
+    "text": "你以为戳我头像就能把我戳宕机？",
+    "leadInMs": 0,
+    "durationMs": 2560,
+    "url": "/audio/voice/enc_4_avalanche/tease_1.ac91ca3b2244.m4a"
+  },
+  "enc_incident_cascade/tease_2": {
+    "text": "再戳一下，小心我提前开技能！",
+    "leadInMs": 0,
+    "durationMs": 3240,
+    "url": "/audio/voice/enc_4_avalanche/tease_2.fca54bdaebf5.m4a"
+  },
+  "enc_incident_cascade/tease_3": {
+    "text": "住手！你这样高频戳脸算违规压测！",
+    "leadInMs": 0,
+    "durationMs": 3520,
+    "url": "/audio/voice/enc_4_avalanche/tease_3.841cbbb631ce.m4a"
+  },
+  "enc_incident_cascade/tease_4": {
+    "text": "戳我也不会掉 1 点血，省省力气吧！",
+    "leadInMs": 0,
+    "durationMs": 3570,
+    "url": "/audio/voice/enc_4_avalanche/tease_4.90691e1d5821.m4a"
+  },
+  "enc_incident_cascade/tease_5": {
+    "text": "喂，面板都被你点抖了，懂不懂礼貌？",
+    "leadInMs": 0,
+    "durationMs": 4200,
+    "url": "/audio/voice/enc_4_avalanche/tease_5.f64de5e401f1.m4a"
+  },
+  "enc_incident_cascade/frenzy_1": {
+    "text": "警告！检测到人类玩家发起无意义高频点击攻击！",
+    "leadInMs": 0,
+    "durationMs": 4300,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_1.a25298b1fb8d.m4a"
+  },
+  "enc_incident_cascade/frenzy_2": {
+    "text": "有本事用牌砸我，光戳脸算什么英雄！",
+    "leadInMs": 0,
+    "durationMs": 4160,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_2.cc1e67d6804a.m4a"
+  },
+  "enc_incident_cascade/frenzy_3": {
+    "text": "够了！就算我只是个 Boss 也是要面子的！",
+    "leadInMs": 0,
+    "durationMs": 3860,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_3.c100182aee45.m4a"
+  },
+  "enc_incident_cascade/frenzy_4": {
+    "text": "再戳我就把你的点击事件全丢进死信队列！",
+    "leadInMs": 0,
+    "durationMs": 4090,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_4.68070c84a2d0.m4a"
+  },
+  "enc_incident_cascade/frenzy_5": {
+    "text": "已触发防骚扰熔断——停手，正经打牌！",
+    "leadInMs": 0,
+    "durationMs": 4270,
+    "url": "/audio/voice/enc_4_avalanche/frenzy_5.e3b9e034b1e4.m4a"
+  },
+  "enc_incident_cascade/sit_enemy_crisis_1": {
+    "text": "别得意太早，降级兜底还没交完呢！",
+    "leadInMs": 0,
+    "durationMs": 4040,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_1.68d63e7ec04e.m4a"
+  },
+  "enc_incident_cascade/sit_enemy_crisis_2": {
+    "text": "警告！核心承压过载，全员进入紧急保活状态！",
+    "leadInMs": 0,
+    "durationMs": 4760,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_2.bc717358c36d.m4a"
+  },
+  "enc_incident_cascade/sit_enemy_crisis_3": {
+    "text": "可恶……你这套组合拳怎么这么痛！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_4_avalanche/sit_enemy_crisis_3.1c8e3aeea50c.m4a"
+  },
+  "enc_incident_cascade/sit_player_crisis_1": {
+    "text": "你的系统快撑不住了，准备写复盘报告吧！",
+    "leadInMs": 0,
+    "durationMs": 3600,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_1.8458488f9c93.m4a"
+  },
+  "enc_incident_cascade/sit_player_crisis_2": {
+    "text": "红警闪成那样，这波胜率我拿捏了。",
+    "leadInMs": 0,
+    "durationMs": 4220,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_2.095c7aa20cb7.m4a"
+  },
+  "enc_incident_cascade/sit_player_crisis_3": {
+    "text": "再来一轮洪峰，你的可用性就要归零咯！",
+    "leadInMs": 0,
+    "durationMs": 3720,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_crisis_3.5262f2366cfa.m4a"
+  },
+  "enc_incident_cascade/sit_player_dominating_1": {
+    "text": "你这卡组是不是偷偷开了性能挂？",
+    "leadInMs": 0,
+    "durationMs": 3030,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_1.a2491e5b9d50.m4a"
+  },
+  "enc_incident_cascade/sit_player_dominating_2": {
+    "text": "怎么打都不掉血，你的防线也太稳了吧！",
+    "leadInMs": 0,
+    "durationMs": 4180,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_2.52a85d054c73.m4a"
+  },
+  "enc_incident_cascade/sit_player_dominating_3": {
+    "text": "喂，能不能给反派留一点游戏体验？",
+    "leadInMs": 0,
+    "durationMs": 3060,
+    "url": "/audio/voice/enc_4_avalanche/sit_player_dominating_3.f4907f2084f4.m4a"
+  },
+  "enc_incident_cascade/sit_hand_stuck_1": {
+    "text": "哈哈，算力耗光了吧？轮到我反击了！",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_4_avalanche/sit_hand_stuck_1.ad3a26e90e1f.m4a"
+  },
+  "enc_incident_cascade/sit_hand_stuck_2": {
+    "text": "出不了牌就早点结束回合，别硬撑啦。",
+    "leadInMs": 0,
+    "durationMs": 4190,
+    "url": "/audio/voice/enc_4_avalanche/sit_hand_stuck_2.cf8190c76cbe.m4a"
+  },
+  "system/drag_target": {
+    "text": "拖至目标松开 · 移至空白处取消",
+    "leadInMs": 0,
+    "durationMs": 1020,
+    "url": "/audio/voice/system/pick_target.ab27ed01e969.m4a"
+  }
+}

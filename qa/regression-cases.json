@@ -1,0 +1,399 @@
+{
+  "schemaVersion": 3,
+  "project": "irogue",
+  "updatedAt": "2026-12-15",
+  "viewports": [
+    {
+      "id": "desktop",
+      "width": 1280,
+      "height": 800,
+      "hasTouch": false,
+      "deviceScaleFactor": 2
+    },
+    {
+      "id": "mobile-portrait",
+      "width": 390,
+      "height": 844,
+      "hasTouch": true,
+      "deviceScaleFactor": 2
+    },
+    {
+      "id": "ios-pwa-safearea",
+      "width": 393,
+      "height": 852,
+      "hasTouch": true,
+      "deviceScaleFactor": 2,
+      "safeInsets": {
+        "top": 59,
+        "bottom": 34,
+        "left": 0,
+        "right": 0
+      }
+    },
+    {
+      "id": "mobile-landscape",
+      "width": 844,
+      "height": 390,
+      "hasTouch": true,
+      "deviceScaleFactor": 2
+    }
+  ],
+  "cases": [
+    {
+      "id": "REG-001",
+      "severity": "P0",
+      "title": "冷启动自动进入首页与移动浏览器桌面入口提醒",
+      "assertion": "开场结束自动进入首页，首次用户手势解锁音频。移动浏览器首页空闲 450ms 后提示添加桌面，展示即记录次数，关闭后刷新保持冷却。桌面浏览器和独立模式直接进入首页。"
+    },
+    {
+      "id": "REG-002",
+      "severity": "P0",
+      "title": "全站零 Emoji 与零系统原生图形符号（含 404 页）",
+      "assertion": "Vitest visualSpecGuard 与全量页面 DOM（含 404.html）扫描均检出 0 个 Emoji 及 0 个系统箭头/星形/几何符号。"
+    },
+    {
+      "id": "REG-003",
+      "severity": "P0",
+      "title": "Mulligan 卡牌选中替换态无 3D 穿模裁切",
+      "assertion": "Mulligan 使用独立透视舞台、preserve-3d 内层和隐藏背面的双面结构；替换态前移48px后旋转180deg。截图检查正面、90deg中间帧、暗金卡背和再次点击翻回，整张卡牌边框与内容完整，未被底板或容器裁切。确认开战按钮在选牌后无需滚动即可完整看到，覆盖 844×390 横屏。"
+    },
+    {
+      "id": "REG-004",
+      "severity": "P1",
+      "title": "弹窗四边完整环绕流光边框",
+      "assertion": "设置、图鉴、卡牌详情、出征配置等弹窗呈现完整四边边框发光效果，无单边残缺光流。"
+    },
+    {
+      "id": "REG-005",
+      "severity": "P0",
+      "title": "战斗中刷新页面无感断点续玩",
+      "assertion": "在战斗中完成起手换牌后执行 page.reload()，页面跳过重复开场动画并直接恢复同一场战斗及当前回合状态。"
+    },
+    {
+      "id": "REG-006",
+      "severity": "P1",
+      "title": "震动反馈能力诚实说明与设置开关生效",
+      "assertion": "设置面板展示震动开关与「刷新自动恢复」「每次启动显示开场动画」开关；不支持 vibrate 的设备清晰提示降级说明。"
+    },
+    {
+      "id": "REG-007",
+      "severity": "P0",
+      "title": "手机横屏（844×390）无占高顶栏且全页面零溢出",
+      "assertion": "横屏战斗隐藏通栏并在左上胶囊内置折叠菜单按钮（点开 5 行统一按钮可进设置），完全避开右上 Boss 技能球；全页面零横向溢出。"
+    },
+    {
+      "id": "REG-008",
+      "severity": "P0",
+      "title": "iOS 桌面 PWA 真实安全区防侵入硬断言与 59px 模拟状态栏遮罩验收",
+      "assertion": "在 393×852 + safeTop=59 / safeBottom=34 模拟下（含顶部 59px 灵动岛视觉遮罩），.hud-bar/.run-bar 渲染高度 >= safeTop+44，内部全部交互按钮与任何打开的 .modal-panel/.modal-heading 满足 rect.top >= safeTop 且底部操作区 <= innerHeight-safeBottom。"
+    },
+    {
+      "id": "REG-009",
+      "severity": "P0",
+      "title": "炉石级直觉交互、两级卡牌预览分层与头像微交互",
+      "assertion": "单击 Boss 头像/徽章展示特性与微动作；手牌与场上随从轻点/按住/悬停仅弹轻预览浮层，点击「查看原理」才开 5 段知识大窗，杜绝长按误弹全屏大窗。"
+    },
+    {
+      "id": "REG-010",
+      "severity": "P1",
+      "title": "方案 A 环境装置、抽弃牌堆/敌方意图/伤害预演与 60fps 帧率红线",
+      "assertion": "手机端无四角方块、PC 展示 2 处战局联动装置；牌桌展示实体抽牌堆/弃牌堆与敌方下回合意图预告；四视口帧率流畅。"
+    },
+    {
+      "id": "REG-011",
+      "severity": "P0",
+      "title": "?debug=1 调试实验室严格按参数懒加载隔离",
+      "assertion": "正常链接无任何 DEBUG 按钮与面板；带 ?debug=1 时出现 DEBUG 胶囊，可切换 4 战役、告警诊断台并无报错触发全部动效。"
+    },
+    {
+      "id": "REG-012",
+      "severity": "P1",
+      "title": "3 大 10 层战役 + 深渊模式、图鉴双视角（支柱/战役流程）与 5 段知识跳转",
+      "assertion": "出征页展示 4 大战役与 3 独立职业头像；图鉴支持「架构支柱 / 战役流程 / 易混概念」切换且 5 段深度原理与关联跳转正常；星图展示 10 层进度。"
+    },
+    {
+      "id": "REG-013",
+      "severity": "P1",
+      "title": "线上告警诊断台与全场景微交互（首页/星图/营地/诊断/领奖/404）",
+      "assertion": "告警诊断台完整展示 3-4 条监控信号与 3 选 1 决策反馈（含战力优势或 Go 实战代码）；首页徽章、营地锻造炉、诊断终端等微交互可点击无报错；404.html 渲染正常。"
+    },
+    {
+      "id": "REG-014",
+      "severity": "P1",
+      "title": "关键动效中间帧可视化验收",
+      "assertion": "通过 ?debug=1 捕获重砸、护甲/碎甲、碎冰、Boss 二阶段横幅等关键动效中间帧，确认无视觉穿模或异常残留。"
+    },
+    {
+      "id": "REG-015",
+      "severity": "P1",
+      "title": "单屏页面无多余微小滚动（scrollHeight <= clientHeight + 2）",
+      "assertion": "本应一屏完整呈现的首页、战斗牌桌、开场加载在 PC、手机竖屏（含 iOS PWA）与手机横屏均满足 scrollHeight <= clientHeight + 2。"
+    },
+    {
+      "id": "REG-016",
+      "severity": "P0",
+      "title": "可滚动容器顶部/中段/底部三点防溢出与零栏位重叠审计",
+      "assertion": "所有可滚动容器在 0% / 50% / 100% 滚动位置均满足无横向溢出、无内容穿出圆角边框、无与顶/底固定栏重叠。"
+    },
+    {
+      "id": "REG-017",
+      "severity": "P1",
+      "title": "加载页 BootSplash 视觉精致度审校",
+      "assertion": "BootSplash 截图确认采用暗金核心徽章/能量罗盘与流光进度条，彻底告别 5 张素色小方块与 1/2/3/4/5 无意义数字。"
+    },
+    {
+      "id": "REG-018",
+      "severity": "P0",
+      "title": "三端弹窗宽高占比红线与动态 theme-color 场景底色融合",
+      "assertion": "PC 弹窗宽 <= 84% 视口宽且高 <= 84% 视口高；移动端弹窗严格在安全区内不越界；切换加载页/首页/星图/战斗时 <meta name='theme-color'> 与 body 底色动态同步。"
+    },
+    {
+      "id": "REG-019",
+      "severity": "P0",
+      "title": "Playwright WebKit（Safari 同源内核）iOS PWA 双内核复验",
+      "assertion": "在 Playwright WebKit 内核下跑通 ios-pwa-safearea（含 59px 模拟状态栏遮罩），确认安全区几何、弹窗比例、0 报错、0 破图与渲染一致性全部通过。"
+    },
+    {
+      "id": "REG-034",
+      "severity": "P1",
+      "title": "战利品预览保持领取按钮位置稳定",
+      "assertion": "实点插件优先领取，再悬停或轻触选牌预览。均费变化前后领取按钮在文档中的位置偏差小于 1px，领取后可直接回到星图。"
+    },
+    {
+      "id": "REG-035",
+      "severity": "P1",
+      "title": "互动提示层级与可视边界",
+      "assertion": "首页连续点按骑士，逐帧验证换句、视差移动与光效消退期间每句台词锚点固定、气泡位于头盔左上方且随呼吸平移不超过 4px。桌面星图节点接近滚动区顶部时提示自动显示在下方。检查领奖奖杯中心可点，实点锻造炉、全息装置、胜利和领奖奖杯。提示限定在安全区内，左中右三点均不被其他内容遮挡。"
+    },
+    {
+      "id": "REG-036",
+      "severity": "P1",
+      "title": "调试面板独立滚动",
+      "assertion": "改动透明度后滚到底，标题、等高操作按钮、透明度滑条和三个页签保持原位，内容区只有纵向滚动。点击领奖自动收起、切换页签、手动收起后，返回同一页签时保留原滚动位置。"
+    },
+    {
+      "id": "REG-037",
+      "severity": "P1",
+      "title": "场景与浏览器边缘连续过渡",
+      "assertion": "领奖页检查主题色和根背景一致。普通浏览器上下使用渐变，iOS 独立窗口使用固定全宽纯色顶栏，下方控件保留安全区。真机另验系统模糊效果。"
+    },
+    {
+      "id": "REG-056",
+      "severity": "P1",
+      "title": "安卓桌面图标、启动模式和横竖屏全屏切换",
+      "assertion": "mobile-display.test.mjs 检查多尺寸 ICO、自适应图标和全屏启动清单。mobileDisplay.test.ts 区分浏览器、独立窗口、系统全屏与网页主动全屏，保留方向和系统自动旋转设置。魅族浏览器快捷方式和 Chrome 安装需分别真机验收。"
+    },
+    {
+      "id": "REG-057",
+      "severity": "P1",
+      "title": "竖屏手牌比例与起手调度旋转",
+      "assertion": "layout.test.ts 验证竖屏手牌宽高比 92:134。capture-matrix.mjs 在同一局旋转屏幕，检查三张起手牌、选中状态和开战按钮，内容应一屏显示。"
+    },
+    {
+      "id": "REG-058",
+      "severity": "P0",
+      "title": "战斗返回首页首帧与继续征程",
+      "assertion": "双内核检查点击小房子后第一帧可见标题栏和继续按钮，继续后手牌标识及顺序一致。另在首页装饰图延迟和加载失败时复验。"
+    },
+    {
+      "id": "REG-059",
+      "severity": "P1",
+      "title": "画廊实际场景、图鉴空结果与残局长牌名",
+      "assertion": "ui-catalog.mjs 逐张核对目标界面的可见元素，检查横屏清空筛选按钮和残局牌名。采集错页或越界时保留截图并返回失败。"
+    },
+    {
+      "id": "REG-045",
+      "severity": "P1",
+      "title": "战斗预判与演出",
+      "assertion": "battlePreview.test.ts、board.test.ts 与 effects.test.ts 校验合法动作、满手回手、冰电分离及传说落位。对照同存档逐帧检查关键演出与快进后的战斗状态。"
+    },
+    {
+      "id": "REG-046",
+      "severity": "P1",
+      "title": "语音调度与分级预热",
+      "assertion": "voice.test.ts、sound.test.ts 和 assetPreloader.test.ts 检查抢占、缓存、超时和预取范围。真浏览器分别验证两次连点、静音与省电。"
+    },
+    {
+      "id": "REG-047",
+      "severity": "P1",
+      "title": "触控、锻造与奖励",
+      "assertion": "pointer.test.ts 和 campaign-ui.test.ts 校验单位短按、换句及操作。双内核打开牌堆、触摸遮罩关闭，复核锻造、领奖及战报记录。"
+    },
+    {
+      "id": "REG-048",
+      "severity": "P1",
+      "title": "星图、战斗和紧凑横屏顶栏控件等高",
+      "assertion": "双内核矩阵实测可见按钮最大高度差不超过 1px，覆盖卡组、插件与技能入口。"
+    },
+    {
+      "id": "REG-049",
+      "severity": "P1",
+      "title": "紧凑操作控件留白",
+      "assertion": "单行按钮和快放胶囊内容无横向溢出，文本两侧至少留 6px。检查技能就绪、算力不足和选目标施放。"
+    },
+    {
+      "id": "REG-050",
+      "severity": "P1",
+      "title": "横屏快捷菜单边界和提示层级",
+      "assertion": "托盘按钮等宽，外沿留在托盘内侧且最大关卡读数完整。横屏高度达到 340px 且手牌上方空间充足时直接显示三项常用工具，另两项由菜单打开。其余紧凑横屏通过菜单打开五项操作，操作提示和战斗记录保持在下层或收起。"
+    },
+    {
+      "id": "REG-055",
+      "severity": "P0",
+      "title": "六视口 DOM × Canvas 跨层间距、加载幕布防穿透与护甲避让",
+      "assertion": "运行 apps/irogue/qa/cross-layer-audit.mjs 覆盖 Safari 390×664、SE 375×667、PWA 390×844、横屏 844×390 / 667×375 与桌面 1280×800：延迟 BoardApp 分包验证 LoadingCurtain（z-index 26）完全遮蔽顶栏与结算态；满态压测/护甲/连击/8手牌/5v5嘲讽下 DOM 状态条与画布牌堆/冷却/嘲讽盾尖均 >= 8px，护甲盾牌左置且距技能名 >= 8px、距星盘 >= 4px，TOTAL_ISSUES === 0。"
+    }
+  ],
+  "unitCases": [
+    {
+      "id": "REG-020",
+      "severity": "P0",
+      "title": "音频同步解锁、时钟恢复与数值峰值预算",
+      "assertion": "sound.test.ts 验证同步单采样解锁、5秒时钟跳跃后单次最多三步、未来音符静音初值、35ms衰减/45ms停源、单位噪声峰值与默认设置混音估算小于0.92；真机另行复听。"
+    },
+    {
+      "id": "REG-021",
+      "severity": "P1",
+      "title": "战斗牌堆、目标效果与60ms高光的引擎和渲染整合",
+      "assertion": "battle-experience、board、layout、effects 与 wave2c-ui 单测验证弃牌快照兼容、隐藏抽取顺序、实体堆点击与抽牌起点、满场意图、法强碎冰破盾预演、横屏信息无交叠和高费核心60ms顿帧。"
+    },
+    {
+      "id": "REG-022",
+      "severity": "P0",
+      "title": "共享音频所有权与WebKit中断恢复",
+      "assertion": "sound/board单测验证唯一sharedSound、独立注入所有权、interrupted前台resume拒绝后由下一手势恢复、运行态确认后350ms淡入、异步状态变化和连续100次拒绝时静音源有界；每个噪声音效4ms起音，军鼓/踩镲使用降增益带通。"
+    },
+    {
+      "id": "REG-023",
+      "severity": "P1",
+      "title": "真实安全区轻预览、双面翻牌与金属控件",
+      "assertion": "wave2d-ui/layoutSpecGuard验证四视口、visualViewport偏移和安全区探针变化，原理入口仅绑定独立按钮，双面Mulligan点选及取消和音效，金属开关语义、核心样式按媒体条件唯一来源与纵向pan-y。真实3D中间帧、金属质感和手感由后续浏览器及真机验收。"
+    },
+    {
+      "id": "REG-024",
+      "severity": "P1",
+      "title": "WebGL恢复重载头像与迟到纹理隔离",
+      "assertion": "board单测验证context restored卸载旧GPU缓存并重新请求当前职业和敌方头像，旧加载回调按代际隔离，destroy释放新GPU缓存并解绑监听。"
+    },
+    {
+      "id": "REG-025",
+      "severity": "P1",
+      "title": "后台同步存档与WebKit手势捕获",
+      "assertion": "wave2d-ui验证visibilitychange隐藏及pagehide同步执行最新存档回调，前台不额外写入，pointerdown/touchend/click/keydown均在捕获阶段同步解锁，卸载后全部解绑。"
+    },
+    {
+      "id": "REG-026",
+      "severity": "P2",
+      "title": "多指扫牌和拖拽保持首根活跃指针",
+      "assertion": "pointer单测验证扫牌和拖拽期间第二指针的down/move/up/cancel/lostpointercapture全部忽略，主指针释放只结算一次，后续新手势正常接管。"
+    },
+    {
+      "id": "REG-027",
+      "severity": "P0",
+      "title": "WebKit 换牌平面隔离与静止态可见性",
+      "assertion": "wave3-ui、wave2d-ui、layoutSpecGuard 验证 button 保持 flat，纯 div 舞台与旋转体、双前缀、正反面 2px 深度分离、选中及取消透明度时序、短横屏纵向滚动。真实 WebKit 中间帧由后续独立 QA 复验。"
+    },
+    {
+      "id": "REG-028",
+      "severity": "P0",
+      "title": "移动安全区与无震动设置布局",
+      "assertion": "wave3-ui 验证手机 run-bar 保留顶部59px安全区所用变量、HUD左右与版本号底部安全区，SSR覆盖无navigator.vibrate的完整说明和独立开关；设置标签收缩换行、音频标签单行与分段器宽度约束。"
+    },
+    {
+      "id": "REG-029",
+      "severity": "P1",
+      "title": "Boss 台词避让与诊断工程结论分离",
+      "assertion": "effects 遍历六种实际布局和全部现有台词，矩形验证与敌方意图、血量及阶段徽章、双方卡牌和牌堆分离；campaign-ui 验证六个诊断正误结果的 Go 要点与战术收益分别展示，并复用主题战役名称。"
+    },
+    {
+      "id": "REG-030",
+      "severity": "P2",
+      "title": "图鉴和首页布局及调度异常恢复",
+      "assertion": "wave3-ui与layoutSpecGuard验证六支柱等宽网格、图鉴顶部无固定裁切、首页全幅羽化、路线层叠及0.85高亮上限、阅读手势与掩膜前缀；sound验证状态通知延迟时停排队，pointer验证捕获失败后新手势恢复，board验证新战转场音单入口，presentation验证卡名右留白及免费技能区分。"
+    },
+    {
+      "id": "REG-031",
+      "severity": "P0",
+      "title": "顶栏聚合插件弹窗 Portal 逃逸与事件全息蓝图气泡外置防裁切",
+      "assertion": "Modal.tsx 统一 Portal 至 .app-shell，防止 .hud-bar/.run-bar 的 translate3d 把插件列表弹窗裁切为 48px；EventView 全息蓝图按钮 overflow: visible 且提示浮层外置于按钮正下方，PC 与手机横竖屏完整可见可点。"
+    },
+    {
+      "id": "REG-032",
+      "severity": "P0",
+      "title": "四大终局 Boss 专属二阶段过场、三档 VS 时长与 iOS Safari 多段光学融边",
+      "assertion": "VsTransition 与 BossCutscene 根节点使用 div[role=button] 隔离全局 button:hover 变色，连续切换通过 previewEpoch 强制重播；普通/精英/终局入场时长提升至 1.65s/2.35s/3.1s；四 Boss 过场具独立视觉编排且震屏不露黑边；MapView 与固定视口 Scene 采用多段光学缓动融边消除 Safari 上下色块。"
+    },
+    {
+      "id": "REG-033",
+      "severity": "P0",
+      "title": "v0.10.0 六流派构筑、致命结算守卫、智能三槽位选牌与六档虚线预览",
+      "assertion": "三职业 12 张初始牌仅 4 张共享（33%）；12 新牌/6 新遗物全覆盖且单测验证死后不复活、终局不续伤与快照类型校验；普通战单卡三选一与精英双卡联动包展示三槽位标签、单协同标签、均费变化、已有角标及六档（0-5+）虚线增量预览。"
+    },
+    {
+      "id": "REG-038",
+      "severity": "P1",
+      "title": "切后台再进入页面后配乐和操作音效同时恢复",
+      "assertion": "sound.test.ts 验证后台停止音源、前台按原进度续播、失焦后手势恢复、时钟停滞后重建和静音偏好。按 QA_PLAYBOOK 的步骤在浏览器和 iOS Safari 真机检查点击、出牌及攻击音效。"
+    },
+    {
+      "id": "REG-039",
+      "severity": "P1",
+      "title": "语音按需加载、快速切换和静音",
+      "assertion": "voice.test.ts 和 sound.test.ts 检查静音、过期、打断、冷却与缓存限制。board.test.ts 覆盖首技与残血同帧、闲聊避让、致死重击。浏览器实点双方头像和更多台词，检查气泡文字清晰，静音时语音零请求。"
+    },
+    {
+      "id": "REG-040",
+      "severity": "P1",
+      "title": "四个首领预警与单回合练习",
+      "assertion": "puzzles.test.ts 验证四个局面都有解，首领预警符合实际结算，练习失败可以重试。实测退出练习后原征程和学习存档完整。"
+    },
+    {
+      "id": "REG-041",
+      "severity": "P1",
+      "title": "角色气泡与语音起播同步",
+      "assertion": "board.test.ts、voice.test.ts、sound.test.ts 与 campaign-ui.test.ts 覆盖恢复战斗、过期、取消、静音、骑士和角色详情。普通及精英跳过 VS 后，确认换牌只触发一次登场。首领仅在 VS 登场，跳过二阶段时同时收起气泡和停止语音。"
+    },
+    {
+      "id": "REG-042",
+      "severity": "P2",
+      "title": "战场小字清晰度和卡牌预览底边",
+      "assertion": "effects.test.ts 检查对白纹理、字重、描边和停稳坐标。按全角字宽和实际行高验证紧凑横屏与窄竖屏的敌方台词，文字保持原始比例并避开卡牌和意图。presentation.test.ts 与 layoutSpecGuard.test.ts 检查预览定位和底边。实测手牌、随从与双方技能的查看按钮完整可点。"
+    },
+    {
+      "id": "REG-043",
+      "severity": "P1",
+      "title": "机房中枢语音与点选瞄准",
+      "assertion": "voice.test.ts、sound.test.ts、board.test.ts 和 debugSyncGuard.test.ts 验证系统提示、角色优先、共用冷却和静音。实测点选与拖放、无效操作、空白取消和左侧友方目标。"
+    },
+    {
+      "id": "REG-044",
+      "severity": "P2",
+      "title": "调试选择器、性能浮窗与焦点",
+      "assertion": "visualSpecGuard.test.ts 检查原生下拉框与复选框，debugActionContract.test.ts 检查开关与棋盘就绪。layoutSpecGuard.test.ts 检查浮窗位置与整块拖动。双击浮窗关闭采样并同步开关，折叠按钮单击立即展开，双击保持调试模式。双主题实测展开边界、键盘隔离、外侧焦点和画布像素，确认窄屏浮窗读数完整且避开战场对白和新手引导。"
+    },
+    {
+      "id": "REG-051",
+      "severity": "P1",
+      "title": "弹窗延迟反馈与父层保留",
+      "assertion": "GalleryModal.test.ts 和 layoutSpecGuard.test.ts 检查高频弹窗直出、独立加载与居中提示。正常网络无加载框，慢网 300ms 后可取消，保留父层。"
+    },
+    {
+      "id": "REG-054",
+      "severity": "P1",
+      "title": "图标语义与关卡进度",
+      "assertion": "v090-polish.test.ts 检查普通、精英、首领以及旧版关卡，layoutSpecGuard.test.ts 区分星盘、卡册、插件和残局入口。两套主题核对齿轮、继续征程和 10/10 的完整显示。"
+    },
+    {
+      "id": "REG-053",
+      "severity": "P1",
+      "title": "图鉴学习栏和试听主题色",
+      "assertion": "layoutSpecGuard.test.ts 检查学习栏单行布局、掌握高光边界及试听按钮配色。360、390、430px 双主题下切换复习、掌握与重置，记录按钮命中、文字留白与滚动宽度。"
+    },
+    {
+      "id": "REG-052",
+      "severity": "P1",
+      "title": "战术参谋和英雄互动",
+      "assertion": "layout.test.ts 核对 8 张旋转手牌避开星盘、10/10 算力晶体留白和快放位置。TacticalAdvisor.test.ts 和 layoutSpecGuard.test.ts 验证预览时星盘保留，弹层高于收起状态，结算及敌方回合暂停交互。effects.test.ts 验证竖屏己方对白。board.test.ts 检查普通、精英、首领互动首句回应、打断和冷却。"
+    }
+  ]
+}

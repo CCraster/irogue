@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 1,
+  "project": "irogue",
+  "baselineBranch": "ui-baseline",
+  "description": "iRogue 全量 UI 基准画廊与依赖驱动增量回归场景注册表（单一事实源，由 uiCatalogGuard.test.ts 强制防漏校验）",
+  "viewports": [
+    {
+      "id": "safari-390x664",
+      "label": "Safari 竖屏 390×664",
+      "width": 390,
+      "height": 664,
+      "engine": "webkit",
+      "mobile": true,
+      "deviceScaleFactor": 2
+    },
+    {
+      "id": "se-375x667",
+      "label": "SE 竖屏 375×667",
+      "width": 375,
+      "height": 667,
+      "engine": "webkit",
+      "mobile": true,
+      "deviceScaleFactor": 2
+    },
+    {
+      "id": "pwa-390x844",
+      "label": "PWA 竖屏 390×844",
+      "width": 390,
+      "height": 844,
+      "engine": "webkit",
+      "mobile": true,
+      "deviceScaleFactor": 2
+    },
+    {
+      "id": "land-844x390",
+      "label": "手机横屏 844×390",
+      "width": 844,
+      "height": 390,
+      "engine": "webkit",
+      "mobile": true,
+      "deviceScaleFactor": 2
+    },
+    {
+      "id": "land-667x375",
+      "label": "小屏横屏 667×375",
+      "width": 667,
+      "height": 375,
+      "engine": "webkit",
+      "mobile": true,
+      "deviceScaleFactor": 2
+    },
+    {
+      "id": "desktop-1280x800",
+      "label": "PC 桌面 1280×800",
+      "width": 1280,
+      "height": 800,
+      "engine": "chromium",
+      "mobile": false,
+      "deviceScaleFactor": 1
+    }
+  ],
+  "globalTriggers": [
+    "apps/irogue/index.html",
+    "apps/irogue/src/App.tsx",
+    "apps/irogue/src/styles.css",
+    "apps/irogue/src/expedition.css",
+    "apps/irogue/src/themeTokens.ts",
+    "apps/irogue/src/renderer/Layout.ts",
+    "apps/irogue/src/renderer/CardSprite.ts",
+    "apps/irogue/src/renderer/HeroView.ts",
+    "apps/irogue/src/ui/Modal.tsx",
+    "apps/irogue/src/ui/GameCard.tsx",
+    "apps/irogue/src/ui/Icons.tsx",
+    "apps/irogue/src/ui/CardRulesText.tsx",
+    "apps/irogue/src/ui/Scene.tsx",
+    "apps/irogue/src/ui/MicroButton.tsx",
+    "apps/irogue/src/ui/anchoredHint.tsx",
+    "apps/irogue/qa/ui-catalog.json"
+  ],
+  "scenes": [
+    {
+      "id": "boot-splash",
+      "title": "开场预热加载画面",
+      "group": "transient",
+      "groupLabel": "启动与瞬态",
+      "components": ["apps/irogue/src/ui/BootSplash.tsx"],
+      "triggers": ["apps/irogue/src/ui/BootSplash.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "loading-curtain",
+      "title": "战场加载幕布防穿透",
+      "group": "transient",
+      "groupLabel": "启动与瞬态",
+      "components": ["apps/irogue/src/ui/LoadingCurtain.tsx"],
+      "triggers": ["apps/irogue/src/ui/LoadingCurtain.tsx", "apps/irogue/src/ui/BattleHUD.tsx"],
+      "viewports": "all",
+      "crossLayer": "loading"
+    },
+    {
+      "id": "vs-boss",
+      "title": "终局 Boss 对决入场过场",
+      "group": "transient",
+      "groupLabel": "启动与瞬态",
+      "components": ["apps/irogue/src/ui/VsTransition.tsx"],
+      "triggers": ["apps/irogue/src/ui/VsTransition.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "boss-cutscene",
+      "title": "Boss 二阶段破屏过场",
+      "group": "transient",
+      "groupLabel": "启动与瞬态",
+      "components": ["apps/irogue/src/ui/BossCutscene.tsx"],
+      "triggers": ["apps/irogue/src/ui/BossCutscene.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "page-404",
+      "title": "静态 404 容错页",
+      "group": "transient",
+      "groupLabel": "启动与瞬态",
+      "components": ["apps/irogue/public/404.html"],
+      "triggers": ["apps/irogue/public/404.html"],
+      "viewports": "all"
+    },
+    {
+      "id": "home-fresh",
+      "title": "首页（无存档初见态）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/HomeView.tsx"],
+      "triggers": ["apps/irogue/src/ui/HomeView.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "home-saved",
+      "title": "首页（有存档 · 双入口态）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/HomeView.tsx"],
+      "triggers": ["apps/irogue/src/ui/HomeView.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "map-main",
+      "title": "战役星图（含节点选中预览）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/MapView.tsx"],
+      "triggers": ["apps/irogue/src/ui/MapView.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "battle-mulligan",
+      "title": "起手换牌（含选中替换态）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/MulliganOverlay.tsx"],
+      "triggers": ["apps/irogue/src/ui/MulliganOverlay.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "battle-opening-hand",
+      "title": "开局常规手牌战斗（4张手牌与操作提示）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": [
+        "apps/irogue/src/ui/BattleHUD.tsx",
+        "apps/irogue/src/renderer/BoardApp.ts"
+      ],
+      "triggers": [
+        "apps/irogue/src/ui/BattleHUD.tsx",
+        "apps/irogue/src/renderer/BoardApp.ts",
+        "apps/irogue/src/renderer/Layout.ts",
+        "apps/irogue/src/renderer/CardSprite.ts"
+      ],
+      "viewports": "all",
+      "crossLayer": "battle",
+      "handCount": 4
+    },
+    {
+      "id": "battle-enemy-turn",
+      "title": "敌方回合行动与结算状态（满态共存）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": [
+        "apps/irogue/src/ui/BattleHUD.tsx",
+        "apps/irogue/src/ui/BattleTools.tsx",
+        "apps/irogue/src/renderer/BoardApp.ts"
+      ],
+      "triggers": [
+        "apps/irogue/src/ui/BattleHUD.tsx",
+        "apps/irogue/src/ui/BattleTools.tsx",
+        "apps/irogue/src/renderer/BoardApp.ts",
+        "apps/irogue/src/renderer/Effects.ts"
+      ],
+      "viewports": "all",
+      "crossLayer": "battle",
+      "handCount": 8
+    },
+    {
+      "id": "battle-full",
+      "title": "满态高压战斗（钛金青铜）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": [
+        "apps/irogue/src/ui/BattleHUD.tsx",
+        "apps/irogue/src/ui/BattleTools.tsx",
+        "apps/irogue/src/ui/TacticalAdvisor.tsx",
+        "apps/irogue/src/renderer/BoardApp.ts"
+      ],
+      "triggers": [
+        "apps/irogue/src/ui/BattleHUD.tsx",
+        "apps/irogue/src/ui/BattleTools.tsx",
+        "apps/irogue/src/ui/TacticalAdvisor.tsx",
+        "apps/irogue/src/ui/advisor.css",
+        "apps/irogue/src/renderer/BoardApp.ts",
+        "apps/irogue/src/renderer/BoardScene.ts",
+        "apps/irogue/src/renderer/Effects.ts"
+      ],
+      "viewports": "all",
+      "crossLayer": "battle"
+    },
+    {
+      "id": "battle-full-cyan",
+      "title": "满态高压战斗（电光赛博主题）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/BattleHUD.tsx"],
+      "triggers": ["apps/irogue/src/themeTokens.ts", "apps/irogue/src/ui/BattleHUD.tsx"],
+      "viewports": ["safari-390x664", "land-844x390", "desktop-1280x800"],
+      "crossLayer": "battle"
+    },
+    {
+      "id": "camp-main",
+      "title": "调优营地主界面",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/CampView.tsx"],
+      "triggers": ["apps/irogue/src/ui/CampView.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "camp-forge-result",
+      "title": "营地卡牌锻造结果页",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/CampView.tsx"],
+      "triggers": ["apps/irogue/src/ui/CampView.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "event-diagnostic",
+      "title": "线上告警诊断台",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/EventView.tsx"],
+      "triggers": ["apps/irogue/src/ui/EventView.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "reward-draft",
+      "title": "精英战后领奖（插件与三选一）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/RewardOverlay.tsx"],
+      "triggers": ["apps/irogue/src/ui/RewardOverlay.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "reward-victory",
+      "title": "战役胜利战报与学习复盘",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/RewardOverlay.tsx"],
+      "triggers": ["apps/irogue/src/ui/RewardOverlay.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "puzzle-room",
+      "title": "排障残局挑战室",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/PuzzleRoom.tsx"],
+      "triggers": ["apps/irogue/src/ui/PuzzleRoom.tsx", "apps/irogue/src/ui/puzzles.css"],
+      "viewports": "all"
+    },
+    {
+      "id": "modal-run-setup",
+      "title": "出征配置（四战役与三职业）",
+      "group": "modal",
+      "groupLabel": "高频弹窗",
+      "components": ["apps/irogue/src/ui/RunSetupModal.tsx"],
+      "triggers": ["apps/irogue/src/ui/RunSetupModal.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "modal-settings",
+      "title": "系统设置（含 ⓘ 说明气泡）",
+      "group": "modal",
+      "groupLabel": "高频弹窗",
+      "components": ["apps/irogue/src/ui/SettingsModal.tsx", "apps/irogue/src/ui/ToggleSwitch.tsx"],
+      "triggers": ["apps/irogue/src/ui/SettingsModal.tsx", "apps/irogue/src/ui/ToggleSwitch.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "modal-settings-cyan",
+      "title": "系统设置（电光赛博主题）",
+      "group": "modal",
+      "groupLabel": "高频弹窗",
+      "components": ["apps/irogue/src/ui/SettingsModal.tsx"],
+      "triggers": ["apps/irogue/src/ui/SettingsModal.tsx", "apps/irogue/src/ui/ToggleSwitch.tsx"],
+      "viewports": ["safari-390x664", "desktop-1280x800"]
+    },
+    {
+      "id": "modal-codex",
+      "title": "后端架构图鉴（含学习底栏）",
+      "group": "modal",
+      "groupLabel": "高频弹窗",
+      "components": ["apps/irogue/src/ui/CodexModal.tsx"],
+      "triggers": ["apps/irogue/src/ui/CodexModal.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "modal-codex-empty",
+      "title": "后端架构图鉴（空搜索态）",
+      "group": "modal",
+      "groupLabel": "高频弹窗",
+      "components": ["apps/irogue/src/ui/CodexModal.tsx"],
+      "triggers": ["apps/irogue/src/ui/CodexModal.tsx"],
+      "viewports": ["safari-390x664", "land-844x390", "desktop-1280x800"]
+    },
+    {
+      "id": "modal-gallery",
+      "title": "全卡与首领图鉴",
+      "group": "modal",
+      "groupLabel": "高频弹窗",
+      "components": ["apps/irogue/src/ui/GalleryModal.tsx"],
+      "triggers": ["apps/irogue/src/ui/GalleryModal.tsx", "apps/irogue/src/ui/gallery.css"],
+      "viewports": "all"
+    },
+    {
+      "id": "modal-gallery-empty",
+      "title": "全卡与首领图鉴（空筛选态）",
+      "group": "modal",
+      "groupLabel": "高频弹窗",
+      "components": ["apps/irogue/src/ui/GalleryModal.tsx"],
+      "triggers": ["apps/irogue/src/ui/GalleryModal.tsx", "apps/irogue/src/ui/gallery.css"],
+      "viewports": ["safari-390x664", "desktop-1280x800"]
+    },
+    {
+      "id": "modal-guide",
+      "title": "玩法与状态图解",
+      "group": "modal",
+      "groupLabel": "高频弹窗",
+      "components": ["apps/irogue/src/ui/GuideModal.tsx"],
+      "triggers": ["apps/irogue/src/ui/GuideModal.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "modal-deck",
+      "title": "剩余牌库与费用曲线",
+      "group": "modal",
+      "groupLabel": "高频弹窗",
+      "components": ["apps/irogue/src/ui/DeckViewerModal.tsx", "apps/irogue/src/ui/ManaCurveBar.tsx"],
+      "triggers": ["apps/irogue/src/ui/DeckViewerModal.tsx", "apps/irogue/src/ui/ManaCurveBar.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "modal-card-inspect",
+      "title": "卡牌五段式原理详情",
+      "group": "modal",
+      "groupLabel": "高频弹窗",
+      "components": ["apps/irogue/src/ui/CardInspectModal.tsx"],
+      "triggers": ["apps/irogue/src/ui/CardInspectModal.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "battle-preview",
+      "title": "战内随从轻预览浮卡",
+      "group": "overlay",
+      "groupLabel": "浮层与确认",
+      "components": ["apps/irogue/src/ui/HoverCardOverlay.tsx"],
+      "triggers": ["apps/irogue/src/ui/HoverCardOverlay.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "battle-advisor",
+      "title": "战术参谋建议弹层展开",
+      "group": "overlay",
+      "groupLabel": "浮层与确认",
+      "components": ["apps/irogue/src/ui/TacticalAdvisor.tsx"],
+      "triggers": ["apps/irogue/src/ui/TacticalAdvisor.tsx", "apps/irogue/src/ui/advisor.css"],
+      "viewports": "all"
+    },
+    {
+      "id": "battle-combat-log",
+      "title": "战斗记录抽屉展开",
+      "group": "overlay",
+      "groupLabel": "浮层与确认",
+      "components": ["apps/irogue/src/ui/CombatLog.tsx"],
+      "triggers": ["apps/irogue/src/ui/CombatLog.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "battle-relic-modal",
+      "title": "顶栏架构插件聚合弹窗",
+      "group": "overlay",
+      "groupLabel": "浮层与确认",
+      "components": ["apps/irogue/src/ui/RelicBar.tsx"],
+      "triggers": ["apps/irogue/src/ui/RelicBar.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "modal-confirm-compact",
+      "title": "紧凑确认弹窗（跳过整备）",
+      "group": "overlay",
+      "groupLabel": "浮层与确认",
+      "components": ["apps/irogue/src/ui/CampView.tsx", "apps/irogue/src/ui/Modal.tsx"],
+      "triggers": ["apps/irogue/src/ui/CampView.tsx", "apps/irogue/src/ui/RewardOverlay.tsx", "apps/irogue/src/ui/Modal.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "modal-save-export",
+      "title": "紧凑弹窗（导出存档码）",
+      "group": "overlay",
+      "groupLabel": "浮层与确认",
+      "components": ["apps/irogue/src/ui/SettingsModal.tsx"],
+      "triggers": ["apps/irogue/src/ui/SettingsModal.tsx", "apps/irogue/src/ui/saveTransfer.ts"],
+      "viewports": ["safari-390x664", "land-844x390", "desktop-1280x800"]
+    },
+    {
+      "id": "modal-install-guide",
+      "title": "移动桌面安装与全屏引导",
+      "group": "overlay",
+      "groupLabel": "浮层与确认",
+      "components": ["apps/irogue/src/ui/InstallGuide.tsx"],
+      "triggers": ["apps/irogue/src/ui/InstallGuide.tsx", "apps/irogue/src/ui/mobileInstallHint.ts"],
+      "viewports": ["safari-390x664", "se-375x667", "pwa-390x844", "land-844x390", "land-667x375"]
+    },
+    {
+      "id": "modal-legacy-domain",
+      "title": "旧域名迁移引导与倒计时弹窗",
+      "group": "overlay",
+      "groupLabel": "浮层与确认",
+      "components": ["apps/irogue/src/ui/LegacyDomainModal.tsx"],
+      "triggers": ["apps/irogue/src/ui/LegacyDomainModal.tsx", "apps/irogue/src/ui/legacyDomain.ts"],
+      "viewports": "all"
+    },
+    {
+      "id": "debug-panel-perf",
+      "title": "调试实验室抽屉与帧率浮窗",
+      "group": "overlay",
+      "groupLabel": "浮层与确认",
+      "components": [
+        "apps/irogue/src/ui/DebugPanel.tsx",
+        "apps/irogue/src/ui/DebugPerformance.tsx",
+        "apps/irogue/src/ui/DebugSelect.tsx"
+      ],
+      "triggers": [
+        "apps/irogue/src/ui/DebugPanel.tsx",
+        "apps/irogue/src/ui/DebugPerformance.tsx",
+        "apps/irogue/src/ui/DebugSelect.tsx"
+      ],
+      "viewports": "all"
+    }
+  ]
+}

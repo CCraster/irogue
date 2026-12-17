@@ -1,0 +1,88 @@
+.advisor {
+  --signal: var(--cyan);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  color: var(--signal);
+}
+/* 收起时让手牌、技能预览和快放优先显示，展开时建议卡覆盖棋盘。 */
+.advisor[data-open=true] { z-index: 22; }
+.advisor .advisor-badge:disabled {
+  opacity: .72;
+  filter: saturate(.35);
+  pointer-events: none;
+}
+[data-visual-theme=titanium-bronze] .advisor { --signal: #f0cd81; }
+.advisor[data-kind=off] { --signal: #89939c; }
+.advisor .advisor-badge {
+  position: absolute;
+  z-index: 1;
+  translate: -50% -50%;
+  padding: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--signal);
+  pointer-events: auto;
+}
+.advisor .advisor-badge:is(:hover,:active,:focus-visible,[aria-expanded=true]):not(:disabled) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--signal);
+}
+.advisor .advisor-badge .advisor-dial {
+  height: auto;
+  filter: drop-shadow(0 2px 2px #000a);
+}
+.advisor-badge:is(:hover,:focus-visible,[aria-expanded=true]) .advisor-dial { filter: drop-shadow(0 0 4px var(--signal)); }
+.advisor:is([data-kind=lethal],[data-kind=boss_hazard]) .advisor-core {
+  fill: white;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.advisor[data-kind=off] .advisor-badge { opacity: .76; }
+.advisor:is([data-kind=lethal],[data-kind=boss_hazard]) .advisor-badge::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 4px;
+  border-radius: 50%;
+  background: #ffc961;
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 9px #ffbb52;
+  border: 1px solid #171011;
+}
+.advisor[data-kind=boss_hazard] .advisor-badge::after { background: #ff765c; }
+.advisor-panel {
+  pointer-events: auto;
+  position: absolute;
+  width: min(278px, 88vw);
+  border-radius: 14px 4px;
+  border: 1px solid var(--signal);
+  background: linear-gradient(120deg, #213748da, transparent), #09111bf7;
+  padding: 10px 14px 12px;
+  box-shadow: inset 0 0 0 3px #09111b, 0 8px 22px #0009;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.advisor-panel header { display: flex; align-items: center; justify-content: space-between; font-weight: 700; }
+.advisor-panel small { display: block; margin: 4px 0; }
+.advisor-panel strong { display: block; color: #fff; font-size: 15px; }
+.advisor-panel p { color: #c5d3e0; margin: 5px 0 0; }
+.advisor-mark {
+  position: absolute;
+  outline: 2px dashed currentColor;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #050c16bf, 0 0 13px currentColor, inset 0 0 10px currentColor;
+}
+.advisor-mark + .advisor-mark { color: #69f3e5; }
+@media (prefers-reduced-motion: no-preference) {
+  .quality-high .advisor:is([data-kind=lethal],[data-kind=boss_hazard]) .advisor-badge {
+    animation: advisor-wake 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes advisor-wake { to { filter: drop-shadow(0 0 7px var(--signal)) brightness(1.25); } }
+}
