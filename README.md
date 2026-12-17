@@ -15,6 +15,11 @@
 
 <br>
 
+<img src="docs/demo.gif" alt="iRogue 实机对战演示：PixiJS 8 赛博棋盘出牌召唤、敌方交锋与后端架构原理卡" width="760"><br>
+<sub><b>实机对战演示</b> · PixiJS 8 赛博牌桌 → 悬停预览与拖牌召唤 → 回合交锋 → 一键查看 Go 后端架构原理卡</sub>
+
+<br><br>
+
 <img src="public/assets/themes/backend-cyber/scenes/board-desktop.webp" alt="iRogue 赛博机房棋盘预览" width="760">
 
 </div>
