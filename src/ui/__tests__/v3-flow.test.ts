@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { applyCampHeal, applyCampRemove, applyMulligan, chooseMapNode, createNewRun, getAscensionRules, MIN_DECK_SIZE, resolveBattleOutcome, startCurrentBattle } from '../../engine';
+import { CURRENT_RULES_VERSION, applyCampHeal, applyCampRemove, applyMulligan, chooseMapNode, createNewRun, getAscensionRules, MIN_DECK_SIZE, resolveBattleOutcome, startCurrentBattle } from '../../engine';
 import { backendCyberTheme as theme } from '../../themes/backend-cyber';
 import { ASCENSION_KEY, loadAscension, nextUnlockedLevel, saveAscension } from '../ascensionStore';
 import { BootSplash, bootAssets, preloadBootAssets } from '../BootSplash';
@@ -13,7 +13,7 @@ import { CardInspectModal } from '../CardInspectModal';
 import { RewardOverlay } from '../RewardOverlay';
 import { HomeView } from '../HomeView';
 import { needsEventCardSelection } from '../EventView';
-import { formatCard } from '../../themes/formatCard';
+import { formatCard, getHeroClassPresentation } from '../../themes/formatCard';
 import { battleKnowledge } from '../state';
 const noop = () => {};
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers(); });
@@ -42,8 +42,9 @@ describe('压测解锁边界与职业集成', () => {
     expect(replaced.player.maxHp).toBe(getAscensionRules(4).playerMaxHp);
     expect(battleKnowledge(theme, run, replaced)).toContain(theme.heroClasses[classId].knowledgeId);
     const html = renderToStaticMarkup(createElement(CardInspectModal, { theme, classId, target: { kind: 'hero', side: 'player' }, encounterId: initial.encounterId, progress: {}, onMark: noop, onClose: noop }));
-    expect(html).toContain(theme.heroClasses[classId].heroPowerName);
-    expect(html).toContain(theme.heroClasses[classId].heroPowerDesc);
+    const heroPres = getHeroClassPresentation(theme, classId, CURRENT_RULES_VERSION);
+    expect(html).toContain(heroPres.heroPowerName);
+    expect(html).toContain(heroPres.heroPowerDesc);
     expect(html).toContain(theme.knowledgeEntries[theme.heroClasses[classId].knowledgeId].title);
   });
   it('旧档覆盖提醒位于出征配置内，默认只开放 L0', () => {

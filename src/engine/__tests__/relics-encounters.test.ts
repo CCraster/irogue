@@ -4,7 +4,7 @@ import { getCardCost, reduceBattle } from '../reducer';
 import { addUnit, endTurn, fixture, nextOwnTurn, play } from './helpers';
 
 describe('relic effects', () => {
-  it('has exactly twenty-seven relics', () => { expect(RELICS).toHaveLength(27); });
+  it('has thirty-six relics (6 starters + 24 normal + 6 core)', () => { expect(RELICS).toHaveLength(36); });
   it('discounts player spells to at least zero without changing enemy costs', () => {
     const state = fixture(['relic_spell_discount']);
     expect(getCardCost(state, 'player', { uid: 'card', defId: 'spell_dmg_1_2' })).toBe(0);

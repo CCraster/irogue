@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
-import { ENCOUNTERS_BY_ID, CAMPAIGNS, type BattleState, type HeroClassId } from '../engine';
+import { ENCOUNTERS_BY_ID, CAMPAIGNS, clampLoad, type BattleState, type HeroClassId } from '../engine';
 import type { BoardApp } from '../renderer/BoardApp';
 import { DEBUG_FX_KINDS, type DebugFxKind } from '../renderer/debugFx';
 import { sharedSound } from '../renderer/Sound';
-import { VISUAL_THEMES, type VisualThemeId } from '../themeTokens';
 import type { ThemePack } from '../themes/types';
 import { getStorageSummary } from './sessionStore';
 import { BugIcon, CloseIcon } from './Icons';
@@ -18,7 +17,6 @@ import {
   DEBUG_ASCENSION_LEVELS,
   DEBUG_BATTLE_PRESETS,
   DEBUG_FX_LABELS,
-  DEBUG_VISUAL_THEME_IDS,
   HERO_CLASS_IDS,
   createDebugCampaign,
   createDebugEncounter,
@@ -73,7 +71,7 @@ function clampDebugPos(x: number, y: number, barW: number, barH: number): DebugP
 }
 
 export default function DebugPanel({
-  theme, board, battle, onBoot, onScene, onBattle, onPreview, onQueueFx, onDisableDebug, visualTheme, onVisualTheme, onGuide,
+  theme, board, battle, onBoot, onScene, onBattle, onPreview, onQueueFx, onDisableDebug, onGuide,
 }: {
   theme: ThemePack;
   board: () => BoardApp | null;
@@ -84,8 +82,6 @@ export default function DebugPanel({
   onPreview: (kind: DebugPreviewKind) => void;
   onQueueFx?: (kind: DebugFxKind) => void;
   onDisableDebug?: () => void;
-  visualTheme?: VisualThemeId;
-  onVisualTheme?: (id: VisualThemeId) => void;
   onGuide?: () => void;
 }) {
   const [open, setOpen] = useState(false), [tab, setTab] = useState('fx'), [, tick] = useState(0), [message, setMessage] = useState('');
@@ -274,7 +270,7 @@ export default function DebugPanel({
         <button className="debug-monitor" aria-pressed={showPerformance} onClick={() => {
           savePerformancePreference(!showPerformance); setShowPerformance(!showPerformance);
         }}>性能浮窗 · 帧率与分辨率</button>
-        <p className="muted">演示切换只影响当前页面；流派、压测与视觉主题由引擎注册表自动派生。</p>
+        <p className="muted">演示切换仅影响当前页面，真实征程与学习进度保持不变。</p>
         <h3>演示环境 · 流派与压测难度</h3>
         <div className="debug-buttons debug-buttons-3">
           {HERO_CLASS_IDS.map(id => <button key={id} aria-pressed={demoClass === id} onClick={() => { setDemoClass(id); setMessage(`演示流派已切至 ${theme.heroClasses[id].name}`); }}>{theme.heroClasses[id].name}</button>)}
@@ -282,24 +278,21 @@ export default function DebugPanel({
         <div className="debug-buttons debug-buttons-3">
           {DEBUG_ASCENSION_LEVELS.map(level => <button key={level} aria-pressed={demoAscension === level} onClick={() => { setDemoAscension(level); setMessage(`演示难度已设为 ${debugAscensionLabel(level)}`); }}>{debugAscensionLabel(level)}</button>)}
         </div>
-        {onVisualTheme && <>
-          <h3>视觉外观快切</h3>
-          <div className="debug-buttons">
-            {DEBUG_VISUAL_THEME_IDS.map(id => <button key={id} aria-pressed={visualTheme === id} onClick={() => { onVisualTheme(id); setMessage(`视觉外观已切至 ${VISUAL_THEMES[id].name}`); }}>{VISUAL_THEMES[id].name}</button>)}
-          </div>
-        </>}
         <h3>战场状态预设</h3>
         <div className="debug-buttons">
           {DEBUG_BATTLE_PRESETS.map(preset => <button key={preset.id} title={preset.description} onClick={() => { onScene(preset.build(contextOptions)); setMessage(`已载入预设：${preset.label}`); collapseIfNeeded(); }}>{preset.label}</button>)}
         </div>
         <h3>快捷场景</h3>
-        <div className="debug-buttons">{(['home', 'map', 'battle1', 'battle4', 'battle6', 'battle8', 'camp', 'event', 'reward', 'victory'] as const).map((s, i) => <button key={s} onClick={() => scene(s)}>{['首页', '肉鸽地图', 'L1 常规战', 'L4 缓存雪崩精英', 'L6 脑裂精英', 'L8 终极 Boss', '营地', '事件', '领奖', '胜利战报'][i]}</button>)}</div>
+        <div className="debug-buttons">{(['home', 'map', 'battle1', 'battle4', 'battle6', 'battle8', 'camp', 'event', 'market', 'lab', 'reward', 'victory'] as const).map((s, i) => <button key={s} onClick={() => scene(s)}>{['首页', '肉鸽地图', 'L1 常规战', 'L4 缓存雪崩精英', 'L6 脑裂精英', 'L8 终极 Boss', '营地', '事件', '资源市场', '架构实验室', '领奖', '胜利战报'][i]}</button>)}</div>
         <h3>战中快捷操作</h3>
         <div className="debug-buttons">
           <button onClick={() => patch(s => { s.player.energy = s.player.maxEnergy = 10; }, { label: '补满 10 算力' })}>补满 10 算力</button>
           <button onClick={() => patch(s => { const count = Math.min(2, 10 - s.player.hand.length, s.player.deck.length); s.player.hand.push(...s.player.deck.splice(0, count)); }, { label: '摸 2 张牌' })}>摸 2 张牌</button>
           <button onClick={() => patch(s => { s.player.heroPowerUsedThisTurn = false; s.player.heroPowerCooldownLeft = 0; }, { label: '刷新英雄技能' })}>刷新英雄技能</button>
           <button onClick={() => patch(s => { s.player.cardsPlayedThisTurn = Math.max(1, s.player.cardsPlayedThisTurn); }, { label: '连击就绪' })}>触发连击就绪</button>
+          <button onClick={() => patch(s => { if (s.load) s.load.value = clampLoad(s.load.value + 2); }, { label: '系统负载 +2' })}>负载 +2</button>
+          <button onClick={() => patch(s => { if (s.load) s.load.value = clampLoad(s.load.value - 3); }, { label: '系统负载 −3' })}>负载 −3</button>
+          <button onClick={() => patch(s => { if (s.load) s.load.value = 10; }, { label: '设为满载 10/10' })}>设为满载 10</button>
           <button onClick={() => {
             sharedSound.unlockSync();
             sharedSound.setAmbience('battle');

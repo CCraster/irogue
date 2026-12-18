@@ -205,7 +205,151 @@ Object.assign(cards.unit_onplay_energy_3_2_3, {"name": "HTTP DNS", "rulesText": 
 cards.spell_instant_rollback_2 = card("rare", "一键回滚", "一个敌方节点移回其手牌，手牌满则摧毁；己方英雄获得 4 点护甲。连击：抽 1 张牌。", "先切回稳定版本，保住核心可用性。", "先看证据，再行动。", "spell_instant_rollback_2", "一键回滚", "rollback", "敌方退场 · 护甲 4 · 连击抽 1", "spell_instant_rollback_2");
 cards.spell_flamegraph_probe_2 = card("rare", "火焰图剖析", "对一个敌方角色造成 3 点伤害，抽 1 张牌；若消灭目标节点，本回合获得 1 点可用算力。", "定位热点后释放占用，把算力交回前线。", "先看证据，再行动。", "spell_flamegraph_probe_2", "火焰图剖析", "pprof-flamegraph", "打 3 · 抽 1 · 击杀算力 +1", "spell_flamegraph_probe_2");
 cards.spell_shadow_loadtest_3 = card("rare", "影子压测", "召唤两个 1/1 突袭镜像试探节点，己方英雄获得 3 点护甲。", "镜像试探提前承压，核心链路保留余量。", "先看证据，再行动。", "spell_shadow_loadtest_3", "影子压测", "shadow-load-test", "召唤两个 1/1 突袭 · 护甲 3", "spell_shadow_loadtest_3");
-cards.unit_race_detector_2_2_2 = card("rare", "竞态扫描哨", "入场：冻结一个敌方节点，获得 2 点护甲；敌方空场时仅获得护甲。", "并发暗雷提前截停，防线获得一次喘息。", "先看证据，再行动。", "unit_race_detector_2_2_2", "竞态扫描哨", "race-condition", "入场冻结 · 护甲 2", "unit_atomic_view_2_2_3");
+cards.unit_race_detector_2_2_2 = card("rare", "竞态扫描哨", "入场：冻结一个敌方节点，获得 2 点护甲；敌方空场时仅获得护甲。", "并发暗雷提前截停，防线获得一次喘息。", "先看证据，再行动。", "unit_race_detector_2_2_2", "竞态扫描哨", "race-condition", "入场冻结 · 护甲 2", "unit_race_detector_2_2_2");
 cards.enemy_lock_table_tx_4_2_6 = card("epic", "锁表长事务", "嘲讽。入场：冻结一个随机玩家节点。", "长事务占住入口，后续写入排成等待队列。", "长事务占住入口，全员排队等待！", "enemy_lock_table_tx_4_2_6", "锁表长事务", "long-tx-lock", "嘲讽 · 入场随机冻结", "enemy_lock_table_tx_4_2_6");
 
 cards.token_shadow_1_1 = card('common', '镜像试探节点', '突袭。', '隔离的镜像流量提前探测压力，把生产容量留给核心链路。', '先在影子里试跑。', 'shadow-probe', '影子流量隔离', 'shadow-load-test', '突袭', 'unit_rush_1_1');
+
+// 规则版本 1+ 的四张重做技术卡展示文案；旧规则 0 继续沿用 cards 基础字段。
+cards.spell_idempotent_3.v1Copy = {
+  base: {
+    rulesText: '抽 2 张牌，己方英雄获得 2 点可用性护甲。本回合手打同名牌时，只有第一次产生基础负载。',
+    shortEffect: '抽 2 · 护甲 2 · 同名免基础负载',
+  },
+  upgraded: {
+    rulesText: '抽 2 张牌，己方英雄获得 2 点可用性护甲，并降低 2 点负载。本回合手打同名牌时，只有第一次产生基础负载。',
+    shortEffect: '抽 2 · 护甲 2 · 负载 -2 · 同名免载',
+    upgradeSummary: '额外降低 2 点负载',
+  },
+};
+cards.spell_tcc_combo_5.v1Copy = {
+  base: {
+    rulesText: '对所有敌方节点造成 2 点伤害，建立一项待确认事务。回合结束时负载低于 10，全体友方 +1/+1；满载时取消强化，改为获得 3 点护甲。',
+    shortEffect: '群伤 2 · 回合末事务确认',
+  },
+  upgraded: {
+    rulesText: '对所有敌方节点造成 3 点伤害，建立一项待确认事务。回合结束时负载低于 10，全体友方 +2/+1；满载时取消强化，改为获得 3 点护甲。',
+    shortEffect: '群伤 3 · 确认 +2/+1',
+    upgradeSummary: '群伤 +1 · 确认强化 +2/+1',
+  },
+};
+cards.spell_cas_buff_1.v1Copy = {
+  base: {
+    rulesText: '选择一个友方节点：其当前攻击等于卡面基础攻击时获得 +2 攻击和护盾，否则获得 +1 攻击并降低 2 点负载。',
+    shortEffect: '等基攻 +2 获盾 · 否则 +1 降载 2',
+  },
+  upgraded: {
+    rulesText: '选择一个友方节点：其当前攻击等于卡面基础攻击时获得 +2/+1 和护盾，否则获得 +1 攻击并降低 3 点负载。',
+    shortEffect: '等基攻 +2/+1 获盾 · 否则 +1 降载 3',
+    upgradeSummary: '校验成功生命 +1 · 失败降载 +1',
+  },
+};
+cards.unit_fsm_dispatcher_5_4_5.v1Copy = {
+  base: {
+    rulesText: '入场处于待机。检测到己方手打牌结算后负载为 6～9 时进入就绪并获得护盾；就绪后首次检测到满载时降载 3 点并进入完成状态。',
+    shortEffect: '高载获盾 · 满载降载 3',
+  },
+  upgraded: {
+    rulesText: '入场处于待机。检测到己方手打牌结算后负载为 6～9 时进入就绪并获得护盾；就绪后首次检测到满载时降载 3 点、获得 2 点护甲并进入完成状态。',
+    shortEffect: '高载获盾 · 满载降载 3 护甲 2',
+    upgradeSummary: '生命 +1 · 完成时护甲 +2',
+  },
+};
+
+// 规则版本 2+ 十二张专项机制升级展示文案（覆盖旧版纯属性升级）。
+cards.unit_rush_draw_2_2_1.v2UpgradeCopy = {
+  rulesText: '突袭。宕机：抽 1 张牌，并额外降低 2 点负载。',
+  shortEffect: '突袭 · 宕机抽 1 降载 2',
+  upgradeSummary: '宕机额外降低 2 点负载',
+};
+cards.unit_death_summon_4_3_3.v2UpgradeCopy = {
+  rulesText: '宕机：召唤两个 2/2 突袭节点（受场上空位限制）。',
+  shortEffect: '宕机：招两个 2/2 突袭',
+  upgradeSummary: '宕机召唤两个 2/2 突袭节点',
+};
+cards.unit_hpa_autoscaler_3_2_3.v2UpgradeCopy = {
+  rulesText: '嘲讽。入场：场上每有 1 个其他友方节点，自身获得 +1/+1；若至少有 1 个其他友方节点，额外召唤 1 个 1/1 突袭节点。',
+  shortEffect: '嘲讽 · 依友方成长 · 满 1 友方再召 1/1',
+  upgradeSummary: '额外召唤所需其他友方从 2 降至 1',
+};
+cards.unit_gc_reaper_5_4_4.v2UpgradeCopy = {
+  rulesText: '突袭。本回合每有 1 个友方节点阵亡，本牌费用 -1（最低 1）。入场：按本回合阵亡友方数使自身各获 +1/+1 并对敌全体打 1；若已有至少 2 个友方阵亡，额外获得护盾。',
+  shortEffect: '突袭 · 按阵亡减费爆发 · 满 2 阵亡获盾',
+  upgradeSummary: '本回合阵亡至少 2 个友方时入场获得护盾',
+};
+cards.unit_shield_reflector_3_2_4.v2BaseCopy = {
+  rulesText: '护盾。每当任意友方节点破盾时，对随机敌方角色造成 1 点伤害，己方英雄获得 1 点护甲。',
+  shortEffect: '护盾 · 友方破盾随机打 1 并获 1 护甲',
+};
+cards.unit_shield_reflector_3_2_4.v2UpgradeCopy = {
+  rulesText: '护盾。每当友方节点破盾时，获得 1 点护甲并对随机敌方角色造成 1 点伤害；每个己方回合首次触发时额外降低 2 点负载。',
+  shortEffect: '护盾 · 友方破盾叠甲打 1 · 首触发降载 2',
+  upgradeSummary: '己方回合首次破盾反击额外降低 2 点负载',
+};
+cards.unit_shield_draw_3_3_2.v2UpgradeCopy = {
+  rulesText: '护盾。入场：抽 1 张牌；若此时处于高负载（6 至 9），获得嘲讽并增加 2 点生命。',
+  shortEffect: '护盾 · 入场抽 1 · 高载嘲讽 +2 血',
+  upgradeSummary: '入场抽牌后若处于高负载获得嘲讽与 +2 生命',
+};
+cards.unit_fortress_bastion_5_3_7.v2BaseCopy = {
+  rulesText: '嘲讽。入场时，己方英雄获得 3 点护甲，随后对全体敌方节点造成当前护甲一半的伤害，向下取整，至少 1 点。',
+  shortEffect: '嘲讽 · 护甲 +3 · 按一半护甲造成群伤',
+};
+cards.unit_fortress_bastion_5_3_7.v2UpgradeCopy = {
+  rulesText: '嘲讽。入场：获得 4 点护甲，随后对所有敌方节点造成等同护甲值一半（向上取整，至少 2 点）的伤害。',
+  shortEffect: '嘲讽 · 护甲 4 · 护甲半数向上取整群伤',
+  upgradeSummary: '护甲群伤改为向上取整且保底 2 点',
+};
+cards.unit_onplay_heal_4_3_4.v2BaseCopy = {
+  rulesText: '入场：己方英雄恢复 3 点可用性。',
+  shortEffect: '入场回 3',
+};
+cards.unit_taunt_death_heal_5_3_6.v2BaseCopy = {
+  rulesText: '嘲讽。宕机：己方英雄恢复 3 点可用性。',
+  shortEffect: '嘲讽 · 宕机回 3',
+};
+cards.spell_give_shield_heal_2.v2BaseCopy = {
+  rulesText: '使一个友方节点获得护盾，随后每个带护盾的友方节点提供 1 点护甲（至少 2 点）。',
+  shortEffect: '给友方护盾 · 按护盾数叠甲',
+};
+cards.unit_taunt_heal_2_1_4.v2BaseCopy = {
+  rulesText: '嘲讽。入场：己方英雄获得 1 点可用性护甲。',
+  shortEffect: '嘲讽 · 入场护甲 +1',
+};
+cards.spell_reconcile_audit_4.v2BaseCopy = {
+  rulesText: '己方英雄获得 2 点可用性护甲，所有友方节点获得 +1/+1 和护盾。',
+  shortEffect: '护甲 +2 · 全友方 +1/+1 和护盾',
+};
+cards.unit_big_shield_7_5_7.v2BaseCopy = {
+  rulesText: '嘲讽，护盾。入场：己方英雄获得 2 点可用性护甲。',
+  shortEffect: '嘲讽 · 护盾 · 入场护甲 +2',
+};
+cards.unit_replica_canary_3_2_4.v2BaseCopy = {
+  rulesText: '护盾。入场：己方英雄恢复 1 点可用性。',
+  shortEffect: '护盾 · 入场回 1',
+};
+cards.unit_frost_sentinel_2_2_3.v2UpgradeCopy = {
+  rulesText: '入场：冻结攻击最高的未冻结敌方节点。每当敌方节点被冻结时，获得 2 点护甲并使自身获得 +1/+1。',
+  shortEffect: '入场冻最高攻 · 敌冻叠甲 +1/+1',
+  upgradeSummary: '新增入场冻结攻击最高的未冻结敌方节点',
+};
+cards.unit_script_runner_3_2_3.v2UpgradeCopy = {
+  rulesText: '入场：按本回合已施放指令数（1 至 7 次）对随机敌方角色造成 2 点伤害。',
+  shortEffect: '入场按指令数连锁打 2（至多 7 次）',
+  upgradeSummary: '连锁命中上限由 5 提高至 7',
+};
+cards.spell_canary_fanout_2.v2UpgradeCopy = {
+  rulesText: '全体友方节点获得 +1/+1；若场上至少有 2 个友方节点，抽 1 张牌并回复 1 点算力。',
+  shortEffect: '全队 +1/+1 · 满 2 友方抽 1 回 1 算力',
+  upgradeSummary: '额外抽牌回能所需友方从 3 降至 2',
+};
+cards.spell_armor_slam_2.v2UpgradeCopy = {
+  rulesText: '获得 3 点护甲，随后对一个敌方角色造成等同当前护甲值的伤害（至少 2 点）；若击杀目标节点，降低 3 点负载。',
+  shortEffect: '护甲 3 · 按护甲打击 · 击杀降载 3',
+  upgradeSummary: '护甲 +1 · 击杀目标降低 3 点负载',
+};
+cards.spell_cryo_shatter_4.v2UpgradeCopy = {
+  rulesText: '对所有已冻结敌方节点造成 5 点伤害并各回复 1 点算力，冻结其余敌方节点；每命中 1 个原本冻结的目标额外降低 1 点负载（本次最多降低 3 点）。',
+  shortEffect: '碎冰打 5 回能 · 其余冻结 · 命中降载',
+  upgradeSummary: '每命中 1 个原冻结目标额外降载 1（至多 3）',
+};

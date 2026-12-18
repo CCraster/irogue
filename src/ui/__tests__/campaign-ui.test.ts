@@ -22,7 +22,9 @@ vi.mock('react', async original => ({
   useEffect: (effect: () => void) => hooks.effects.push(effect),
 }));
 import App from '../../App';
-import { CAMPAIGNS, EVENTS_BY_ID, applyCampHeal, skipReward, pickRewardRelic, resolveBattleOutcome, startCurrentBattle, chooseMapNode, createNewRun, isRunState, loadRun, resolveEventChoice, saveRun, type CampaignId, type RunState } from '../../engine';
+import { CAMPAIGNS, CARDS_BY_ID, CURRENT_RULES_VERSION, EVENTS_BY_ID, applyCampHeal, skipReward, pickRewardRelic, resolveBattleOutcome, startCurrentBattle, chooseMapNode, createNewRun, getEventDef, getReleaseDrillTempChoices, getRulesVersion, isRunState, leaveLab, leaveMarket, loadRun, resolveEventChoice, saveRun, type CampaignId, type RunState } from '../../engine';
+import { getHeroClassPresentation } from '../../themes/formatCard';
+import { getEventPresentation } from '../../themes/formatCard';
 import { backendCyberTheme as theme } from '../../themes/backend-cyber';
 import { voiceTextsForRole } from '../../renderer/VoicePlayer';
 import { sharedSound } from '../../renderer/Sound';
@@ -70,10 +72,22 @@ function completed(campaignId: CampaignId, seed: number): RunState {
       run = resolveBattleOutcome(run, 'player', { playerHp: run.playerHp, turns: 3, cardsPlayed: 4, encounteredCardIds: [] });
       if (run.rewardOffer) { run = skipReward(run); if (run.rewardOffer) run = pickRewardRelic(run, run.rewardOffer.relicIds[0]); }
     } else if (run.status === 'camp') run = applyCampHeal(run);
+    else if (run.status === 'market') run = leaveMarket(run);
+    else if (run.status === 'lab') run = leaveLab(run);
     else if (run.status === 'event') {
-      const def = EVENTS_BY_ID[run.map.nodes.find(n => n.id === id)!.eventId!];
-      const safe = def.options.findIndex(o => o.effects.every(e => e.type !== 'remove_card' && e.type !== 'lose_hp'));
-      run = resolveEventChoice(run, safe < 0 ? 0 : safe);
+      const def = getEventDef(run.map.nodes.find(n => n.id === id)!.eventId!, getRulesVersion(run));
+      const safe = def.options.findIndex(o => o.isOptimalDiagnosis || o.effects.every(e => e.type !== 'remove_card' && e.type !== 'lose_hp' && e.type !== 'spend_budget'));
+      const idx = safe < 0 ? 0 : safe;
+      const opt = def.options[idx];
+      let uid: string | undefined;
+      let tempId: string | undefined;
+      for (const e of opt.effects) {
+        if (e.type === 'remove_chosen_card') uid = run.deck.find(c => c.temporaryBattlesLeft === undefined)?.uid;
+        else if (e.type === 'upgrade_chosen_card') uid = run.deck.find(c => !c.upgraded && c.temporaryBattlesLeft === undefined && (e.filter !== 'unit' || CARDS_BY_ID[c.defId].type === 'unit'))?.uid;
+        else if (e.type === 'add_timed_effect' && e.requiresTargetCard) uid = run.deck[0]?.uid;
+        else if (e.type === 'choose_temp_upgraded_card') tempId = getReleaseDrillTempChoices(run, id)[0];
+      }
+      run = resolveEventChoice(run, idx, uid, tempId);
     }
   }
   return { ...run, totalBattleTurns: 35 };
@@ -95,7 +109,7 @@ describe('四大战役出征与解锁', () => {
     const classes = elements(tree).filter(el => String(el.props.className).startsWith('class-choice'));
     (classes[2].props.onClick as () => void)(); click(tree, 'L2'); tree = render(setup);
     expect((tree.props.children.props.style as Record<string, unknown>)['--campaign-accent']).toBe(theme.campaigns[campaignId].themeColor);
-    click(tree, '出征 ·'); expect(onStart).toHaveBeenCalledWith({ campaignId, classId: 'ops', ascensionLevel: 2 });
+    click(tree, '出征 ·'); expect(onStart).toHaveBeenCalledWith({ campaignId, classId: 'ops', loadoutId: 'ops_default', ascensionLevel: 2 });
     expect(text(tree)).toContain(theme.heroClasses.ops.name);
   });
   it('普通入口深渊锁定，调试入口标明体验解锁，前三章通关后正常开放', () => {
@@ -121,8 +135,9 @@ describe('诊断信号与因果结论', () => {
   it.each(diagnosticIds.flatMap(id => [true, false].map(correct => ({ id, correct }))))('$id 正确诊断 $correct 先结算一次，再确认前行', ({ id, correct }) => {
     const run = createDebugCampaign('campaign_genesis', true).run!;
     run.map.nodes.find(node => node.id === run.currentNodeId)!.eventId = id;
-    const presentation = theme.events[id], def = EVENTS_BY_ID[id];
-    const index = def.options.findIndex(option => !!option.isOptimalDiagnosis === correct), onContinue = vi.fn();
+    const rv = getRulesVersion(run);
+    const presentation = getEventPresentation(theme, id, rv), def = getEventDef(id, rv);
+    const index = def.options.findIndex(option => correct ? option.diagnosisTier === 'optimal' || !!option.isOptimalDiagnosis : option.diagnosisTier === 'wrong'), onContinue = vi.fn();
     const onChoice = vi.fn((choice: number) => resolveEventChoice(run, choice));
     const view = () => EventView({ run, theme, quality: 'high', onChoice, onContinue, onKnowledge: noop });
     let tree = render(view); expect(text(tree)).toContain(presentation.diagnostic!.incidentCode);
@@ -134,7 +149,7 @@ describe('诊断信号与因果结论', () => {
     }
     const label = presentation.options[def.options[index].id].label;
     click(tree, label); click(tree, label); expect(onChoice).toHaveBeenCalledOnce(); expect(onContinue).not.toHaveBeenCalled();
-    tree = render(view); expect(text(tree)).toContain(correct ? '根因命中 · 战术优势已生效' : '排查偏差 · 根因复盘');
+    tree = render(view); expect(text(tree)).toContain(correct ? '根因命中 · 战术优势与 +2 预算已生效' : '排查偏差 · 零惩罚复盘');
     expect(text(tree)).toContain(presentation.diagnostic!.optimalTip); expect(text(tree)).toContain(presentation.diagnostic!.optimalCodeSnippet);
     const practice = elements(tree).find(el => el.props.className === 'diagnostic-practice')!;
     expect(text(practice)).toContain(presentation.diagnostic!.optimalTip);
@@ -191,7 +206,7 @@ it('战报包含当前战役、十层亲历节点、总回合、新掌握列表�
 
 it.each(['concurrency', 'resilience', 'ops', 'enemy'] as const)('%s 详情保留技能与二阶段说明，轻拍台词可轮播', kind => {
   const target = { kind: 'hero' as const, side: kind === 'enemy' ? 'enemy' as const : 'player' as const };
-  const hero = kind === 'enemy' ? theme.encounters.enc_5_spike : theme.heroClasses[kind];
+  const hero = kind === 'enemy' ? theme.encounters.enc_5_spike : getHeroClassPresentation(theme, kind, CURRENT_RULES_VERSION);
   const view = () => CardInspectModal({ target, classId: kind === 'enemy' ? 'ops' : kind, theme, encounterId: 'enc_5_spike', progress: {}, onMark: noop, onClose: noop });
   let tree = render(view); expect(text(tree)).toContain(hero.heroPowerDesc);
   if (kind === 'enemy') expect(text(tree)).toContain(theme.encounters.enc_5_spike.phaseTwoDesc);

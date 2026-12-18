@@ -2,7 +2,7 @@ import { Container, Graphics, Sprite, Text, Texture, TextureSource } from 'pixi.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CARDS_BY_ID, getEffectiveCardDef } from '../../engine/cards';
 import { backendCyberTheme as theme } from '../../themes/backend-cyber';
-import { CYBER_A_TOKENS, TITANIUM_BRONZE_TOKENS } from '../../themeTokens';
+import { VISUAL_TOKENS } from '../../themeTokens';
 import { CardArt } from '../CardArt';
 import { CardSprite, RARITY_METALS } from '../CardSprite';
 import { BoardScene } from '../BoardScene';
@@ -217,15 +217,12 @@ it('只有并发流首次零费技能使用翡翠读数，常规费用和 Boss �
     const cost = getHeroPowerCost(state, 'player');
     const hero = new HeroView('player', state.player, theme, 34, false, true, 'concurrency', undefined, cost);
     const value = descendants(hero.power).find(c => c instanceof Text && c.text === String(cost)) as Text;
-    expect(cost).toBe(used ? 2 : 0); expect(value.style.fill).toBe(used ? TITANIUM_BRONZE_TOKENS.pixi.costRim : 0x9affb9);
+    expect(cost).toBe(used ? 2 : 0); expect(value.style.fill).toBe(used ? VISUAL_TOKENS.pixi.costRim : 0x9affb9);
     hero.destroy({ children: true });
   }
-  const cyberHero = new HeroView('player', state.player, theme, 34, false, true, 'concurrency', undefined, 2, 'cyber-cyan');
-  expect((descendants(cyberHero.power).find(c => c instanceof Text && c.text === '2') as Text).style.fill).toBe(CYBER_A_TOKENS.pixi.costRim);
-  cyberHero.destroy({ children: true });
   state.enemy.heroPowerCooldownLeft = 0;
   const enemy = new HeroView('enemy', state.enemy, theme, 34, false, false);
-  expect((descendants(enemy.power).find(c => c instanceof Text && c.text === '0') as Text).style.fill).toBe(CYBER_A_TOKENS.pixi.hpText);
+  expect((descendants(enemy.power).find(c => c instanceof Text && c.text === '0') as Text).style.fill).toBe(VISUAL_TOKENS.pixi.hpText);
   enemy.destroy({ children: true });
 });
 
@@ -259,24 +256,21 @@ it('双方自主呼吸与蓄力只复用既有图形，轻拍优先，省电立�
   }
 });
 
-it('双视觉外观的牌桌叠染、底边高度与二阶段中线光粒同步切换', async () => {
+it('牌桌叠染、底边高度与二阶段中线光粒与唯一视觉 Token 同步', async () => {
   const { createBattle } = await import('../../engine/reducer'), { ENCOUNTERS } = await import('../../engine/encounters');
-  const { VISUAL_THEMES } = await import('../../themeTokens');
   const state = createBattle(ENCOUNTERS[0]).state;
-  for (const visualTheme of ['titanium-bronze', 'cyber-cyan'] as const) {
-    const palette = VISUAL_THEMES[visualTheme].pixi;
-    for (const [w, h] of [[390, 844], [844, 390]]) {
-      const scene = new BoardScene(renderer, computeLayout(w, h), theme, 'high', visualTheme);
-      const { photo, rift, nodes, motes } = scene as unknown as { photo: Sprite; rift: Graphics; nodes: Sprite[]; motes: { sprite: Sprite }[] };
-      expect(photo.tint).toBe(palette.photoTint); expect(photo.alpha).toBeCloseTo(palette.photoAlpha);
-      expect(scene.children.at(-1)!.height).toBeCloseTo(Math.min(h * .12, 90));
-      scene.tick(10, state); expect(rift.tint).toBe(palette.riftCyan);
-      expect(nodes[1].tint).toBe(palette.moteIce); expect(motes[0].sprite.tint).toBe(palette.moteCyan);
-      scene.tick(20, { ...state, enemyPhaseTwoTriggered: true });
-      expect(rift.tint).toBe(palette.riftAlert); expect(nodes[1].tint).toBe(palette.riftViolet);
-      expect(motes[0].sprite.tint).toBe(palette.riftAlert);
-      scene.destroy();
-    }
+  const palette = VISUAL_TOKENS.pixi;
+  for (const [w, h] of [[390, 844], [844, 390]]) {
+    const scene = new BoardScene(renderer, computeLayout(w, h), theme, 'high');
+    const { photo, rift, nodes, motes } = scene as unknown as { photo: Sprite; rift: Graphics; nodes: Sprite[]; motes: { sprite: Sprite }[] };
+    expect(photo.tint).toBe(palette.photoTint); expect(photo.alpha).toBeCloseTo(palette.photoAlpha);
+    expect(scene.children.at(-1)!.height).toBeCloseTo(Math.min(h * .12, 90));
+    scene.tick(10, state); expect(rift.tint).toBe(palette.riftCyan);
+    expect(nodes[1].tint).toBe(palette.moteIce); expect(motes[0].sprite.tint).toBe(palette.moteCyan);
+    scene.tick(20, { ...state, enemyPhaseTwoTriggered: true });
+    expect(rift.tint).toBe(palette.riftAlert); expect(nodes[1].tint).toBe(palette.riftViolet);
+    expect(motes[0].sprite.tint).toBe(palette.riftAlert);
+    scene.destroy();
   }
 });
 
@@ -367,25 +361,22 @@ it('手机满手牌的一键回滚升级后显示实际护甲，不把整段规�
   art.destroy();
 });
 
-it('卡牌装饰统一：双主题普卡联动、冻结晶棱冰霜框与高稀有度嘲讽零穿模', () => {
+it('卡牌装饰统一：普卡钛金材质、冻结晶棱冰霜框与高稀有度嘲讽零穿模', () => {
   const art = new CardArt(renderer);
   const commonDef = CARDS_BY_ID.unit_taunt_1_3;
-  const bronzeCard = new CardSprite({ def: commonDef, theme, visualTheme: 'titanium-bronze', art, mode: 'hand', width: 112, height: 156 });
-  const cyanCard = new CardSprite({ def: commonDef, theme, visualTheme: 'cyber-cyan', art, mode: 'hand', width: 112, height: 156 });
+  const bronzeCard = new CardSprite({ def: commonDef, theme, art, mode: 'hand', width: 112, height: 156 });
   const hasFillColor = (sprite: CardSprite, color: number) =>
     descendants(sprite.body).some(c => c instanceof Graphics && c.context.instructions.some(i => i.action === 'fill' && i.data.style.color === color));
   const hasStrokeColor = (sprite: CardSprite, color: number) =>
     descendants(sprite.body).some(c => c instanceof Graphics && c.context.instructions.some(i => i.action === 'stroke' && i.data.style.color === color));
 
   expect(hasFillColor(bronzeCard, 0x6c5e4b)).toBe(true);
-  expect(hasFillColor(cyanCard, 0x4c5f73)).toBe(true);
   bronzeCard.destroy({ children: true });
-  cyanCard.destroy({ children: true });
 
   // 冻结单位采用晶棱冰霜镀层框（#9ef0ff 外霜边 + #e6feff 内棱边）
   const rushDef = CARDS_BY_ID.unit_rush_draw_2_2_1;
   const frozenUnit = new CardSprite({
-    def: rushDef, theme, visualTheme: 'titanium-bronze', art, mode: 'board', width: 100, height: 125,
+    def: rushDef, theme, art, mode: 'board', width: 100, height: 125,
     unit: {
       uid: 'f', defId: rushDef.id, owner: 'player', baseAttack: 2, baseHealth: 1, attack: 2, health: 1, maxHealth: 1,
       keywords: ['rush', 'onDeath'], hasShield: false, hasTaunt: false, hasRush: true, summonedThisTurn: false, attacksRemaining: 0, frozenTurns: 1, auraAtkBonus: 0,
@@ -398,7 +389,7 @@ it('卡牌装饰统一：双主题普卡联动、冻结晶棱冰霜框与高稀�
   // 传说嘲讽单位贴合盾尖绘制冷钛金纹章盾冠并收敛外翼，边界控制在盾框安全范围内
   const legTauntDef = CARDS_BY_ID.unit_tank_6_4_8;
   const legTaunt = new CardSprite({
-    def: legTauntDef, theme, visualTheme: 'titanium-bronze', art, mode: 'board', width: 100, height: 125,
+    def: legTauntDef, theme, art, mode: 'board', width: 100, height: 125,
     unit: {
       uid: 'lt', defId: legTauntDef.id, owner: 'player', baseAttack: 4, baseHealth: 8, attack: 4, health: 8, maxHealth: 8,
       keywords: ['taunt', 'shield'], hasShield: true, hasTaunt: true, hasRush: false, summonedThisTurn: false, attacksRemaining: 1, frozenTurns: 0, auraAtkBonus: 0,

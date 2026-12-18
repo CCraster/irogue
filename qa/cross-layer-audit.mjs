@@ -197,7 +197,7 @@ function makeFullBattleSeed(runRaw, sessRaw) {
   const sp = await seedCtx.newPage();
   await sp.addInitScript(() => {
     localStorage.setItem('irogue.settings.v3', JSON.stringify({
-      visualTheme: 'titanium-bronze', autoResume: false, alwaysShowBootSplash: false,
+      autoResume: false, alwaysShowBootSplash: false,
       voiceEnabled: false, sfxEnabled: false, bgmEnabled: false, tacticalAdvisorEnabled: true,
     }));
     localStorage.setItem('irogue.mobileInstallHint.v1', JSON.stringify({ version: 1, shownCount: 3, lastShownAt: Date.now(), dismissedForever: true }));
@@ -240,7 +240,7 @@ function makeFullBattleSeed(runRaw, sessRaw) {
       });
       await page.addInitScript(({ runRaw, sessRaw }) => {
         localStorage.setItem('irogue.settings.v3', JSON.stringify({
-          visualTheme: 'titanium-bronze', autoResume: true, alwaysShowBootSplash: false,
+          autoResume: true, alwaysShowBootSplash: false,
           voiceEnabled: false, sfxEnabled: false, bgmEnabled: false, tacticalAdvisorEnabled: true,
         }));
         localStorage.setItem('irogue.mobileInstallHint.v1', JSON.stringify({ version: 1, shownCount: 3, lastShownAt: Date.now(), dismissedForever: true }));
@@ -306,7 +306,7 @@ function makeFullBattleSeed(runRaw, sessRaw) {
       const page = await ctx.newPage();
       await page.addInitScript(({ runRaw, sessRaw }) => {
         localStorage.setItem('irogue.settings.v3', JSON.stringify({
-          visualTheme: 'titanium-bronze', autoResume: true, alwaysShowBootSplash: false,
+          autoResume: true, alwaysShowBootSplash: false,
           voiceEnabled: false, sfxEnabled: false, bgmEnabled: false, tacticalAdvisorEnabled: true,
         }));
         localStorage.setItem('irogue.mobileInstallHint.v1', JSON.stringify({ version: 1, shownCount: 3, lastShownAt: Date.now(), dismissedForever: true }));
@@ -389,7 +389,7 @@ function makeFullBattleSeed(runRaw, sessRaw) {
       const pM = await ctxM.newPage();
       await pM.addInitScript(({ runRaw, sessRaw }) => {
         localStorage.setItem('irogue.settings.v3', JSON.stringify({
-          visualTheme: 'titanium-bronze', autoResume: true, alwaysShowBootSplash: false,
+          autoResume: true, alwaysShowBootSplash: false,
           voiceEnabled: false, sfxEnabled: false, bgmEnabled: false, tacticalAdvisorEnabled: false,
         }));
         localStorage.setItem('irogue.mobileInstallHint.v1', JSON.stringify({ version: 1, shownCount: 3, lastShownAt: Date.now(), dismissedForever: true }));

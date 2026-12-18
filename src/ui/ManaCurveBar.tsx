@@ -1,10 +1,10 @@
-import { computeManaCurve6, type DeckCardEntry } from '../engine';
+import { computeManaCurve6, type DeckCardEntry, type RulesVersion } from '../engine';
 import { ChartIcon, ChevronRightIcon } from './Icons';
 
 export const MANA_BIN_LABELS = ['0', '1', '2', '3', '4', '5+'] as const;
 
-export function manaDistribution(cards: readonly DeckCardEntry[]) {
-  const curve = computeManaCurve6(cards);
+export function manaDistribution(cards: readonly DeckCardEntry[], rulesVersion: RulesVersion = 0) {
+  const curve = computeManaCurve6(cards, rulesVersion);
   return {
     bins: curve.bins.map(b => b.count),
     labels: curve.bins.map(b => b.label),
@@ -19,15 +19,17 @@ export function ManaCurveBar({
   cards,
   previewCardIds,
   compact = false,
+  rulesVersion = 0,
 }: {
   cards: readonly DeckCardEntry[];
   previewCardIds?: readonly string[];
   compact?: boolean;
+  rulesVersion?: RulesVersion;
 }) {
-  const base = manaDistribution(cards);
+  const base = manaDistribution(cards, rulesVersion);
   const hasPreview = !!previewCardIds?.length;
   const after = hasPreview
-    ? manaDistribution([...cards, ...previewCardIds.map((defId, i) => ({ uid: `preview_${i}`, defId }))])
+    ? manaDistribution([...cards, ...previewCardIds.map((defId, i) => ({ uid: `preview_${i}`, defId }))], rulesVersion)
     : null;
   const max = Math.max(1, ...base.bins, ...(after?.bins ?? []));
   const avgDiff = after ? +(after.avgCost - base.avgCost).toFixed(1) : 0;

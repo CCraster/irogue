@@ -1,8 +1,8 @@
-import type { BattleState, GameEvent, RunState } from '../engine';
+import type { BattleState, CardLabMod, GameEvent, RunState } from '../engine';
 import type { InspectTarget } from '../renderer';
 import type { ThemePack } from '../themes/types';
 import type { LearningProgress, KnowledgeStatus } from '../themes/learningStore';
-export type Inspection = Exclude<InspectTarget, { kind: 'card' }> | { kind: 'card'; defId: string; upgraded?: boolean } | { kind: 'relic'; relicId: string } | { kind: 'knowledge'; knowledgeId: string };
+export type Inspection = Exclude<InspectTarget, { kind: 'card' }> | { kind: 'card'; defId: string; upgraded?: boolean; labMod?: CardLabMod } | { kind: 'relic'; relicId: string } | { kind: 'knowledge'; knowledgeId: string };
 export type MarkKnowledge = (id: string, status: KnowledgeStatus) => void;
 export function knowledgeFor(target: Inspection, theme: ThemePack, encounterId: string): string {
   if (target.kind === 'card') return theme.cards[target.defId].knowledgeId;

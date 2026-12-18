@@ -1,13 +1,14 @@
 import { formatCard } from '../themes/formatCard';
-import { DEFAULT_VISUAL_THEME, getVisualTokens, type PixiPalette, type VisualThemeId } from '../themeTokens';
+import { VISUAL_TOKENS, type PixiPalette } from '../themeTokens';
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
-import type { BoardUnit, CardDef } from '../engine/types';
+import type { BoardUnit, CardDef, CardLabMod, RulesVersion } from '../engine/types';
 import { CARDS_BY_ID } from '../engine/cards';
+import { getPrimaryBranchForCard, type ArchetypeBranchName } from '../engine/draftHints';
 import type { CardPresentation, ThemePack } from '../themes/types';
 import { loadTexture } from './Textures';
 import { CardArt, polygon } from './CardArt';
 
-const defaultPalette = getVisualTokens(DEFAULT_VISUAL_THEME).pixi;
+const defaultPalette = VISUAL_TOKENS.pixi;
 const { hostile: defaultHostileMetal, ...RARITY_METALS } = defaultPalette.rarity;
 export { RARITY_METALS };
 const cardText = 0xeef8ff;
@@ -15,6 +16,61 @@ const bronzeCardText = 0xf6f0e4;
 const emerald = 0x72ffab;
 const upgradeGold = 0xe8c468;
 const upgradeGoldLight = 0xfff0be;
+
+const BRANCH_CREST_COLORS: Record<ArchetypeBranchName, number> = {
+  铺场扩容: 0x55dfff,
+  回收联动: 0x5be7c4,
+  破盾反击: 0x72e7a8,
+  叠甲重炮: 0xf2c46d,
+  冰冻碎甲: 0x7ce8ff,
+  脚本连招: 0xd5a8ff,
+};
+
+/** 6 种构筑分支的统一矢量微徽标（单卡最多 1 枚，位于手牌卡画右下内角）。 */
+function drawBranchCrest(g: Graphics, branch: ArchetypeBranchName, cx: number, cy: number, r: number): void {
+  const color = BRANCH_CREST_COLORS[branch];
+  g.circle(cx, cy + 0.6, r + 1.4).fill({ color: 0x050912, alpha: 0.9 });
+  g.circle(cx, cy, r).fill({ color: 0x0e1828, alpha: 0.95 }).stroke({ color, width: 1.05, alpha: 0.9 });
+  switch (branch) {
+    case '铺场扩容':
+      g.moveTo(cx - r * 0.45, cy).lineTo(cx + r * 0.35, cy - r * 0.38)
+        .moveTo(cx - r * 0.45, cy).lineTo(cx + r * 0.35, cy + r * 0.38)
+        .stroke({ color, width: 1.15 });
+      g.circle(cx - r * 0.45, cy, 1.35).fill(0xffffff)
+        .circle(cx + r * 0.38, cy - r * 0.38, 1.3).fill(color)
+        .circle(cx + r * 0.38, cy + r * 0.38, 1.3).fill(color);
+      break;
+    case '回收联动':
+      g.arc(cx, cy, r * 0.48, -Math.PI * 0.75, Math.PI * 0.65).stroke({ color, width: 1.25 });
+      g.poly([cx + r * 0.56, cy - r * 0.12, cx + r * 0.25, cy - r * 0.46, cx + r * 0.58, cy - r * 0.46]).fill(color);
+      g.poly([cx - r * 0.56, cy + r * 0.12, cx - r * 0.25, cy + r * 0.46, cx - r * 0.58, cy + r * 0.46]).fill(color);
+      break;
+    case '破盾反击':
+      g.poly([cx, cy - r * 0.58, cx + r * 0.46, cy - r * 0.34, cx + r * 0.38, cy + r * 0.22, cx, cy + r * 0.58, cx - r * 0.38, cy + r * 0.22, cx - r * 0.46, cy - r * 0.34])
+        .stroke({ color, width: 1.1 });
+      g.moveTo(cx + r * 0.12, cy - r * 0.42).lineTo(cx - r * 0.12, cy).lineTo(cx + r * 0.14, cy + r * 0.08).lineTo(cx - r * 0.12, cy + r * 0.46)
+        .stroke({ color: 0xfff0c2, width: 1.05 });
+      break;
+    case '叠甲重炮':
+      g.roundRect(cx - r * 0.52, cy - r * 0.28, r * 0.76, r * 0.56, 1.4).fill({ color, alpha: 0.32 }).stroke({ color, width: 1.1 });
+      g.moveTo(cx + r * 0.24, cy).lineTo(cx + r * 0.6, cy).stroke({ color: 0xfff0c2, width: 1.5 });
+      break;
+    case '冰冻碎甲':
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI) / 3;
+        g.moveTo(cx - Math.cos(a) * r * 0.56, cy - Math.sin(a) * r * 0.56)
+          .lineTo(cx + Math.cos(a) * r * 0.56, cy + Math.sin(a) * r * 0.56)
+          .stroke({ color, width: 1.1 });
+      }
+      g.circle(cx, cy, 1.35).fill(0xffffff);
+      break;
+    case '脚本连招':
+      g.moveTo(cx - r * 0.46, cy - r * 0.34).lineTo(cx - r * 0.1, cy).lineTo(cx - r * 0.46, cy + r * 0.34)
+        .moveTo(cx + r * 0.04, cy - r * 0.34).lineTo(cx + r * 0.42, cy).lineTo(cx + r * 0.04, cy + r * 0.34)
+        .stroke({ color, width: 1.25 });
+      break;
+  }
+}
 
 /** 将轴对齐矩形裁剪到斜向扫光带 x - k*y ∈ [lo, hi]，避免 iOS WebGL 模板遮罩与加色混合冲突。 */
 function clipSheenBand(rx: number, ry: number, cx: number, halfWidth: number, slope = 0.42): number[] {
@@ -45,8 +101,9 @@ function clipSheenBand(rx: number, ry: number, cx: number, halfWidth: number, sl
 }
 
 export interface CardViewOptions {
-  def: CardDef; theme: ThemePack; visualTheme?: VisualThemeId; art: CardArt; mode: 'hand' | 'board'; width: number; height: number;
-  unit?: BoardUnit; upgraded?: boolean; cost?: number; canPlay?: boolean; canAttack?: boolean; comboActive?: boolean;
+  def: CardDef; theme: ThemePack; art: CardArt; mode: 'hand' | 'board'; width: number; height: number;
+  unit?: BoardUnit; upgraded?: boolean; labMod?: CardLabMod; overdraftAmount?: number; cost?: number; canPlay?: boolean; canAttack?: boolean; comboActive?: boolean;
+  rulesVersion?: RulesVersion;
 }
 export function label(text: string, size: number, fill = cardText, variant: 'title' | 'body' | 'speech' = 'title'): Text {
   const fontFamily = /^[+-]?\d+$/.test(text) ? 'ui-monospace, Menlo, monospace'
@@ -171,10 +228,8 @@ export class CardSprite extends Container {
   constructor(readonly options: CardViewOptions) {
     super();
     const { def, theme, art, mode, width: w, height: h, unit } = options;
-    const visualTheme = options.visualTheme ?? DEFAULT_VISUAL_THEME;
-    const palette = this.palette = getVisualTokens(visualTheme).pixi;
-    const bronzeTheme = visualTheme === 'titanium-bronze';
-    const inkText = bronzeTheme ? bronzeCardText : cardText;
+    const palette = this.palette = VISUAL_TOKENS.pixi;
+    const inkText = bronzeCardText;
     const hostileMetal = palette.rarity.hostile;
     this.widthPx = w; this.heightPx = h; this.defId = def.id; this.taunt = unit?.hasTaunt ?? false;
     this.accent = accentFor(def, palette); this.ready = !!(options.canPlay || options.canAttack);
@@ -211,8 +266,8 @@ export class CardSprite extends Container {
     this.body.addChild(this.dropShadow, this.pulse, this.comboGlow);
     if (mode === 'hand') {
       this.hoverRim = new Graphics();
-      const hoverColor = bronzeTheme ? palette.heroFrameOuter : palette.riftCyan;
-      const hoverCore = bronzeTheme ? 0xfff3d4 : palette.costFacetLight;
+      const hoverColor = palette.heroFrameOuter;
+      const hoverCore = 0xfff3d4;
       // Pixi 每次描边都会结束当前路径，光晕、亮边与反光各自绘制完整轮廓。
       for (const [width, color, alpha] of [[9, hoverColor, .22], [3, hoverColor, 1], [1, hoverCore, 1]]) {
         this.hoverRim.roundRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, 12).stroke({ color, width, alpha });
@@ -233,11 +288,11 @@ export class CardSprite extends Container {
     // 稀有度仅由卡框金属质感、翼饰、冠饰与底部宝石表达，不在卡框外围画常亮柔光以免与实时战斗状态光混淆。
     if (this.taunt) {
       const m = tauntShieldMetrics(w, h, 0);
-      const baseFill = hostile ? 0x260c15 : bronzeTheme ? 0x1d1915 : 0x162335;
-      const topRelief = hostile ? 0x5c2034 : bronzeTheme ? 0x4a3f33 : 0x354c69;
-      const outerCasing = hostile ? 0x14050a : bronzeTheme ? 0x0d0a07 : 0x080f1a;
-      const shieldRim = hostile ? 0xf59ab2 : bronzeTheme ? 0xe7d8be : 0xdbe7f6;
-      const innerLine = hostile ? 0xb85270 : this.rarity !== 'common' ? metal.light : (bronzeTheme ? 0x8f7a5d : 0x6f89a8);
+      const baseFill = hostile ? 0x260c15 : 0x1d1915;
+      const topRelief = hostile ? 0x5c2034 : 0x4a3f33;
+      const outerCasing = hostile ? 0x14050a : 0x0d0a07;
+      const shieldRim = hostile ? 0xf59ab2 : 0xe7d8be;
+      const innerLine = hostile ? 0xb85270 : this.rarity !== 'common' ? metal.light : 0x8f7a5d;
       // 外层深铁底与厚重阴影描边。
       traceTauntShieldPath(g, w, h, 0).fill(baseFill).stroke({ color: outerCasing, width: 4.5, join: 'round' });
       // 上半盾肩浅色浮雕金属光泽层，营造自上而下的金属立体渐变质感。
@@ -291,7 +346,7 @@ export class CardSprite extends Container {
         g.circle(0, gemCy - 0.6, 1.1).fill(0xffffff);
       }
     }
-    const innerFill = hostile ? 0x160812 : this.rarity === 'epic' ? 0x0b0718 : this.rarity === 'legendary' ? 0x0f0e0a : bronzeTheme ? 0x11100e : palette.slotFill;
+    const innerFill = hostile ? 0x160812 : this.rarity === 'epic' ? 0x0b0718 : this.rarity === 'legendary' ? 0x0f0e0a : 0x11100e;
     // 多层倒角交替使用高光与暗槽，保留顶部亮边和底部投影。
     for (const [inset, fill, stroke] of [[0, metal.dark, palette.boardFallback], [2, metal.metal, metal.light], [5, metal.dark, metal.metal], [7, innerFill, metal.light]]) {
       g.roundRect(-w / 2 + inset, -h / 2 + inset, w - inset * 2, h - inset * 2, Math.max(3, 10 - inset))
@@ -362,7 +417,7 @@ export class CardSprite extends Container {
       }
     }
     this.body.addChild(g);
-    const presentation = formatCard(theme, def.id, options.upgraded);
+    const presentation = formatCard(theme, def.id, options.upgraded, options.rulesVersion ?? 0);
     const compactBoard = mode === 'board' && h < 96;
     const artWindow = new Container();
     const artW = compactBoard ? w - 14 : w - 16;
@@ -399,7 +454,8 @@ export class CardSprite extends Container {
       const r = (this.rarity === 'legendary' ? (mode === 'hand' ? 7.2 : 7.8) : this.rarity === 'epic' ? (mode === 'hand' ? 6.2 : 6.8) : (mode === 'hand' ? 5.2 : 5.8)) * gemScale;
       const wing = (this.rarity === 'legendary' ? 22 : this.rarity === 'epic' ? 16 : 12) * gemScale;
       const gem = new Graphics();
-      gem.circle(0, gemY, r + 4).fill({ color: metal.gem, alpha: this.rarity === 'legendary' ? .34 : this.rarity === 'epic' ? .28 : .22 });
+      // 视觉层级降噪：稀有度宝石仅保留克制静态晕影，让交互目标与可出牌光效占据视觉首位。
+      gem.circle(0, gemY, r + 3.2).fill({ color: metal.gem, alpha: this.rarity === 'legendary' ? .22 : this.rarity === 'epic' ? .18 : .14 });
       for (const side of [-1, 1]) {
         gem.moveTo(side * (r + 2.5), gemY).lineTo(side * wing, gemY).stroke({ color: metal.light, width: 1.4, alpha: .85 });
         if (this.rarity === 'epic' || this.rarity === 'legendary') {
@@ -436,8 +492,8 @@ export class CardSprite extends Container {
       }
       this.body.addChild(title);
       const boxY = artY + artH + 6, boxH = h / 2 - 25 - boxY;
-      const boxFill = this.rarity === 'epic' ? 0x0d081d : this.rarity === 'legendary' ? 0x110e08 : bronzeTheme ? 0x0c0b09 : 0x060d19;
-      const boxStroke = this.rarity === 'common' ? (bronzeTheme ? 0x5c4f3d : 0x3b536b) : metal.metal;
+      const boxFill = this.rarity === 'epic' ? 0x0d081d : this.rarity === 'legendary' ? 0x110e08 : 0x0c0b09;
+      const boxStroke = this.rarity === 'common' ? 0x5c4f3d : metal.metal;
       const box = new Graphics().roundRect(-w / 2 + 8, boxY, w - 16, boxH, 4).fill(boxFill)
         .stroke({ color: boxStroke, width: .9, alpha: .78 });
       // shortEffect 是主题的牌面契约；文字在手牌正面直显，无需打开详情。
@@ -480,12 +536,28 @@ export class CardSprite extends Container {
         debt.anchor.set(.5); debt.position.set(px + pillW / 2, py + pillH / 2);
         this.body.addChild(debtG, debt);
       }
+      if (options.overdraftAmount && options.overdraftAmount > 0) {
+        const odW = 36, odH = 14, ox = artW / 2 - odW - 3, oy = artY + (def.overload ? 19 : 3);
+        const odG = new Graphics()
+          .roundRect(ox, oy + 1, odW, odH, 4).fill({ color: 0x160506, alpha: .85 })
+          .roundRect(ox, oy, odW, odH, 4).fill({ color: 0x4a1618, alpha: .96 }).stroke({ color: 0xffa96b, width: 1.2 });
+        const odLabel = label(`透支${options.overdraftAmount}`, 8.5, 0xffe2c2);
+        odLabel.anchor.set(.5); odLabel.position.set(ox + odW / 2, oy + odH / 2);
+        this.body.addChild(odG, odLabel);
+      }
+      const primaryBranch = getPrimaryBranchForCard(def);
+      if (primaryBranch && artH >= 32) {
+        const crest = new Graphics();
+        const cr = w < 104 ? 5.2 : 6.2;
+        drawBranchCrest(crest, primaryBranch, artW / 2 - cr - 3, artY + artH - cr - 3, cr);
+        this.body.addChild(crest);
+      }
     } else {
       const status = unit?.frozenTurns ? '冻结' : unit?.summonedThisTurn && !unit.hasRush ? '待命' : options.canAttack ? '可攻击' : unit?.attacksRemaining === 0 ? '已行动' : '就绪';
       const title = label(presentation.name, w < 74 ? 9 : w < 90 ? 10 : 12, hostile ? palette.hpText : options.upgraded ? upgradeGoldLight : inkText);
       title.anchor.set(.5); title.y = -h / 2 + (compactBoard ? 8.5 : 9);
       if (title.width > w - 10) title.scale.set((w - 10) / title.width);
-      const text = label(status, compactBoard ? 7.5 : 8, unit?.frozenTurns ? 0xacffff : bronzeTheme ? 0xd9cdb8 : 0xc7d8ed);
+      const text = label(status, compactBoard ? 7.5 : 8, unit?.frozenTurns ? 0xacffff : 0xd9cdb8);
       text.anchor.set(.5);
       if (compactBoard || w < 88) {
         // 紧凑场上槽将状态条贴合在卡画底沿，既不遮挡卡画主体，也不与稀有度宝石及底角攻血徽章挤压。
@@ -612,6 +684,23 @@ export class CardSprite extends Container {
         });
         this.body.addChild(emblem);
       }
+      if (mode === 'board' && unit?.fsmState) {
+        const fsmMeta = unit.fsmState === 'ready'
+          ? { text: '就绪', bg: 0x0b2833, stroke: 0x38f2e6, fill: 0xa8fff9 }
+          : unit.fsmState === 'completed'
+            ? { text: '完成', bg: 0x2b200d, stroke: 0xe8c468, fill: 0xfff0be }
+            : { text: '待机', bg: 0x131b2c, stroke: 0x6f86a8, fill: 0xc2d1e8 };
+        const pw = compactBoard ? 30 : 34, ph = compactBoard ? 13 : 15;
+        const py = artY + artH - ph / 2 - (compactBoard ? 2 : 3);
+        const tagBg = new Graphics()
+          .roundRect(-pw / 2, py - ph / 2, pw, ph, 4)
+          .fill({ color: fsmMeta.bg, alpha: .94 })
+          .stroke({ color: fsmMeta.stroke, width: 1.15 });
+        const tagText = label(fsmMeta.text, compactBoard ? 8.5 : 9.5, fsmMeta.fill);
+        tagText.anchor.set(.5);
+        tagText.position.set(0, py);
+        this.body.addChild(tagBg, tagText);
+      }
     } else {
       const spellColor = this.rarity === 'legendary' ? palette.rarity.legendary.light : this.rarity === 'rare' ? palette.rarity.rare.light : 0xdfc1ff;
       const delta = presentation.upgradeSummary;
@@ -713,20 +802,27 @@ export class CardSprite extends Container {
     if (this.shield) this.shield.alpha = .8 + Math.sin(time * .004) * .16;
     if (this.options.mode === 'board') this.body.y = quality === 'high' ? Math.sin(time * .002 + this.widthPx) * 1.5 : 0;
     if (this.sheen) {
-      const t = (time % 4600) / 1100;
-      if (t <= 1) {
-        const cx = (t - .5) * this.widthPx * 1.8;
-        const band = clipSheenBand(this.widthPx / 2 - 4, this.heightPx / 2 - 4, cx, this.widthPx * .1);
-        this.sheen.clear();
-        if (band.length >= 6) {
-          this.sheen.poly(band).fill({ color: this.sheenTint, alpha: .14 });
-          this.sheen.visible = true;
-        } else {
+      if (quality === 'eco' && !this.ready) {
+        if (this.sheen.visible) { this.sheen.clear(); this.sheen.visible = false; }
+      } else {
+        // 非可交互态降低扫光频次与亮度，避免稀有度常驻动效抢夺战斗可操作态焦点。
+        const period = this.ready ? 4600 : 6800;
+        const alpha = this.ready ? .12 : .065;
+        const t = (time % period) / 1100;
+        if (t <= 1) {
+          const cx = (t - .5) * this.widthPx * 1.8;
+          const band = clipSheenBand(this.widthPx / 2 - 4, this.heightPx / 2 - 4, cx, this.widthPx * .1);
+          this.sheen.clear();
+          if (band.length >= 6) {
+            this.sheen.poly(band).fill({ color: this.sheenTint, alpha });
+            this.sheen.visible = true;
+          } else {
+            this.sheen.visible = false;
+          }
+        } else if (this.sheen.visible) {
+          this.sheen.clear();
           this.sheen.visible = false;
         }
-      } else if (this.sheen.visible) {
-        this.sheen.clear();
-        this.sheen.visible = false;
       }
     }
     if (this.damageSpark) { const t = (time % 1400) / 1400; this.damageSpark.y = this.heightPx * .2 - t * 16; this.damageSpark.alpha = Math.sin(t * Math.PI) * .8; }

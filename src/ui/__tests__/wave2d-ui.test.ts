@@ -93,14 +93,14 @@ it('预览扣除 visualViewport 偏移与可见区域高度', () => {
   const style = tree.props.style as CSSProperties;
   expect(Number(style.top)).toBeGreaterThanOrEqual(82); expect(Number(style.top) + Number(style.maxHeight)).toBe(558);
 });
-it('四类解锁手势在捕获阶段同步执行，卸载全部解绑', () => {
+it('六类解锁手势在捕获阶段同步执行，卸载全部解绑', () => {
   const unlockSync = vi.fn(), add = vi.spyOn(doc, 'addEventListener');
   const cleanup = bindAudioGestures({ unlockSync }, doc as unknown as Document);
-  for (const gesture of ['pointerdown', 'touchend', 'click', 'keydown']) {
-    expect(add).toHaveBeenCalledWith(gesture, expect.any(Function), { capture: true });
+  for (const gesture of ['touchstart', 'pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+    expect(add).toHaveBeenCalledWith(gesture, expect.any(Function), { capture: true, passive: true });
     const before = unlockSync.mock.calls.length; doc.dispatchEvent(new Event(gesture)); expect(unlockSync).toHaveBeenCalledTimes(before + 1);
   }
-  cleanup(); doc.dispatchEvent(new Event('touchend')); doc.dispatchEvent(new Event('click')); expect(unlockSync).toHaveBeenCalledTimes(4);
+  cleanup(); doc.dispatchEvent(new Event('touchstart')); doc.dispatchEvent(new Event('touchend')); doc.dispatchEvent(new Event('click')); expect(unlockSync).toHaveBeenCalledTimes(6);
 });
 it('切后台和 pagehide 同步保存最新快照，前台变化不额外写入且卸载解绑', () => {
   let battle = 'turn-1', run = 'node-1'; const saved: string[] = [];

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { CURRENT_RULES_VERSION, type RulesVersion } from '../engine';
+import { getRelicPresentation } from '../themes/formatCard';
 import type { ThemePack } from '../themes/types';
 import type { Inspection } from './state';
 import { MicroButton } from './MicroButton';
@@ -19,6 +21,7 @@ export function RelicBar({
   onInspect,
   maxInline = 4,
   compactOnly = false,
+  rulesVersion = CURRENT_RULES_VERSION,
 }: {
   relicIds: readonly string[];
   theme: ThemePack;
@@ -26,6 +29,7 @@ export function RelicBar({
   onInspect: (target: Inspection) => void;
   maxInline?: number;
   compactOnly?: boolean;
+  rulesVersion?: RulesVersion;
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [preview, setPreview] = useState<{ anchor: HTMLButtonElement; id: string }>();
@@ -41,7 +45,7 @@ export function RelicBar({
         {!compactOnly && (
           <div className="relics-inline">
             {visibleInline.map(id => {
-              const relic = theme.relics[id];
+              const relic = getRelicPresentation(theme, id, rulesVersion);
               if (!relic) return null;
               const isTriggered = triggeredRelicId === id;
               return (
@@ -63,7 +67,7 @@ export function RelicBar({
               );
             })}
             {preview && visibleInline.includes(preview.id) && anchoredHint(preview.anchor,
-              <span className="micro-hint" role="status">{theme.relics[preview.id].rulesText}</span>)}
+              <span className="micro-hint" role="status">{getRelicPresentation(theme, preview.id, rulesVersion).rulesText}</span>)}
             {overflowCount > 0 && (
               <button
                 type="button"
@@ -96,7 +100,7 @@ export function RelicBar({
         >
           <div className="relic-overview-list">
             {relicIds.map(id => {
-              const relic = theme.relics[id];
+              const relic = getRelicPresentation(theme, id, rulesVersion);
               if (!relic) return null;
               return (
                 <button

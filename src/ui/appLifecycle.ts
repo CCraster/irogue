@@ -1,10 +1,10 @@
 import type { SoundEngine } from '../renderer/Sound';
 
-/** 捕获阶段覆盖 WebKit 各版本认可的手势，确保组件处理事件前先解锁。 */
+/** 捕获阶段覆盖 WebKit 各版本认可的点击与滑动手势，确保组件处理事件前先解锁。 */
 export function bindAudioGestures(sound: Pick<SoundEngine, 'unlockSync'>, target: Document = document): () => void {
   const unlock = () => sound.unlockSync();
-  const gestures = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
-  for (const gesture of gestures) target.addEventListener(gesture, unlock, { capture: true });
+  const gestures = ['touchstart', 'pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
+  for (const gesture of gestures) target.addEventListener(gesture, unlock, { capture: true, passive: true });
   return () => { for (const gesture of gestures) target.removeEventListener(gesture, unlock, { capture: true }); };
 }
 

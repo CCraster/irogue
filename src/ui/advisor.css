@@ -13,7 +13,7 @@
   filter: saturate(.35);
   pointer-events: none;
 }
-[data-visual-theme=titanium-bronze] .advisor { --signal: #f0cd81; }
+:root .advisor { --signal: #f0cd81; }
 .advisor[data-kind=off] { --signal: #89939c; }
 .advisor .advisor-badge {
   position: absolute;

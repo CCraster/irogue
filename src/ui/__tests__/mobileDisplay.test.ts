@@ -85,8 +85,8 @@ it('独立窗口仅在 iOS 启用状态栏取色，浏览器仍保留安装指�
   syncSceneChrome('camp');
   expect(toggle).toHaveBeenCalledWith('ios-standalone', true);
   expect(doc.body.style).toMatchObject({ backgroundColor: '#0b0e16' });
-  syncSceneChrome('home', 'cyber-cyan');
-  expect(doc.body.style).toMatchObject({ backgroundColor: '#050a16' });
+  syncSceneChrome('home');
+  expect(doc.body.style).toMatchObject({ backgroundColor: '#070a13' });
 });
 
 it('浏览器拒绝请求时保留进入按钮，并向调用方传递错误', async () => {

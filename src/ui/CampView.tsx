@@ -1,7 +1,7 @@
 import { MicroButton } from './MicroButton';
 import { formatCard } from '../themes/formatCard';
-import { useEffect, useState, type CSSProperties } from 'react';
-import { getAscensionRules, getUpgradeSummary, MIN_DECK_SIZE, type RunState } from '../engine';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { getAscensionRules, getRulesVersion, getUpgradeSummary, MIN_DECK_SIZE, type RulesVersion, type RunState } from '../engine';
 import type { ThemePack } from '../themes/types';
 import { sharedSound } from '../renderer/Sound';
 import { Scene } from './Scene';
@@ -21,14 +21,23 @@ const FORGE_QUIPS = [
   '别敲太猛，火花快溅到卡背上了',
 ] as const;
 
-export function CampView({ run, theme, quality, onHeal, onUpgrade, onRemove }: {
-  run: RunState; theme: ThemePack; quality: 'high' | 'eco'; onHeal: () => void; onUpgrade: (uid: string) => void; onRemove: (uid: string) => void;
+export function CampView({ run, theme, quality, onHeal, onUpgrade, onRemove, onSkip }: {
+  run: RunState; theme: ThemePack; quality: 'high' | 'eco'; onHeal: () => void; onUpgrade: (uid: string) => void; onRemove: (uid: string) => void; onSkip?: () => void;
 }) {
   const [mode, setMode] = useState<'choose' | 'upgrade' | 'remove'>('choose'), [selected, setSelected] = useState('');
   const [confirmSkip, setConfirmSkip] = useState(false);
+  const screenRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // 切换营地抉择与升级/下线卡组列表时回到顶部，避免保留旧滚动位置。
+    screenRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [mode]);
+  const rv = getRulesVersion(run);
+  const zeroDowntime = run.challengeMode === 'zero_downtime';
   const full = run.playerHp === run.playerMaxHp;
-  const upgradable = run.deck.filter(card => !card.upgraded), cards = mode === 'remove' ? run.deck : upgradable;
-  const heal = getAscensionRules(run.ascensionLevel ?? 0).campHeal, canRemove = run.deck.length > MIN_DECK_SIZE;
+  const upgradable = run.deck.filter(card => !card.upgraded && card.temporaryBattlesLeft === undefined);
+  const removable = run.deck.filter(card => card.temporaryBattlesLeft === undefined);
+  const cards = mode === 'remove' ? removable : upgradable;
+  const heal = zeroDowntime ? 0 : getAscensionRules(run.ascensionLevel ?? 0, rv).campHeal, canRemove = run.deck.length > MIN_DECK_SIZE && removable.length > 0;
   const nextHp = Math.min(run.playerMaxHp, run.playerHp + heal);
   const hpPct = Math.round((run.playerHp / Math.max(1, run.playerMaxHp)) * 100);
   const nextHpPct = Math.round((nextHp / Math.max(1, run.playerMaxHp)) * 100);
@@ -36,7 +45,7 @@ export function CampView({ run, theme, quality, onHeal, onUpgrade, onRemove }: {
 
   const selectedCard = cards.find(card => card.uid === selected);
   const hero = theme.heroClasses[run.classId ?? 'concurrency'];
-  return <main className="room-screen camp-room" data-full={full}>
+  return <main ref={screenRef} className="room-screen camp-room" data-full={full}>
     <Scene image={theme.scenes.campBg} quality={quality} kind="camp"/>
     <section className="room-content">
       <header className="camp-hero-header">
@@ -54,21 +63,25 @@ export function CampView({ run, theme, quality, onHeal, onUpgrade, onRemove }: {
         <p className="room-description">修复可用性、锻造金卡，或清理技术债。每次驻足选择一项。</p>
       </header>
       {mode === 'choose' ? <div className="decision-grid camp-choices">
-        <button className="decision-card camp-altar camp-card-restore" onClick={() => {
+        <button className="decision-card camp-altar camp-card-restore" disabled={zeroDowntime && (upgradable.length > 0 || canRemove || !onSkip)} onClick={() => {
+          if (zeroDowntime) {
+            if (!upgradable.length && !canRemove && onSkip) setConfirmSkip(true);
+            return;
+          }
           if (full) { setConfirmSkip(true); return; }
           onHeal();
           sharedSound.play('heal');
           sharedSound.playCue('knight', 'camp_heal_1', 'event');
         }}>
           <span className="altar-emblem"><HeartIcon size={36}/></span>
-          <span className="eyebrow">RESTORE · 稳定维护</span>
-          <h2>{full ? '跳过整备' : '热修复恢复'}</h2>
-          <strong>{full ? '可用性已满 · 放弃本次营地机会' : `恢复 ${Math.min(heal, run.playerMaxHp - run.playerHp)} 点可用性`}</strong>
+          <span className="eyebrow">{zeroDowntime ? 'ZERO DOWNTIME · 禁回血' : 'RESTORE · 稳定维护'}</span>
+          <h2>{zeroDowntime ? (!upgradable.length && !canRemove && onSkip ? '跳过整备' : '禁止恢复生命') : full ? '跳过整备' : '热修复恢复'}</h2>
+          <strong>{zeroDowntime ? (!upgradable.length && !canRemove && onSkip ? '无可用升级或移除 · 跳过营地继续征程' : '零停机挑战已禁用英雄回血') : full ? '可用性已满 · 放弃本次营地机会' : `恢复 ${Math.min(heal, run.playerMaxHp - run.playerHp)} 点可用性`}</strong>
           <div className="camp-hp-meter" aria-hidden="true">
             <span className="camp-hp-preview" style={{ width: `${nextHpPct}%` }}/>
             <span className="camp-hp-current" style={{ width: `${hpPct}%` }}/>
           </div>
-          <p>{run.playerHp} 至 {nextHp} / {run.playerMaxHp}</p>
+          <p>{zeroDowntime ? (!upgradable.length && !canRemove && onSkip ? '点击确认直接返回星图（不恢复生命）' : '请选择右侧架构升级或重构下线') : `${run.playerHp} 至 ${nextHp} / ${run.playerMaxHp}`}</p>
         </button>
         <button className="decision-card camp-altar camp-card-forge" disabled={!upgradable.length} onClick={() => chooseMode('upgrade')}>
           <span className="altar-emblem"><UpgradeAnvilIcon size={36}/></span>
@@ -89,16 +102,17 @@ export function CampView({ run, theme, quality, onHeal, onUpgrade, onRemove }: {
       </div> : <>
         <p className="muted small camp-instruction">{mode === 'upgrade' ? '选择卡牌，对照升级后的实际属性。' : '选择准备下线的卡牌；确认后本次营地结束。'}</p>
         <div className="deck-grid camp-deck-grid">{cards.map(card => {
-          const upgraded = formatCard(theme, card.defId, true), upgrade = getUpgradeSummary(card.defId);
+          const upgraded = formatCard(theme, card.defId, true, rv, card.labMod), upgrade = getUpgradeSummary(card.defId, rv);
           const addedKeywords = upgrade.after.keywords.filter(k => !upgrade.before.keywords.includes(k));
+          const hasMechUpgrade = upgrade.mechanismChanges.length > 0;
           return <button className={`upgrade-choice ${selected === card.uid ? 'selected' : ''}`} key={card.uid} aria-pressed={selected === card.uid} onClick={e => {
             setSelected(card.uid);
             e.currentTarget.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           }}>
-            <GameCard theme={theme} defId={card.defId} upgraded={card.upgraded}/>
+            <GameCard theme={theme} defId={card.defId} upgraded={card.upgraded} labMod={card.labMod} rulesVersion={rv}/>
             {mode === 'upgrade' ? <p>
               <b>{upgraded.upgradeSummary}</b>
-              <span className="camp-upgrade-effect">{upgrade.after.type === 'spell'
+              <span className="camp-upgrade-effect">{upgrade.after.type === 'spell' || hasMechUpgrade
                 ? <CardRulesText theme={theme} rulesText={upgraded.rulesText} keywords={upgrade.after.keywords} compact/>
                 : <>
                   {upgrade.before.cost !== upgrade.after.cost && <span>算力 {upgrade.before.cost}<StatChangeIcon/>{upgrade.after.cost}</span>}
@@ -120,10 +134,10 @@ export function CampView({ run, theme, quality, onHeal, onUpgrade, onRemove }: {
       </>}
       {confirmSkip && <Modal compact title="跳过本次整备？" onClose={() => setConfirmSkip(false)}>
         <div className="inspect-body">
-          <p>可用性已满。离开后将放弃本次升级或移除卡牌的机会。</p>
+          <p>{zeroDowntime ? '零停机挑战禁用回血，且当前牌组没有可升级或可移除的卡牌。确认后将直接返回星图。' : '可用性已满。离开后将放弃本次升级或移除卡牌的机会。'}</p>
           <div className="confirm-actions">
             <button className="primary" onClick={() => setConfirmSkip(false)}>继续整备</button>
-            <button onClick={onHeal}>确认离开</button>
+            <button onClick={() => { setConfirmSkip(false); (zeroDowntime && onSkip ? onSkip : onHeal)(); }}>确认离开</button>
           </div>
         </div>
       </Modal>}
@@ -132,21 +146,23 @@ export function CampView({ run, theme, quality, onHeal, onUpgrade, onRemove }: {
 }
 
 /** 升级已写入征程。只展示结果，跳过和刷新都沿用已提交的牌组。 */
-export function ForgeResult({ defId, theme, skip }: { defId: string; theme: ThemePack; skip: () => void }) {
-  const { before, after } = getUpgradeSummary(defId);
-  const card = formatCard(theme, defId, true);
+export function ForgeResult({ defId, theme, rulesVersion = 0, skip }: { defId: string; theme: ThemePack; rulesVersion?: RulesVersion; skip: () => void }) {
+  const { before, after, mechanismChanges } = getUpgradeSummary(defId, rulesVersion);
+  const card = formatCard(theme, defId, true, rulesVersion);
   const arrow = <ChevronRightIcon size={14}/>;
-  const delta = after.type === 'unit'
-    ? <>攻击 {before.attack}{arrow}{after.attack}　生命 {before.health}{arrow}{after.health}</>
-    : <>{before.cost !== after.cost && <>算力 {before.cost}{arrow}{after.cost}　</>}{card.upgradeSummary.replace(/^算力 -\d+(\s*·\s*)?/, '')}</>;
+  const delta = mechanismChanges.length > 0
+    ? <>{card.upgradeSummary}</>
+    : after.type === 'unit'
+      ? <>攻击 {before.attack}{arrow}{after.attack}　生命 {before.health}{arrow}{after.health}{after.fsmEngine ? '　完成护甲 +2' : ''}</>
+      : <>{before.cost !== after.cost && <>算力 {before.cost}{arrow}{after.cost}　</>}{card.upgradeSummary.replace(/^算力 -\d+(\s*·\s*)?/, '')}</>;
   useEffect(() => {
     const strike = setTimeout(() => { sharedSound.play('upgrade'); sharedSound.haptic('heavy'); }, 212);
     return () => clearTimeout(strike);
   }, []);
   return <section className="forge-result" style={{ backgroundImage: 'url(' + theme.scenes.campBg + ')' }}>
     <div className="forge-focus" aria-hidden="true">
-      <GameCard theme={theme} defId={defId}/>
-      <GameCard theme={theme} defId={defId} upgraded/>
+      <GameCard theme={theme} defId={defId} rulesVersion={rulesVersion}/>
+      <GameCard theme={theme} defId={defId} upgraded rulesVersion={rulesVersion}/>
       <div className="forge-hammer"><UpgradeAnvilIcon size={80}/></div>
       <div className="forge-burst">{Array.from({ length: 18 }, (_, i) =>
         <i key={i} style={{ '--spark-angle': (i * 20) + 'deg' } as CSSProperties}/>)}</div>

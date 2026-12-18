@@ -2,10 +2,10 @@ import { archive } from '../themes/backend-cyber/archive';
 import { loadVoiceManifest, voiceCues, voiceLine } from '../renderer/VoicePlayer';
 import { sharedSound } from '../renderer/Sound';
 import { useEffect, useRef, useState } from 'react';
-import { CAMPAIGNS, ENCOUNTERS_BY_ID, getAscensionRules, CARDS_BY_ID, ENCOUNTERS, HERO_CLASS_IDS, getEffectiveCardDef } from '../engine';
+import { CAMPAIGNS, CURRENT_RULES_VERSION, ENCOUNTERS_BY_ID, getAscensionRules, CARDS_BY_ID, ENCOUNTERS, HERO_CLASS_IDS, getEffectiveCardDef, type HeroClassId } from '../engine';
 import { GALLERY_IDS, type Collection } from '../themes/collectionStore';
 import type { ThemePack } from '../themes/types';
-import { formatCard } from '../themes/formatCard';
+import { formatCard, getHeroClassPresentation, getRelicPresentation } from '../themes/formatCard';
 import { Modal } from './Modal';
 import { GameCard } from './GameCard';
 import { CardRulesText } from './CardRulesText';
@@ -43,7 +43,7 @@ const groups = [
 
 export function filterCards(theme: ThemePack, query: string, faction: string, cost: string, rarity: string) {
   return GALLERY_IDS.cards.filter(id => {
-    const def = CARDS_BY_ID[id], card = theme.cards[id];
+    const def = getEffectiveCardDef(id, false, CURRENT_RULES_VERSION), card = formatCard(theme, id, false, CURRENT_RULES_VERSION);
     const group = def.archetype === 'starter' || def.archetype === 'data' ? 'neutral' : def.archetype;
     return (!faction || group === faction) && (!cost || String(Math.min(5, def.cost)) === cost)
       && (!rarity || card.rarity === rarity)
@@ -65,7 +65,7 @@ export function roleInfo(theme: ThemePack, id: string) {
   if (encounter) return { name: encounter.name, avatar: encounter.avatarPath, body: encounter.bodyArtPath,
     subtitle: chapters.has(id) ? encounter.stageLabel : '旧版战役', power: encounter.heroPowerDesc, knowledgeId: encounter.postBattleInsight.knowledgeId };
   if (hero) {
-    const role = theme.heroClasses[hero];
+    const role = getHeroClassPresentation(theme, hero, CURRENT_RULES_VERSION);
     return { name: role.title, avatar: role.avatarPath, body: role.bodyArtPath, subtitle: role.name, power: role.heroPowerDesc, knowledgeId: role.knowledgeId };
   }
   return id === 'knight'
@@ -75,6 +75,8 @@ export function roleInfo(theme: ThemePack, id: string) {
 
 function RoleProfile({ id, theme }: { id: string; theme: ThemePack }) {
   const info = roleInfo(theme, id), enemy = ENCOUNTERS_BY_ID[id];
+  const heroId = HERO_CLASS_IDS.find(key => key === id) as HeroClassId | undefined;
+  const loadTrait = heroId ? theme.heroClasses[heroId].loadTrait : null;
   const chapter = chapters.get(id);
   return <>
     <h3><img alt="" src={info.avatar}/>{info.subtitle}</h3>
@@ -88,6 +90,7 @@ function RoleProfile({ id, theme }: { id: string; theme: ThemePack }) {
     </div>
     <blockquote>{archive[id]}</blockquote>
     {info.power && <p>{info.power}</p>}
+    {loadTrait && <p><strong>高负载特性 · {loadTrait.name}：</strong>{loadTrait.fullDesc}</p>}
     {enemy?.hasPhaseTwo && <p>{theme.encounters[id].phaseTwoDesc}</p>}
   </>;
 }
@@ -163,8 +166,8 @@ export default function GalleryModal({ theme, collection, voice, onKnowledge, on
   const [filtersOpen, setFiltersOpen] = useState(false);
   const cards = filterCards(theme, query, faction, cost, rarity);
   const closeDetail = () => { select(''); setGold(false); };
-  const card = tab === 'cards' && selected ? formatCard(theme, selected, gold) : undefined;
-  const relic = tab === 'relics' ? theme.relics[selected] : undefined;
+  const card = tab === 'cards' && selected ? formatCard(theme, selected, gold, CURRENT_RULES_VERSION) : undefined;
+  const relic = tab === 'relics' ? getRelicPresentation(theme, selected, CURRENT_RULES_VERSION) : undefined;
   const role = tab === 'encounters' && selected ? roleInfo(theme, selected) : undefined;
   const knowledgeId = card?.knowledgeId ?? relic?.knowledgeId ?? role?.knowledgeId;
   const count = tab === 'encounters' ? collection.encounters.filter(id => chapters.has(id)).length + ' / ' + chapters.size
@@ -196,14 +199,16 @@ export default function GalleryModal({ theme, collection, voice, onKnowledge, on
               {locked ? <article className={'game-card silhouette rarity-' + info.rarity}>
                 <div className="card-art"><img src={info.artPath} alt="" loading="lazy" decoding="async"/><SparkIcon size={36}/></div>
                 <h3>{info.name}</h3><p>{rarities[info.rarity]} · 未遇见</p>
-              </article> : <GameCard theme={theme} defId={id} lazyArt/>}
+              </article> : <GameCard theme={theme} defId={id} rulesVersion={CURRENT_RULES_VERSION} lazyArt/>}
             </button>;
           })}
           {!cards.length && <div className="archive-empty" role="status"><strong>没有符合条件的卡牌</strong><p>试试清空关键词或放宽阵营、算力与稀有度筛选。</p><button onClick={() => { setQuery(''); setFaction(''); setCost(''); setRarity(''); }}>清空筛选</button></div>}
         </div>}
-        {tab === 'relics' && <div className="archive-relics">{GALLERY_IDS.relics.map(id =>
-          <button key={id} onClick={() => select(id)}><RelicIcon/><b>{theme.relics[id].name}</b>
-            <small>{collection.relics.includes(id) ? '已收集' : '未遇见'}</small><span>{theme.relics[id].rulesText}</span></button>)}</div>}
+        {tab === 'relics' && <div className="archive-relics">{GALLERY_IDS.relics.map(id => {
+          const info = getRelicPresentation(theme, id, CURRENT_RULES_VERSION);
+          return <button key={id} onClick={() => select(id)}><RelicIcon/><b>{info?.name ?? theme.relics[id].name}</b>
+            <small>{collection.relics.includes(id) ? '已收集' : '未遇见'}</small><span>{info?.rulesText ?? theme.relics[id].rulesText}</span></button>;
+        })}</div>}
         {tab === 'encounters' && groups.map(group => <section key={group.label}>
           <h3>{group.label} · {group.roles.length}</h3>
           <div className="archive-roles">{group.roles.map(id => {
@@ -219,14 +224,15 @@ export default function GalleryModal({ theme, collection, voice, onKnowledge, on
     {selected && <Modal wide className="archive-detail" title={card?.name ?? relic?.name ?? role?.name ?? ''} onClose={closeDetail}>
       <div className="archive-scroll archive-split">
         <div className="archive-art">
-          {card && <GameCard defId={selected} theme={theme} upgraded={gold}/>}
+          {card && <GameCard defId={selected} theme={theme} upgraded={gold} rulesVersion={CURRENT_RULES_VERSION}/>}
           {relic && <RelicIcon size={108}/>}
           {role && <img alt="" src={role.body ?? role.avatar}/>}
         </div>
         <div className="archive-copy">
           {card && <><div className="archive-tabs"><button aria-pressed={!gold} onClick={() => setGold(false)}>普通版</button>
             <button aria-pressed={gold} onClick={() => setGold(true)}>锻造 + 金卡版</button></div>
-            <div className="archive-effect"><CardRulesText theme={theme} rulesText={card.rulesText} keywords={getEffectiveCardDef(selected, gold).keywords} showKeywordSummary/></div>
+            <div className="archive-effect"><CardRulesText theme={theme} rulesText={card.rulesText} keywords={getEffectiveCardDef(selected, gold, CURRENT_RULES_VERSION).keywords} showKeywordSummary/></div>
+            {(theme.cards[selected]?.v1Copy || theme.cards[selected]?.v2BaseCopy || theme.cards[selected]?.v2UpgradeCopy) && <small className="archive-version-note">当前展示最新版规则；旧版历史征程继续沿用开局时规则。</small>}
             {gold && <b>{card.upgradeSummary}</b>}<blockquote>{card.analogy}</blockquote></>}
           {relic && <><p>{relic.rulesText}</p><blockquote>{relic.analogy}</blockquote></>}
           {role && <RoleProfile id={selected} theme={theme}/>}

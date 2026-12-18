@@ -1,5 +1,6 @@
 import { getCardCost } from '../engine/reducer';
 import { getEffectiveCardDef } from '../engine/cards';
+import { getRulesVersion } from '../engine/rules';
 import type { BattleState, Target } from '../engine/types';
 import type { Hit } from './DragController';
 
@@ -33,7 +34,7 @@ export function rejectionReason(state: BattleState, hit: Hit, target?: Target): 
   if (hit.kind === 'hand') {
     const card = state.player.hand.find(c => c.uid === hit.uid); if (!card) return SYSTEM_PROMPTS.card_gone;
     if (getCardCost(state, 'player', card) > state.player.energy) return SYSTEM_PROMPTS.no_energy;
-    const def = getEffectiveCardDef(card.defId, card.upgraded);
+    const def = getEffectiveCardDef(card.defId, card.upgraded, getRulesVersion(state));
     if (def.type === 'unit' && state.player.board.length >= 5) return SYSTEM_PROMPTS.board_full;
     if (target) {
       if (def.targetSpec === 'ally_unit') return SYSTEM_PROMPTS.target_ally;

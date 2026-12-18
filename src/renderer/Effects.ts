@@ -1,6 +1,6 @@
 import { Container, Graphics, Rectangle, Sprite, Texture, type Renderer, type Text } from 'pixi.js';
 import type { BoardLayout, Point } from './Layout';
-import { CYBER_A_TOKENS, DEFAULT_VISUAL_THEME, getVisualTokens, type VisualThemeId } from '../themeTokens';
+import { VISUAL_TOKENS } from '../themeTokens';
 import { label } from './CardSprite';
 import { polygon } from './CardArt';
 import { CARDS_BY_ID } from '../engine/cards';
@@ -9,7 +9,7 @@ import { CombatArt } from './CombatArt';
 import { SoundEngine } from './Sound';
 import { readableMessageMs } from './HeroQuips';
 
-const palette = CYBER_A_TOKENS.pixi;
+const palette = VISUAL_TOKENS.pixi;
 
 // 与 CombatArt 中双刃交汇、盾片闭合、第三环展开、星轨加速的时刻对应。
 const epicImpacts = {
@@ -232,7 +232,6 @@ export class Effects {
     void this.animate(165, t => { if (!target.destroyed) target.y = 3 * Math.sin(t * Math.PI * 1.25) * (1 - t); }, true)
       .then(() => { if (!target.destroyed) target.y = 0; });
   }
-  private visualTheme = DEFAULT_VISUAL_THEME;
   private unitSize = { width: 64, height: 86 };
   private speech = new Container();
   private speechBack = new Graphics();
@@ -279,8 +278,7 @@ export class Effects {
     this.bannerText.anchor.set(.5); this.bannerLines.visible = this.bannerText.visible = this.bannerBack.visible = false;
     layer.addChild(this.bannerBack, this.bannerLines, this.bannerText);
   }
-  setVisualOptions(opts: { screenShake?: boolean; speedMultiplier?: number; quality?: 'high' | 'eco'; visualTheme?: VisualThemeId }): void {
-    if (opts.visualTheme) this.visualTheme = opts.visualTheme;
+  setVisualOptions(opts: { screenShake?: boolean; speedMultiplier?: number; quality?: 'high' | 'eco' }): void {
     if (opts.quality) {
       this.particles.setQuality(opts.quality);
       this.eco = opts.quality === 'eco';
@@ -387,11 +385,11 @@ export class Effects {
       : above ? point.y - 88
       : portraitSide && layout ? Math.max(layout.hud.height + margin + h / 2, Math.min(point.y, layout.enemyIntent.y - margin - h / 2))
       : Math.max(point.y, (layout?.hud.height ?? 0) + 12 + h / 2));
-    const colors = getVisualTokens(this.visualTheme).pixi, bronze = this.visualTheme === 'titanium-bronze';
+    const colors = VISUAL_TOKENS.pixi;
     const isEnemy = !above;
-    const tint = isEnemy ? colors.riftAlert : bronze ? colors.atkBorder : colors.riftCyan;
-    const ink = isEnemy ? 0x211021 : bronze ? 0x171822 : 0x081825;
-    this.speechText.style.fill = isEnemy ? 0xffedf1 : bronze ? 0xfff6e5 : 0xe9fcff;
+    const tint = isEnemy ? colors.riftAlert : colors.atkBorder;
+    const ink = isEnemy ? 0x211021 : 0x171822;
+    this.speechText.style.fill = isEnemy ? 0xffedf1 : 0xfff6e5;
     // 圆角与尾尖根宽随真实半高自适应，确保竖向路径严格单调、杜绝矮横屏右角倒折自交。
     const r = w / 2, b = h / 2;
     const cr = Math.min(9, Math.max(4, Math.floor(b * .48)));
@@ -560,12 +558,12 @@ export class Effects {
     if (!target) return;
     void this.animate(140, t => { if (!target.flashLayer.destroyed) target.flashLayer.alpha = (1 - t) * .85; }).then(() => { if (!target.flashLayer.destroyed) target.flashLayer.alpha = 0; });
   }
-  wave(point: Point, tint: number, radius = 100, collapse = false, hex = false, scaled = true): void {
+  wave(point: Point, tint: number, radius = 100, collapse = false, hex = false, scaled = true, durationMs = 340): void {
     if (this.disposed) return;
     const effectiveRadius = scaled ? radius * this.vfxScale : radius;
     const sprite = new Sprite(hex ? this.hexRing : this.ring); sprite.anchor.set(.5); sprite.position.copyFrom(point); sprite.tint = tint; sprite.blendMode = 'add';
     this.layer.addChild(sprite);
-    void this.animate(340, t => { const d = (collapse ? 1 - t : t) * effectiveRadius * 2 + 8 * this.vfxScale; sprite.width = sprite.height = d; sprite.alpha = 1 - t; })
+    void this.animate(durationMs, t => { const d = (collapse ? 1 - t : t) * effectiveRadius * 2 + 8 * this.vfxScale; sprite.width = sprite.height = d; sprite.alpha = 1 - t; })
       .then(() => sprite.destroy());
   }
   hit(point: Point, amount: number, target?: { flashLayer: Graphics }, hero = false, numberAt = point): void {

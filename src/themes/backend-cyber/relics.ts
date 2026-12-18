@@ -3,14 +3,17 @@ import type { RelicPresentation } from '../types';
 export const relics: Record<string, RelicPresentation> = {
   relic_class_concurrency: {
     name: '协程调度核', rulesText: '每场战斗己方首次使用英雄技能费用为 0。',
+    v2RulesText: '每场首次使用英雄技能费用为 0；每回合打出第 2、3 张牌各获 1 点算力，第 2 张使随机友方 +1 攻击，第 3 张若牌库至少剩 3 张则抽 1 张牌。',
     analogy: '核心提前准备调度资源，让首个任务即刻启程。', iconKey: 'class-concurrency', knowledgeId: 'gmp',
   },
   relic_class_resilience: {
     name: '容灾护甲盾', rulesText: '每场战斗开始时获得 1 点可用性护甲。每个回合己方首个护盾被击碎时，英雄获得 1 点可用性护甲。',
+    v2RulesText: '每个回合己方首个护盾被击碎时，英雄获得 1 点可用性护甲。',
     analogy: '隔离层吸收冲击后，冗余预算继续守住主链路。', iconKey: 'class-resilience', knowledgeId: 'resource-isolation',
   },
   relic_class_ops: {
     name: '全链路探针', rulesText: '每场战斗己方首个运维指令结算后获得 1 点算力。己方对冻结节点造成的伤害 +1。',
+    v2RulesText: '每回合第 1、3 张运维指令结算后各获 1 点算力，第 3 张额外对敌方英雄造成 2 点伤害（牌库至少剩 3 张时抽 1 张牌）；对冻结节点伤害 +2。',
     analogy: '探针追踪故障现场，为后续精准处置补充线索。', iconKey: 'class-ops', knowledgeId: 'tracing',
   },
   relic_spell_discount: {
@@ -68,6 +71,7 @@ export const relics: Record<string, RelicPresentation> = {
   },
   relic_shield_prism_array: {
     name: '护盾棱镜阵列', rulesText: '每当友方节点破盾时，己方英雄恢复 2 点可用性，随机友方节点获得 +1 攻击。',
+    v2RulesText: '每回合己方首次有友方节点破盾时，己方英雄恢复 1 点可用性，随机友方节点获得 +1 攻击。',
     analogy: '代理隔离故障实例，健康节点接手分流。', iconKey: 'shield-prism-array', knowledgeId: 'service-mesh',
   },
   relic_armor_forge_coil: {
@@ -97,5 +101,68 @@ export const relics: Record<string, RelicPresentation> = {
   relic_bff_hydration_shield: {
     name: '聚合护卫舱', rulesText: '每场战斗开始时，召唤 1 个 2/2 嘲讽节点，受 5 格场上上限限制。',
     analogy: '聚合舱在统一超时内收齐必需结果，裁剪可选分支并送出入口护卫。', iconKey: 'relic-bff-hydration-shield', knowledgeId: 'bff-aggregation-hydration',
+  },
+  relic_gc_collector: {
+    name: '垃圾回收器',
+    rulesText: '己方每累计 3 个节点阵亡，将本场最近阵亡的非衍生友方节点复制到手牌，本场费用降为 0（每场最多 2 次；手牌满则消耗机会且无疲劳）。',
+    analogy: '周期性回收已释放对象，把关键服务实例零成本重新投入前线。',
+    iconKey: 'relic-gc-collector',
+    knowledgeId: 'gc',
+  },
+  relic_event_sourcing: {
+    name: '事件溯源',
+    rulesText: '己方每回合打出第 3 张运维指令后，重放当回合第 1 张符合条件的指令（每回合 1 次；免算力与负载，原目标失效则跳过，排除牺牲、回手、事务与持续规则类指令）。',
+    analogy: '把关键变更写入追加日志，达成节点条件时直接按事件流回放状态。',
+    iconKey: 'relic-event-sourcing',
+    knowledgeId: 'immutable-ledger-cqrs',
+  },
+  relic_occ_amplifier: {
+    name: '乐观并发控制',
+    rulesText: '同一友方节点在同一己方回合内，第 2 次受到来自不同卡牌的正向攻血强化时，重复本次强化的攻血数值部分（每回合 1 次；不含光环与护盾）。',
+    analogy: '版本核对通过后顺势叠加更新，把连续协同的增益放大到峰值。',
+    iconKey: 'relic-occ-amplifier',
+    knowledgeId: 'optimistic-lock',
+  },
+  relic_active_active_cluster: {
+    name: '双活集群',
+    rulesText: '每场首次有基础费用至少 3 的非衍生友方节点阵亡时，在本批亡语结算后召唤其基础形态副本，保留升级并将生命设为 1（每场 1 次；满场则消耗机会）。',
+    analogy: '主集群实例失效瞬间由备用站点拉起热备副本，接住关键防线。',
+    iconKey: 'relic-active-active-cluster',
+    knowledgeId: 'multi-active',
+  },
+  relic_overload_scheduler: {
+    name: '过载调度器',
+    rulesText: '己方每回合第 1 张算力不足且缺口为 1 至 2 的牌允许透支打出，下回合锁定等量独立算力，本次额外增加 2 点负载（每回合 1 次）。',
+    analogy: '紧急时刻预支下个周期的调度配额，换取当回合破局窗口。',
+    iconKey: 'relic-overload-scheduler',
+    knowledgeId: 'concurrency-budget',
+  },
+  relic_hot_cold_migration: {
+    name: '冷热迁移协议',
+    rulesText: '己方每回合首次手打牌使负载从低于 6 升至 6 至 9 时，冻结攻击最高的未冻结敌方节点；若无合法目标则获得 2 点护甲（每回合 1 次）。',
+    analogy: '压力跨入热区瞬间隔离热点并降频冷迁，稳住系统波动。',
+    iconKey: 'relic-hot-cold-migration',
+    knowledgeId: 'hot-data',
+  },
+  relic_loadout_recycle: {
+    name: '优雅停机阀',
+    rulesText: '每个己方回合首次有友方节点阵亡或被回收时，系统负载 −1、获得 1 点算力、召唤 1 个 1/1 突袭协程（场满改为对敌方英雄造成 2 点伤害），并使首个存活友方节点 +1 攻击。',
+    analogy: '实例下线时立即摘除流量并回收句柄，顺势释放整条调度链路的背压。',
+    iconKey: 'reclaim-capacitor',
+    knowledgeId: 'context',
+  },
+  relic_loadout_counter: {
+    name: '回压反制栅',
+    rulesText: '每回合首次因伤害失去护甲时，对敌方英雄造成 1 点伤害。',
+    analogy: '冗余防线吃下冲击的瞬间同步触发限流反压，让流量源头付出代价。',
+    iconKey: 'armor-forge-coil',
+    knowledgeId: 'circuit-breaker',
+  },
+  relic_loadout_script: {
+    name: '零开销编排器',
+    rulesText: '每回合首次打出原始费用至少 1、实际费用为 0 的指令时，抽 1 张牌（牌库至少剩 3 张且手牌有空位），获得 1 点算力并对敌方英雄造成 2 点伤害。',
+    analogy: '将常用排障脚本编译为流水线模板，免去重复开销后即可无缝切入下一阶段。',
+    iconKey: 'script-macro-engine',
+    knowledgeId: 'tracing',
   },
 };

@@ -369,7 +369,7 @@
       "id": "REG-044",
       "severity": "P2",
       "title": "调试选择器、性能浮窗与焦点",
-      "assertion": "visualSpecGuard.test.ts 检查原生下拉框与复选框，debugActionContract.test.ts 检查开关与棋盘就绪。layoutSpecGuard.test.ts 检查浮窗位置与整块拖动。双击浮窗关闭采样并同步开关，折叠按钮单击立即展开，双击保持调试模式。双主题实测展开边界、键盘隔离、外侧焦点和画布像素，确认窄屏浮窗读数完整且避开战场对白和新手引导。"
+      "assertion": "visualSpecGuard.test.ts 检查原生下拉框与复选框，debugActionContract.test.ts 检查开关与棋盘就绪。layoutSpecGuard.test.ts 检查浮窗位置与整块拖动。双击浮窗关闭采样并同步开关，折叠按钮单击立即展开，双击保持调试模式。实测展开边界、键盘隔离、外侧焦点和画布像素，确认窄屏浮窗读数完整且避开战场对白和新手引导。"
     },
     {
       "id": "REG-051",
@@ -381,13 +381,13 @@
       "id": "REG-054",
       "severity": "P1",
       "title": "图标语义与关卡进度",
-      "assertion": "v090-polish.test.ts 检查普通、精英、首领以及旧版关卡，layoutSpecGuard.test.ts 区分星盘、卡册、插件和残局入口。两套主题核对齿轮、继续征程和 10/10 的完整显示。"
+      "assertion": "v090-polish.test.ts 检查普通、精英、首领以及旧版关卡，layoutSpecGuard.test.ts 区分星盘、卡册、插件和残局入口。核对齿轮、继续征程和 10/10 的完整显示。"
     },
     {
       "id": "REG-053",
       "severity": "P1",
       "title": "图鉴学习栏和试听主题色",
-      "assertion": "layoutSpecGuard.test.ts 检查学习栏单行布局、掌握高光边界及试听按钮配色。360、390、430px 双主题下切换复习、掌握与重置，记录按钮命中、文字留白与滚动宽度。"
+      "assertion": "layoutSpecGuard.test.ts 检查学习栏单行布局、掌握高光边界及试听按钮配色。360、390、430px 竖屏下切换复习、掌握与重置，记录按钮命中、文字留白与滚动宽度。"
     },
     {
       "id": "REG-052",

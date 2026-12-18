@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { publicPosition, type TacticalAdvice } from '../engine/advisor';
+import { getRulesVersion } from '../engine/rules';
 import type { BattleState, PlayerAction, Target } from '../engine/types';
+import { getHeroClassPresentation } from '../themes/formatCard';
 import { badgePosition, ADVISOR_HIT_SIZE, centeredUnitPositions, type BoardLayout, type Point, type Rect } from '../renderer/Layout';
 import type { BoardApp } from '../renderer/BoardApp';
 import type { ThemePack } from '../themes/types';
@@ -59,7 +61,7 @@ export function advisorMarks(layout: BoardLayout, state: BattleState, action: Pl
 function describe(state: BattleState, action: PlayerAction, theme: ThemePack) {
   const name = (defId: string) => theme.cards[defId].name;
   if (action.type === 'END_TURN') return '结束回合';
-  if (action.type === 'USE_HERO_POWER') return '使用技能「' + theme.heroClasses[state.playerClassId ?? 'concurrency'].heroPowerName + '」';
+  if (action.type === 'USE_HERO_POWER') return '使用技能「' + getHeroClassPresentation(theme, state.playerClassId ?? 'concurrency', getRulesVersion(state), state.playerLoadoutId).heroPowerName + '」';
   const head = action.type === 'PLAY_CARD'
     ? '打出「' + name(state.player.hand.find(c => c.uid === action.cardUid)!.defId) + '」'
     : '用「' + name(state.player.board.find(c => c.uid === action.attackerUid)!.defId) + '」攻击';

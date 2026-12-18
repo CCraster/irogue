@@ -2,7 +2,8 @@ import { VoiceBytes } from './VoiceBytes';
 import { signalActivity } from './AssetPreloader';
 import type { SystemPrompt } from './Interaction';
 import { loadVoiceManifest, acceptsVoice, VoicePlayer, voiceLine, voiceLineByText, VOICE_DEFAULTS, VOICE_START_MS, type VoiceKind, type VoiceLine, type VoiceStart } from './VoicePlayer';
-import { musicStep, SCORES, type MusicNote } from './Music';
+import { BOSS_BGM_BY_ENCOUNTER, musicStep, resolveScore, type MusicNote } from './Music';
+export { BOSS_BGM_BY_ENCOUNTER, type BossThemeKey } from './Music';
 export interface AudioSettings {
   voiceEnabled: boolean; voiceVolume: number;
   sfxEnabled: boolean; sfxVolume: number; bgmEnabled: boolean; bgmVolume: number; hapticsEnabled: boolean;
@@ -12,11 +13,15 @@ export type BattleIntensity = 'normal' | 'boss' | 'boss_phase2';
 export type HapticPattern = 'light' | 'heavy' | 'break' | 'victory';
 export type SoundKind = 'draw' | 'hover' | 'playUnit' | 'playHeavy' | 'playSpell' | 'attack' | 'hit' |
   'armorGain' | 'shatter' | 'shieldBreak' | 'freeze' | 'heal' | 'heroHit' | 'turnChange' | 'gadgetFan' | 'gadgetSwitch' |
-  'gadgetScope' | 'gadgetZap' | 'upgrade' | 'vsTransition' | 'chestOpen' | 'victory' | 'defeat' | 'uiClick' | 'cardPick' | 'reject' | 'cardScrub' | 'targetLock' | 'toggle' | 'slash' | 'triad' | 'fanfare' | 'shuffle' | 'taunt' | 'rush' | 'lastWord' | 'endTurn';
+  'gadgetScope' | 'gadgetZap' | 'upgrade' | 'vsTransition' | 'chestOpen' | 'victory' | 'defeat' | 'uiClick' | 'cardPick' | 'reject' | 'cardScrub' | 'targetLock' | 'toggle' | 'slash' | 'triad' | 'fanfare' | 'shuffle' | 'taunt' | 'rush' | 'lastWord' | 'endTurn' |
+  'heroPower' | 'comboChain' | 'loadDanger' | 'loadRelease' | 'lethalFinish' | 'comebackTriumph';
 export interface SoundParams { pitchIndex?: number; damage?: number; comboIndex?: number }
+export interface BattleDynamicAudioState { highLoad?: boolean; lowHpRatio?: number; fullLoadSting?: boolean }
 export const DEFAULT_AUDIO_SETTINGS: Readonly<AudioSettings> = { ...VOICE_DEFAULTS, sfxEnabled: true, sfxVolume: .55, bgmEnabled: true, bgmVolume: .26, hapticsEnabled: true };
 // 声部预算与峰值上限共同约束混音；压缩器只承担额外瞬态保护。
 export const AUDIO_LIMITS = { master: .5, sfxVoices: 24, musicVoices: 48, sfxPeak: .1, sfxSampleGain: .55, musicPeak: .06 } as const;
+/** BGM 解码后 PCM 内存预算：48 MiB，按实际声道×采样点×4 字节精确计量并受控淘汰。 */
+export const BGM_DECODE_BUDGET_BYTES = 48 * 1024 * 1024;
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
 
 const sfxUrls: Partial<Record<SoundKind, string>> = {
@@ -31,10 +36,20 @@ const samples = new Set(Object.values(sfxUrls));
 const crossfadeSeconds = 1;
 interface MusicTrack { url: string; source: AudioBufferSourceNode; gain: GainNode; startedAt: number }
 
-export function bgmUrl(scene: AmbienceScene, intensity: BattleIntensity): string | undefined {
+export function estimateAudioBufferBytes(buffer: Pick<AudioBuffer, 'numberOfChannels' | 'length'>): number {
+  const channels = Math.max(1, Number.isFinite(buffer.numberOfChannels) ? buffer.numberOfChannels : 2);
+  const length = Math.max(0, Number.isFinite(buffer.length) ? buffer.length : 0);
+  return channels * length * 4;
+}
+
+export function bgmUrl(scene: AmbienceScene, intensity: BattleIntensity = 'normal', encounterId?: string): string | undefined {
   if (scene === 'none') return;
-  const track = scene === 'battle' && intensity !== 'normal' ? intensity : scene;
-  return `/audio/${track}.m4a`;
+  if (scene === 'battle') {
+    if (intensity === 'normal') return '/audio/battle.m4a';
+    const bossKey = (encounterId ? BOSS_BGM_BY_ENCOUNTER[encounterId] : undefined) ?? 'deadlock';
+    return intensity === 'boss_phase2' ? `/audio/boss_${bossKey}_p2.m4a` : `/audio/boss_${bossKey}.m4a`;
+  }
+  return `/audio/${scene}.m4a`;
 }
 function canLoadAudio(ctx: AudioContext): boolean {
   return import.meta.env.MODE !== 'test' && typeof fetch === 'function' && typeof ctx.decodeAudioData === 'function';
@@ -49,6 +64,12 @@ export class SoundEngine {
   private spatialNodes: AudioNode[] = [];
   private nextStepTime = 0;
   private intensity: BattleIntensity = 'normal';
+  private battleEncounterId?: string;
+  private dynamicHighLoad = false;
+  private dynamicLowHp = false;
+  private dynamicTimer?: ReturnType<typeof setInterval>;
+  private dynamicIntervalMs = 0;
+  private dynamicBeat = 0;
   private masterGain?: GainNode;
   private outputFilter?: BiquadFilterNode;
   private compressor?: DynamicsCompressorNode;
@@ -59,7 +80,10 @@ export class SoundEngine {
   private ambience = new Set<AudioScheduledSourceNode>();
   private musicTimer?: ReturnType<typeof setTimeout>;
   private readonly buffers = new Map<string, AudioBuffer>();
+  private readonly bgmBuffers = new Map<string, { buffer: AudioBuffer; bytes: number }>();
+  private bgmDecodedBytes = 0;
   private readonly rawAudio = new Map<string, ArrayBuffer>();
+  private readonly rawLoads = new Map<string, Promise<ArrayBuffer | undefined>>();
   private rawAudioBytes = 0;
   private readonly loads = new Map<string, Promise<AudioBuffer | undefined>>();
   private bgmToken = 0;
@@ -104,26 +128,111 @@ export class SoundEngine {
     if (!line) return;
     return this.dialogue ? this.dialogue.prefetch(line, signal, decodeIfReady) : this.voiceBytes.read(line.url, signal);
   }
+  private cloneRawAudio(data: ArrayBuffer | undefined): ArrayBuffer | undefined {
+    return data && typeof data.slice === 'function' ? data.slice(0) : data;
+  }
+  /** 统一拉取压缩音频字节并在任意发起顺序下共享在途请求，避免预热与即时播放重复下载。 */
+  private fetchRawAudio(url: string, priority?: 'low'): Promise<ArrayBuffer | undefined> {
+    const cached = this.rawAudio.get(url);
+    if (cached) return Promise.resolve(this.cloneRawAudio(cached));
+    const existing = this.rawLoads.get(url);
+    if (existing) return existing.then(buf => this.cloneRawAudio(buf));
+    const init = priority ? { priority } : undefined;
+    const task = fetch(url, init).then(res => res.ok ? res.arrayBuffer() : undefined)
+      .then(data => {
+        if (!data || this.disposed) return undefined;
+        const byteLength = typeof data.byteLength === 'number' ? data.byteLength : -1;
+        if (byteLength === 0) return undefined;
+        if (byteLength > 0) this.rememberRawAudio(url, data);
+        return data;
+      }).catch(() => undefined)
+      .finally(() => {
+        if (this.rawLoads.get(url) === task) this.rawLoads.delete(url);
+      });
+    this.rawLoads.set(url, task);
+    return task.then(buf => this.cloneRawAudio(buf));
+  }
   /** 提前预热即将进入场景的配乐或打击音效，在 AudioContext 解锁前也能把压缩字节留进内存缓存。 */
   prefetchAudio(url: string, signal?: AbortSignal): Promise<unknown> | undefined {
-    if (this.inactive || this.disposed || this.muted || !this.supportsAudio()) return;
+    if (this.inactive || this.disposed || this.muted || !this.supportsAudio() || signal?.aborted) return;
     if (import.meta.env.MODE === 'test' || typeof fetch !== 'function') return;
     const isSfx = samples.has(url);
     if (isSfx && (!this.settings.sfxEnabled || !this.settings.sfxVolume)) return;
     if (!isSfx && (!this.settings.bgmEnabled || !this.settings.bgmVolume)) return;
-    if (this.buffers.has(url) || this.rawAudio.has(url)) return;
-    if (this.context && this.isRunning() && canLoadAudio(this.context)) {
+    if (this.getCachedBuffer(url) || this.rawAudio.has(url)) return;
+    if (isSfx && this.context && this.isRunning() && canLoadAudio(this.context)) {
       return this.loadBuffer(this.context, url);
     }
-    return fetch(url, { priority: 'low', signal }).then(res => res.ok && !signal?.aborted ? res.arrayBuffer() : undefined)
-      .then(data => {
-        if (!data || !data.byteLength || signal?.aborted || this.disposed) return;
-        this.rememberRawAudio(url, data);
-      }).catch(() => undefined);
+    return this.fetchRawAudio(url, 'low');
   }
-  prefetchAmbience(scene: AmbienceScene, intensity: BattleIntensity = 'normal', signal?: AbortSignal): Promise<unknown> | undefined {
-    const url = bgmUrl(scene, intensity);
+  prefetchAmbience(scene: AmbienceScene, intensity: BattleIntensity = 'normal', signal?: AbortSignal, encounterId?: string): Promise<unknown> | undefined {
+    const url = bgmUrl(scene, intensity, encounterId);
     return url ? this.prefetchAudio(url, signal) : undefined;
+  }
+  getBgmDecodedBytes(): number { return this.bgmDecodedBytes; }
+  getBgmCacheKeys(): string[] { return [...this.bgmBuffers.keys()]; }
+  getBattleDynamicsState(): { highLoad: boolean; lowHp: boolean } {
+    return { highLoad: this.dynamicHighLoad, lowHp: this.dynamicLowHp };
+  }
+  getBattleDynamicsBeatMs(): number { return this.dynamicIntervalMs; }
+  private isBgmDecodeDeferred(url: string, decodedBytes?: number): boolean {
+    if (samples.has(url)) return false;
+    if (this.getCachedBuffer(url)) return false;
+    if (!this.fadingTrack || !this.currentTrack || url === this.currentTrack.url || url === this.fadingTrack.url) return false;
+    const currentBytes = this.bgmBuffers.get(this.currentTrack.url)?.bytes ?? 0;
+    const fadingBytes = this.bgmBuffers.get(this.fadingTrack.url)?.bytes ?? 0;
+    const incomingBytes = decodedBytes ?? Math.max(currentBytes, fadingBytes);
+    // 交叉淡出期间仅当当前双轨 + 新轨 PCM 会突破 48 MiB 预算时推迟解码，等淡出轨回收后再解。
+    return currentBytes + fadingBytes + incomingBytes > BGM_DECODE_BUDGET_BYTES;
+  }
+  /** 解码新 BGM 前主动清理非受保护的闲置 PCM，确保峰值始终处于 48 MiB 预算内。 */
+  private evictIdleBgmBeforeDecode(incomingUrl: string): void {
+    const protectedUrls = new Set<string>([incomingUrl]);
+    if (this.currentTrack?.url) protectedUrls.add(this.currentTrack.url);
+    if (this.fadingTrack?.url) protectedUrls.add(this.fadingTrack.url);
+    for (const [url, entry] of this.bgmBuffers) {
+      if (protectedUrls.has(url)) continue;
+      this.bgmBuffers.delete(url);
+      this.bgmDecodedBytes = Math.max(0, this.bgmDecodedBytes - entry.bytes);
+    }
+  }
+  private getCachedBuffer(url: string): AudioBuffer | undefined {
+    if (samples.has(url)) return this.buffers.get(url);
+    const entry = this.bgmBuffers.get(url);
+    if (!entry) return undefined;
+    // LRU 命中后移至末尾，避免热点音轨被误淘汰。
+    this.bgmBuffers.delete(url);
+    this.bgmBuffers.set(url, entry);
+    return entry.buffer;
+  }
+  private storeDecodedBuffer(url: string, buffer: AudioBuffer): void {
+    if (samples.has(url)) {
+      this.buffers.set(url, buffer);
+      return;
+    }
+    const prev = this.bgmBuffers.get(url);
+    if (prev) {
+      this.bgmDecodedBytes = Math.max(0, this.bgmDecodedBytes - prev.bytes);
+      this.bgmBuffers.delete(url);
+    }
+    const bytes = estimateAudioBufferBytes(buffer);
+    this.bgmBuffers.set(url, { buffer, bytes });
+    this.bgmDecodedBytes += bytes;
+    this.evictBgmCache();
+  }
+  /** 按实际 PCM 字节数管理 BGM 解码缓存，受保护的播放中/淡出中音轨永不被提前回收，且同一时刻最多保护两条。 */
+  private evictBgmCache(): void {
+    if (this.bgmDecodedBytes <= BGM_DECODE_BUDGET_BYTES) return;
+    const protectedUrls = new Set<string>();
+    if (this.currentTrack?.url) protectedUrls.add(this.currentTrack.url);
+    if (this.fadingTrack?.url) protectedUrls.add(this.fadingTrack.url);
+    if (!this.fadingTrack && this.requestedBgm) protectedUrls.add(this.requestedBgm);
+    for (const [url, entry] of this.bgmBuffers) {
+      if (this.bgmDecodedBytes <= BGM_DECODE_BUDGET_BYTES) break;
+      if (protectedUrls.has(url)) continue;
+      this.bgmBuffers.delete(url);
+      this.bgmDecodedBytes = Math.max(0, this.bgmDecodedBytes - entry.bytes);
+    }
   }
   prefetchCoreSfx(signal?: AbortSignal): Promise<unknown> | undefined {
     if (this.inactive || this.disposed || this.muted || !this.settings.sfxEnabled || !this.settings.sfxVolume) return;
@@ -446,9 +555,11 @@ export class SoundEngine {
     // 循环源被系统意外结束后，不能继续把它当作正在播放的曲目。
     if (source === this.currentTrack?.source) {
       this.currentTrack = undefined;
+      this.evictBgmCache();
       this.playRequestedTrack();
     } else if (source === this.fadingTrack?.source) {
       this.fadingTrack = undefined;
+      this.evictBgmCache();
       this.playRequestedTrack();
     }
   }
@@ -466,9 +577,107 @@ export class SoundEngine {
     this.intensity = level;
     if (this.scene === 'battle') this.startAmbience();
   }
+  /** 绑定当前战斗遭遇与强度，使四位首领各自切入专属 32 小节主题与二阶段变奏。 */
+  setBattleTheme(encounterId: string | undefined, level: BattleIntensity): void {
+    if (this.disposed) return;
+    const encounterChanged = this.battleEncounterId !== encounterId;
+    this.battleEncounterId = encounterId;
+    if (this.intensity !== level) {
+      this.setBattleIntensity(level);
+    } else if (encounterChanged && this.scene === 'battle') {
+      this.startAmbience();
+    }
+  }
+  /** 实时合成战斗附加张力层（高负载节奏层 + 低生命滞回心跳），不中断当前完整 BGM 播放。 */
+  setBattleDynamics(update: BattleDynamicAudioState): void {
+    if (this.disposed) return;
+    if (update.highLoad !== undefined) this.dynamicHighLoad = update.highLoad;
+    if (update.lowHpRatio !== undefined) {
+      if (!this.dynamicLowHp && update.lowHpRatio <= 0.25) this.dynamicLowHp = true;
+      else if (this.dynamicLowHp && update.lowHpRatio >= 0.35) this.dynamicLowHp = false;
+    }
+    if (update.fullLoadSting) this.play('loadDanger');
+    this.syncDynamicLayer();
+  }
+  clearBattleDynamics(): void {
+    this.dynamicHighLoad = false;
+    this.dynamicLowHp = false;
+    this.stopDynamicLayer();
+  }
+  private stopDynamicLayer(): void {
+    clearInterval(this.dynamicTimer);
+    this.dynamicTimer = undefined;
+    this.dynamicIntervalMs = 0;
+  }
+  private syncDynamicLayer(restartPhase = false): void {
+    const shouldRun =
+      !this.disposed &&
+      !this.inactive &&
+      !this.muted &&
+      this.scene === 'battle' &&
+      this.settings.bgmEnabled &&
+      this.settings.bgmVolume > 0 &&
+      (this.dynamicHighLoad || this.dynamicLowHp) &&
+      this.context?.state === 'running';
+    if (!shouldRun) {
+      this.stopDynamicLayer();
+      return;
+    }
+    const activeScore = resolveScore('battle', this.intensity, this.battleEncounterId);
+    // 录音 BGM 已按目标乐谱 BPM 固定录制（不叠合成兜底的 1.06 加速倍率），避免二阶段节拍漂移。
+    const tension = this.currentTrack ? 1 : (this.intensity === 'boss_phase2' ? 1.06 : 1);
+    const beatMs = Math.max(220, Math.round(60000 / (activeScore.bpm * tension)));
+    if (!restartPhase && this.dynamicTimer !== undefined && this.dynamicIntervalMs === beatMs) return;
+    this.stopDynamicLayer();
+    this.dynamicIntervalMs = beatMs;
+    this.dynamicBeat = 0;
+    const tick = () => {
+      const ctx = this.context;
+      if (!ctx || ctx.state !== 'running' || this.disposed || this.inactive || this.muted || this.scene !== 'battle') {
+        this.stopDynamicLayer();
+        return;
+      }
+      const beat = this.dynamicBeat++;
+      if (this.dynamicHighLoad && this.bgm && this.white && this.musicSources.size < AUDIO_LIMITS.musicVoices) {
+        // 高负载轻节奏脉冲：柔和高频节拍，紧贴当前乐曲不遮蔽主旋律。
+        const now = ctx.currentTime + 0.01;
+        const src = ctx.createBufferSource();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        src.buffer = this.white;
+        filter.type = 'bandpass';
+        filter.frequency.value = beat % 2 === 0 ? 4400 : 3200;
+        filter.Q.value = 1.6;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(beat % 2 === 0 ? 0.032 : 0.018, now + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        src.connect(filter); filter.connect(gain); gain.connect(this.bgm);
+        this.track(src, [filter, gain], true); this.voiceGains.set(src, gain);
+        src.start(now); src.stop(now + 0.055);
+      }
+      if (this.dynamicLowHp && beat % 2 === 0 && this.bgm && this.musicSources.size < AUDIO_LIMITS.musicVoices) {
+        // 低生命低频心跳：双脉冲 56Hz -> 42Hz，低电平保持警示感与混音通透。
+        const now = ctx.currentTime + 0.01;
+        for (const offset of [0, 0.14]) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(58, now + offset);
+          osc.frequency.exponentialRampToValueAtTime(40, now + offset + 0.11);
+          gain.gain.setValueAtTime(0.0001, now + offset);
+          gain.gain.linearRampToValueAtTime(offset === 0 ? 0.045 : 0.028, now + offset + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.12);
+          osc.connect(gain); gain.connect(this.bgm);
+          this.track(osc, [gain], true); this.voiceGains.set(osc, gain);
+          osc.start(now + offset); osc.stop(now + offset + 0.13);
+        }
+      }
+    };
+    this.dynamicTimer = setInterval(tick, beatMs);
+  }
   /** 共用同一 URL 的下载与解码。旧上下文的晚到结果不能重新写入缓存。 */
   private loadBuffer(ctx: AudioContext, url: string): Promise<AudioBuffer | undefined> {
-    const cached = this.buffers.get(url);
+    const cached = this.getCachedBuffer(url);
     if (cached) return Promise.resolve(cached);
     const loading = this.loads.get(url);
     if (loading) return loading;
@@ -480,18 +689,22 @@ export class SoundEngine {
   }
   private async decodeSample(ctx: AudioContext, url: string): Promise<AudioBuffer | undefined> {
     try {
-      let data = this.rawAudio.get(url);
-      if (data) {
-        data = data.slice(0);
-      } else {
-        // 配乐加载期间已有合成伴奏，优先给战场渲染模块、卡面和短音效留出带宽。
-        const response = samples.has(url) ? await fetch(url) : await fetch(url, { priority: 'low' });
-        if (!response.ok || this.disposed || this.context !== ctx) return;
-        data = await response.arrayBuffer();
+      const data = await this.fetchRawAudio(url, samples.has(url) ? undefined : 'low');
+      if (!data || (typeof data.byteLength === 'number' && data.byteLength === 0) || this.disposed || this.context !== ctx || (ctx.state as AudioContextState) === 'closed') return;
+      if (this.isBgmDecodeDeferred(url)) {
+        // 压缩字节已保存在 rawAudio，待淡出音轨回收后由 playRequestedTrack 触发解码。
+        return;
+      }
+      if (!samples.has(url)) {
+        this.evictIdleBgmBeforeDecode(url);
       }
       const buffer = await ctx.decodeAudioData(data);
       if (this.disposed || this.context !== ctx || ctx.state === 'closed' || !buffer) return;
-      this.buffers.set(url, buffer);
+      if (!samples.has(url) && this.isBgmDecodeDeferred(url, estimateAudioBufferBytes(buffer))) {
+        // 极端竞态下若解码期间出现新的淡出双轨且总 PCM 超预算，不写入第三条以守住 48 MiB 硬预算。
+        return;
+      }
+      this.storeDecodedBuffer(url, buffer);
       return buffer;
     } catch {
       // 离线和不支持 AAC 的浏览器使用合成音频，下一次进入场景可以重新加载。
@@ -500,7 +713,7 @@ export class SoundEngine {
     }
   }
   private clearBuffers(): void {
-    this.loads.clear(); this.buffers.clear();
+    this.loads.clear(); this.buffers.clear(); this.bgmBuffers.clear(); this.bgmDecodedBytes = 0;
     this.currentTrack = this.fadingTrack = undefined;
   }
   /** 空间效果在主音量之前汇总，关闭BGM/切后台也会静音混响和反馈尾音。 */
@@ -537,16 +750,20 @@ export class SoundEngine {
   private startAmbience(): void {
     const ctx = this.context;
     if (!ctx || ctx.state !== 'running' || this.disposed || this.inactive || this.muted ||
-      !this.settings.bgmEnabled || !this.settings.bgmVolume || this.scene === 'none') return;
+      !this.settings.bgmEnabled || !this.settings.bgmVolume || this.scene === 'none') {
+      this.stopDynamicLayer();
+      return;
+    }
+    this.syncDynamicLayer();
     if (!canLoadAudio(ctx)) { this.startScore(); return; }
-    const url = bgmUrl(this.scene, this.intensity)!;
+    const url = bgmUrl(this.scene, this.intensity, this.battleEncounterId)!;
     if (url === this.requestedBgm) return;
     const token = ++this.bgmToken;
     clearTimeout(this.fallbackTimer);
     this.requestedBgm = url;
     this.fallbackRequested = false;
     if (this.currentTrack?.url === url) return;
-    if (this.buffers.has(url)) { this.playRequestedTrack(); return; }
+    if (this.getCachedBuffer(url)) { this.playRequestedTrack(); return; }
 
     // 首次弱网先由合成配乐接续；切场景时允许旧曲留到新曲可播，超时同样回退。
     const fallback = () => {
@@ -555,11 +772,23 @@ export class SoundEngine {
       this.playRequestedTrack();
     };
     this.fallbackTimer = setTimeout(fallback, this.currentTrack ? 3000 : 500);
+    if (this.isBgmDecodeDeferred(url)) {
+      // 淡出中的旧轨尚未释放前仅预取压缩字节，待 releaseVoice 清理后再解码，杜绝三轨 PCM 同时驻留超 48 MiB。
+      void this.prefetchAudio(url);
+      return;
+    }
+    this.beginBgmLoad(ctx, url, token, fallback);
+  }
+  private beginBgmLoad(ctx: AudioContext, url: string, token: number, fallback: () => void): void {
     void this.loadBuffer(ctx, url).then(buffer => {
       if (token !== this.bgmToken || ctx !== this.context) return;
-      clearTimeout(this.fallbackTimer);
-      if (buffer) this.playRequestedTrack();
-      else fallback();
+      if (buffer) {
+        clearTimeout(this.fallbackTimer);
+        this.playRequestedTrack();
+      } else if (!this.isBgmDecodeDeferred(url)) {
+        clearTimeout(this.fallbackTimer);
+        fallback();
+      }
     });
   }
   private playRequestedTrack(): void {
@@ -567,11 +796,18 @@ export class SoundEngine {
     if (!ctx || ctx.state !== 'running' || this.disposed || !url || url === this.currentTrack?.url) return;
     // 连续换曲时只留当前曲和一条淡出曲。旧源结束后再取最新目标，跳过已过期的场景。
     if (this.fadingTrack) return;
-    const buffer = this.buffers.get(url);
+    const buffer = this.getCachedBuffer(url);
     if (!buffer) {
       if (this.fallbackRequested) {
         this.fadeOutTrack();
         this.startScore();
+      } else if (!this.loads.has(url) && canLoadAudio(ctx)) {
+        const token = this.bgmToken;
+        this.beginBgmLoad(ctx, url, token, () => {
+          if (token !== this.bgmToken) return;
+          this.fallbackRequested = true;
+          this.playRequestedTrack();
+        });
       }
       return;
     }
@@ -596,6 +832,7 @@ export class SoundEngine {
     this.pausedTrack = undefined;
     this.currentTrack = { source, gain, url, startedAt: now - offset };
     source.start(now, offset);
+    this.syncDynamicLayer(true);
   }
   private fadeOutTrack(): void {
     const track = this.currentTrack;
@@ -629,9 +866,10 @@ export class SoundEngine {
       if (this.nextStepTime < ctx.currentTime - .06) this.nextStepTime = ctx.currentTime + .03;
       let steps = 0;
       while (this.nextStepTime < ctx.currentTime + .1 && steps++ < 3) {
-        for (const note of musicStep(scene, this.noteIndex++, this.intensity)) this.musicNote(note, this.nextStepTime);
-        const tension = scene === 'battle' && this.intensity !== 'normal' ? 1.08 : 1;
-        this.nextStepTime += 30 / SCORES[scene].bpm / tension;
+        const activeScore = resolveScore(scene, this.intensity, this.battleEncounterId);
+        for (const note of musicStep(scene, this.noteIndex++, this.intensity, this.battleEncounterId)) this.musicNote(note, this.nextStepTime);
+        const tension = scene === 'battle' && this.intensity === 'boss_phase2' ? 1.06 : 1;
+        this.nextStepTime += 30 / activeScore.bpm / tension;
       }
       this.musicTimer = setTimeout(schedule, 25);
     };
@@ -702,6 +940,7 @@ export class SoundEngine {
     this.requestedBgm = undefined;
     this.fallbackRequested = false;
     clearTimeout(this.fallbackTimer);
+    this.stopDynamicLayer();
     this.stopScore();
   }
   private stopAmbience(): void {
@@ -709,6 +948,7 @@ export class SoundEngine {
     if (this.currentTrack) this.stop(this.currentTrack.source);
     if (this.fadingTrack) this.stop(this.fadingTrack.source);
     this.currentTrack = this.fadingTrack = undefined;
+    this.evictBgmCache();
   }
   private tone(frequency: number, end: number, duration: number, volume: number, type: OscillatorType = 'sine', delay = 0): void {
     if (this.voices.size - this.musicSources.size >= AUDIO_LIMITS.sfxVoices) return;
@@ -801,6 +1041,16 @@ export class SoundEngine {
       case 'defeat': chord([311, 261, 207, 155], .65, .13, .23); break;
       case 'uiClick': this.tone(1400, 700, .05, .17, 'triangle'); this.noise(.025, 3500, 700, .08); break;
       case 'cardPick': chord([880, 1108, 1320], .22, .045); break;
+      case 'heroPower': chord([440, 659, 880], .22, .03, .16); this.noise(.06, 4800, 1200, .16); break;
+      case 'comboChain': {
+        const stepPitch = 2 ** (Math.min(7, Math.max(0, p.comboIndex ?? 3)) / 12);
+        chord([587 * stepPitch, 880 * stepPitch, 1175 * stepPitch], .2, .022, .14);
+        break;
+      }
+      case 'loadDanger': this.tone(240, 180, .14, .22, 'sawtooth'); this.tone(480, 360, .12, .12, 'triangle', .04); break;
+      case 'loadRelease': chord([523, 784, 1046], .24, .025, .14); this.noise(.09, 5200, 1400, .14, true); break;
+      case 'lethalFinish': this.tone(110, 48, .28, .28, 'triangle'); this.noise(.18, 7200, 380, .3); chord([523, 784, 1046, 1568], .46, .028, .15); break;
+      case 'comebackTriumph': chord([392, 494, 587, 784, 988, 1175], .68, .045, .18); break;
       case 'reject': this.tone(392, 330, .065, .16); this.tone(349, 294, .065, .14, 'sine', .09); break;
     }
   }

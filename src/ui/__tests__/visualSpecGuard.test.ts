@@ -1,10 +1,11 @@
 /// <reference types="vite/client" />
-import { CYBER_A_TOKENS as tokens } from '../../themeTokens';
+import { VISUAL_TOKENS as tokens } from '../../themeTokens';
 import { expect, it } from 'vitest';
 
 // 原文导入会遍历新增文件；排除测试本身，避免示例字符触发玩家可见层守卫。
 const sources = import.meta.glob<string>([
-  '../**/*', '../../renderer/**/*', '../../themes/**/*', '../../styles.css', '../../expedition.css', '../../../public/404.html', '!**/__tests__/**',
+  '../**/*', '../../renderer/**/*', '../../themes/**/*', '../../App.tsx', '../../themeTokens.ts',
+  '../../styles.css', '../../expedition.css', '../../../index.html', '../../../public/404.html', '!**/__tests__/**',
 ], { eager: true, query: '?raw', import: 'default' });
 it('玩家界面与调试实验室统一使用自定义选择器和开关', () => {
   const components = import.meta.glob<string>('../../**/*.tsx', { eager: true, query: '?raw', import: 'default' });
@@ -27,7 +28,7 @@ it('玩家可见源码严格使用 SVG、CSS 几何或文字，禁止 Emoji 与�
   expect(violations).toEqual([]);
 });
 
-it('风格 A 色板与共享主题一致，清除旧黄铜、宋体和扁平费用徽章', () => {
+it('单一视觉主题色板与共享 Token 一致，清除旧黄铜、宋体、扁平费用徽章与已下线主题残留', () => {
   const css = [sources['../../styles.css'], sources['../../expedition.css']].join('\n');
   for (const old of ['#b18b51', '#745631', '#80633e', '#c19b5d', '#b58a4e', '#9c8056', '#5c462a', '#665033', '#6e4f2c', '#967442']) {
     expect(css.toLowerCase()).not.toContain(old);
@@ -35,7 +36,7 @@ it('风格 A 色板与共享主题一致，清除旧黄铜、宋体和扁平费�
   expect(css).not.toMatch(/Noto Serif SC|Songti SC|Georgia|(?:^|[\s,])serif\b/i);
   expect(css).toContain('Inter, "PingFang SC", "SF Pro Display", "Microsoft YaHei", system-ui, sans-serif');
   expect(css).toContain('font-variant-numeric: tabular-nums');
-  expect(css).toContain('--panel: rgba(11, 19, 34, 0.92)');
+  expect(css).toContain('--panel: rgba(14, 20, 34, 0.94)');
   const palette = {
     space: tokens.bg, card: tokens.bgCard, border: tokens.border, cyan: tokens.accentCyan,
     ice: tokens.accentIce, violet: tokens.accentViolet, danger: tokens.danger, success: tokens.success,
@@ -43,7 +44,15 @@ it('风格 A 色板与共享主题一致，清除旧黄铜、宋体和扁平费�
   };
   for (const [property, value] of Object.entries(palette)) expect(css).toContain(`--${property}: ${value};`);
   expect(css).toMatch(/\.rarity-legendary\s*\{[^}]*--rarity-gem: #e6cd8a/);
-  expect(css).toContain(':root[data-visual-theme="titanium-bronze"]');
+  expect(css).not.toContain('cyber-cyan');
+  expect(css).not.toContain('data-visual-theme');
+  for (const required of ['../../../index.html', '../../App.tsx', '../../themeTokens.ts']) {
+    expect(sources[required], `静态守卫必须纳入入口文件: ${required}`).toBeTruthy();
+  }
+  for (const [path, source] of Object.entries(sources)) {
+    expect(source, `残留已下线主题标识: ${path}`).not.toContain('cyber-cyan');
+    expect(source, `残留已下线外观属性: ${path}`).not.toContain('data-visual-theme');
+  }
   expect(css).toContain('--bronze: #dfb36c;');
   expect(css.match(/--octagon: polygon\(([^;]*)\);/)?.[1].split(',')).toHaveLength(8);
   expect(css).toMatch(/\.cost-facets\s*\{[^}]*conic-gradient/);

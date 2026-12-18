@@ -2,8 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   chooseMapNode,
   createNewRun,
+  getEventDef,
+  isRunState,
+  migrateRunData,
+  pickRewardRelic,
+  resolveBattleOutcome,
+  resolveEventChoice,
   RUN_STORAGE_KEY,
   saveRun,
+  skipReward,
   startCurrentBattle,
 } from '../../engine';
 import {
@@ -30,7 +37,7 @@ import {
 } from '../campaignStore';
 import { loadMuted, saveMuted } from '../mutedStore';
 import { beginRunLearning, readRunLearning } from '../runLearningStore';
-import { loadSession, saveSession } from '../sessionStore';
+import { loadActiveRunAndSession, loadSession, saveSession } from '../sessionStore';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from '../settingsStore';
 import {
   applySaveImport,
@@ -74,7 +81,7 @@ function seedRichStorage(storage: SaveTransferPort) {
   }, storage);
   saveAscension(3, storage);
   saveClassRecords({ concurrency: 2, resilience: 1 }, storage);
-  saveSettings({ ...DEFAULT_SETTINGS, quality: 'eco', speedMultiplier: 1.5, visualTheme: 'cyber-cyan' }, storage);
+  saveSettings({ ...DEFAULT_SETTINGS, quality: 'eco', speedMultiplier: 1.5 }, storage);
   saveMuted(true, storage);
   saveRun(run, storage);
   saveSession({
@@ -135,7 +142,7 @@ describe('saveTransfer: 存档码导入导出与跨版本兼容迁移', () => {
       expect(loadCampaignProgress(dst).campaign_genesis).toMatchObject({ clears: 2, fastestTurns: 18, highestAscension: 2 });
       expect(loadAscension(dst)).toBe(3);
       expect(loadClassRecords(dst)).toEqual({ concurrency: 2, resilience: 1 });
-      expect(loadSettings(dst)).toMatchObject({ quality: 'eco', speedMultiplier: 1.5, visualTheme: 'cyber-cyan' });
+      expect(loadSettings(dst)).toMatchObject({ quality: 'eco', speedMultiplier: 1.5 });
       expect(loadMuted(dst)).toBe(true);
       expect(loadSession(dst)?.battleState).toEqual(battleState);
       expect(readRunLearning(run.seed, dst)).toEqual({ goroutine: 'seen' });
@@ -232,9 +239,15 @@ describe('saveTransfer: 存档码导入导出与跨版本兼容迁移', () => {
     expect(resA.preview.payload.ascension).toBe(3);
     expect(resA.preview.warnings.some(w => w.includes('已安全跳过旧局并完整保留全部图鉴'))).toBe(true);
 
-    // 场景 B：征程有效，但战斗实时快照不兼容 + 夹带已下线卡牌 ID 与已下线章节
+    // 场景 B：历史 0.12.0 旧规征程有效，但战斗实时快照不兼容 + 夹带已下线卡牌 ID 与已下线章节
+    const legacyV0Run = chooseMapNode(
+      createNewRun(42, { classId: 'resilience', ascensionLevel: 2, rulesVersion: 0 }),
+      createNewRun(42, { classId: 'resilience', ascensionLevel: 2, rulesVersion: 0 }).map.startNodeId,
+    );
+    const legacyV0Battle = startCurrentBattle(legacyV0Run).state;
     const brokenBattlePayload = {
       ...base.payload,
+      run: legacyV0Run,
       collection: {
         cards: [GALLERY_IDS.cards[0], 'retired_card_v0_1'],
         relics: [GALLERY_IDS.relics[0], 'retired_relic_v0_1'],
@@ -245,8 +258,12 @@ describe('saveTransfer: 存档码导入导出与跨版本兼容迁移', () => {
         retired_campaign_x: { clears: 1, highestAscension: 0, completedRunSeeds: [999] },
       },
       session: {
-        ...base.payload.session!,
-        battleState: { ...base.payload.session!.battleState!, version: 999 },
+        screen: 'run' as const,
+        updatedAt: 1700000000000,
+        runSeed: legacyV0Run.seed,
+        nodeId: legacyV0Run.currentNodeId,
+        playerMaxHp: legacyV0Run.playerMaxHp,
+        battleState: { ...legacyV0Battle, version: 999 },
       },
     };
     const archiveBrokenBattle = {
@@ -268,6 +285,31 @@ describe('saveTransfer: 存档码导入导出与跨版本兼容迁移', () => {
     expect(resB.preview.warnings.some(w => w.includes('战斗实时快照与当前规则不兼容'))).toBe(true);
     expect(resB.preview.warnings.some(w => w.includes('已下线或失效的历史收集条目'))).toBe(true);
     expect(resB.preview.warnings.some(w => w.includes('不兼容的章节记录'))).toBe(true);
+
+    // 场景 C：v2 在途战斗快照损坏时（即便缺失 battleStartedNodeId），放弃损坏在途征程并 100% 保留永久进度
+    const brokenV2Payload = {
+      ...base.payload,
+      session: {
+        ...base.payload.session!,
+        battleState: { ...base.payload.session!.battleState!, version: 999 },
+      },
+    };
+    const archiveBrokenV2 = {
+      format: SAVE_FORMAT,
+      schemaVersion: SAVE_SCHEMA_VERSION,
+      minReaderVersion: SAVE_SCHEMA_VERSION,
+      appVersion: '0.18.0',
+      exportedAt: 1700000000000,
+      checksum: computePayloadChecksum(brokenV2Payload),
+      payload: brokenV2Payload,
+    };
+    const resC = await parseSaveImport(JSON.stringify(archiveBrokenV2));
+    expect(resC.ok).toBe(true);
+    if (!resC.ok) return;
+    expect(resC.preview.payload.run).toBeNull();
+    expect(resC.preview.payload.session?.battleState).toBeUndefined();
+    expect(resC.preview.payload.campaigns.campaign_genesis?.clears).toBe(2);
+    expect(resC.preview.warnings.some(w => w.includes('重复扣减'))).toBe(true);
   });
 
   it('覆盖恢复、智能合并与一键撤销导入', async () => {
@@ -278,7 +320,7 @@ describe('saveTransfer: 存档码导入导出与跨版本兼容迁移', () => {
       campaign_genesis: { clears: 1, fastestTurns: 25, highestAscension: 1, completedRunSeeds: [101] },
     }, local);
     saveAscension(1, local);
-    saveSettings({ ...DEFAULT_SETTINGS, visualTheme: 'titanium-bronze', quality: 'high' }, local);
+    saveSettings({ ...DEFAULT_SETTINGS, quality: 'high' }, local);
 
     const incomingStorage = createMemoryStorage();
     saveLearningProgress({ goroutine: 'mastered', deadlock: 'seen', cache: 'review' }, incomingStorage);
@@ -287,7 +329,7 @@ describe('saveTransfer: 存档码导入导出与跨版本兼容迁移', () => {
       campaign_genesis: { clears: 2, fastestTurns: 19, highestAscension: 3, completedRunSeeds: [101, 303] },
     }, incomingStorage);
     saveAscension(3, incomingStorage);
-    saveSettings({ ...DEFAULT_SETTINGS, visualTheme: 'cyber-cyan', quality: 'eco' }, incomingStorage);
+    saveSettings({ ...DEFAULT_SETTINGS, quality: 'eco' }, incomingStorage);
 
     const parsed = await parseSaveImport(exportSaveJson(incomingStorage));
     expect(parsed.ok).toBe(true);
@@ -300,7 +342,7 @@ describe('saveTransfer: 存档码导入导出与跨版本兼容迁移', () => {
     expect(loadLearningProgress(local)).toEqual({ goroutine: 'mastered', deadlock: 'mastered', cache: 'review' });
     expect(loadCampaignProgress(local).campaign_genesis).toMatchObject({ clears: 2, fastestTurns: 19, highestAscension: 3 });
     expect(loadAscension(local)).toBe(3);
-    expect(loadSettings(local)).toMatchObject({ visualTheme: 'titanium-bronze', quality: 'high' });
+    expect(loadSettings(local)).toMatchObject({ quality: 'high' });
 
     // 2. 一键撤销导入：完整还原导入前的本机状态（包括精准还原收集集合，不残留合并项）
     const undone = await rollbackLastImport(local);
@@ -314,7 +356,22 @@ describe('saveTransfer: 存档码导入导出与跨版本兼容迁移', () => {
     const replaced = applySaveImport(parsed.preview, 'replace', local);
     expect(replaced.ok).toBe(true);
     expect(JSON.parse(local.values.get(COLLECTION_KEY)!).cards).toEqual([GALLERY_IDS.cards[1]]);
-    expect(loadSettings(local)).toMatchObject({ visualTheme: 'cyber-cyan', quality: 'eco' });
+    expect(loadSettings(local)).toMatchObject({ quality: 'eco' });
+    // 4. 历史已下线主题字段兼容：旧存档 JSON 中的 visualTheme: "cyber-cyan" 静默忽略且不影响其余设置恢复
+    const baseLegacy = buildSaveArchive(incomingStorage);
+    const legacyPayload = {
+      ...baseLegacy.payload,
+      settings: { ...baseLegacy.payload.settings, visualTheme: 'cyber-cyan' } as unknown as typeof baseLegacy.payload.settings,
+    };
+    const legacyArchive = { ...baseLegacy, checksum: computePayloadChecksum(legacyPayload), payload: legacyPayload };
+    const legacyParsed = await parseSaveImport(JSON.stringify(legacyArchive));
+    expect(legacyParsed.ok).toBe(true);
+    if (legacyParsed.ok) {
+      const legacyDst = createMemoryStorage();
+      expect(applySaveImport(legacyParsed.preview, 'replace', legacyDst).ok).toBe(true);
+      expect(loadSettings(legacyDst)).toMatchObject({ quality: 'eco' });
+      expect('visualTheme' in loadSettings(legacyDst)).toBe(false);
+    }
   });
 
   it('启动期本地旧版不兼容征程清理：仅清理坏征程并完整保住图鉴与通关记录', () => {
@@ -338,5 +395,72 @@ describe('saveTransfer: 存档码导入导出与跨版本兼容迁移', () => {
     });
     // 第二次启动不再重复提醒
     expect(cleanupIncompatibleLocalRun(s)).toBeNull();
+  });
+
+  it('历史 v0/v1 与缺省 rulesVersion 诊断后已开战存档（含换牌后）在本地恢复、导入与启动清理均完整保留', async () => {
+    for (const rv of [0, 1, undefined] as const) {
+      let run = createNewRun(7919, { campaignId: 'campaign_genesis', rulesVersion: rv ?? 0 });
+      // 打完前两场进入第 3 层诊断事件
+      for (let step = 0; step < 2; step++) {
+        const nextId = run.currentNodeId
+          ? run.map.nodes.find(n => n.id === run.currentNodeId)!.nextIds[0]
+          : run.map.startNodeId;
+        run = chooseMapNode(run, nextId);
+        const sb = startCurrentBattle(run);
+        run = resolveBattleOutcome(sb.run, 'player', { playerHp: 28, turns: 4, cardsPlayed: 4, encounteredCardIds: [] });
+        if (run.status === 'reward') {
+          run = skipReward(run);
+          if (run.rewardOffer && !run.rewardOffer.relicPicked) run = pickRewardRelic(run, run.rewardOffer.relicIds[0]);
+        }
+      }
+      const evId = run.map.nodes.find(n => n.id === run.currentNodeId)!.nextIds[0];
+      run = chooseMapNode(run, evId);
+      const evNode = run.map.nodes.find(n => n.id === evId)!;
+      const evDef = getEventDef(evNode.eventId!, rv ?? 0);
+      const optIdx = evDef.options.findIndex(o => o.effects.some(e => e.type === 'next_battle_modifier'));
+      expect(optIdx).toBeGreaterThanOrEqual(0);
+      run = resolveEventChoice(run, optIdx);
+      expect((run.nextBattleModifiers ?? []).length).toBeGreaterThan(0);
+
+      // 模拟 Phase 1（7b04335）真实开战落盘：消费 nextBattleModifiers，且当时没有 battleStartedNodeId
+      const eliteId = run.map.nodes.find(n => n.id === run.currentNodeId)!.nextIds[0];
+      const started = startCurrentBattle(chooseMapNode(run, eliteId));
+      const legacyRun = structuredClone(started.run);
+      delete legacyRun.battleStartedNodeId;
+      if (rv === undefined) delete (legacyRun as unknown as Record<string, unknown>).rulesVersion;
+      const legacyBattle = structuredClone(started.state);
+      legacyBattle.mulliganDone = true;
+      if (rv === undefined) delete (legacyBattle as unknown as Record<string, unknown>).rulesVersion;
+
+      expect(isRunState(legacyRun)).toBe(true);
+      expect(migrateRunData(legacyRun)).not.toBeNull();
+
+      const store = createMemoryStorage();
+      saveRun(legacyRun, store);
+      saveSession({
+        screen: 'run',
+        updatedAt: 1700000001000,
+        battleState: legacyBattle,
+        runSeed: legacyRun.seed,
+        nodeId: legacyRun.currentNodeId,
+        playerMaxHp: legacyRun.playerMaxHp,
+      }, store);
+
+      // 1. 启动期清理不得误删合法历史征程
+      expect(cleanupIncompatibleLocalRun(store)).toBeNull();
+      // 2. 本地恢复完整保留征程与已换牌战斗快照
+      const restored = loadActiveRunAndSession(store);
+      expect(restored.run?.currentNodeId).toBe(eliteId);
+      expect(restored.session?.battleState?.mulliganDone).toBe(true);
+      // 3. 导出/导入往返完整保留征程与战斗，零丢弃告警
+      const archive = buildSaveArchive(store);
+      const parsed = await parseSaveImport(JSON.stringify(archive));
+      expect(parsed.ok).toBe(true);
+      if (parsed.ok) {
+        expect(parsed.preview.payload.run?.currentNodeId).toBe(eliteId);
+        expect(parsed.preview.payload.session?.battleState?.mulliganDone).toBe(true);
+        expect(parsed.preview.warnings).toEqual([]);
+      }
+    }
   });
 });

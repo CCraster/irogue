@@ -1,15 +1,28 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { battleModifierLabel } from './battleModifiers';
-import { ENCOUNTERS_BY_ID, EVENTS_BY_ID, getAscensionRules, type RunState, type MapNodeType } from '../engine';
+import { battleModifierLabel, timedRunEffectLabel } from './battleModifiers';
+import {
+  BOSS_VARIANTS_BY_ID,
+  CHALLENGE_MODES_BY_ID,
+  ENCOUNTERS_BY_ID,
+  EVENTS_BY_ID,
+  getAscensionRules,
+  getBattleBudgetReward,
+  getRulesVersion,
+  hasWave1Rules,
+  LOADOUTS_BY_ID,
+  type MapNodeType,
+  type RunState,
+} from '../engine';
+import { getEventPresentation } from '../themes/formatCard';
 import type { ThemePack } from '../themes/types';
-import { BattleSwordsIcon, EliteSkullIcon, EventOrbIcon, CampFireIcon, BossCrownIcon, HeartIcon, DeckIcon, CodexIcon, SettingsIcon, HomeIcon, CheckIcon, LockIcon, CloseIcon, ChevronRightIcon } from './Icons';
+import { BattleSwordsIcon, EliteSkullIcon, EventOrbIcon, CampFireIcon, MarketIcon, LabIcon, BossCrownIcon, HeartIcon, BudgetIcon, DeckIcon, CodexIcon, SettingsIcon, HomeIcon, CheckIcon, LockIcon, CloseIcon, ChevronRightIcon } from './Icons';
 import { anchoredHint } from './anchoredHint';
 import { RelicBar } from './RelicBar';
 import type { Inspection } from './state';
 
 export const ACT_TITLES = ['接入边界与并发', '缓存与读路径优化', '并发安全与一致性', '编排容灾与零点洪峰'];
 const actNames = ['第一幕', '第二幕', '第三幕', '第四幕'];
-const nodeIcons = { battle: BattleSwordsIcon, elite: EliteSkullIcon, event: EventOrbIcon, camp: CampFireIcon, boss: BossCrownIcon };
+const nodeIcons: Record<MapNodeType, typeof BattleSwordsIcon> = { battle: BattleSwordsIcon, elite: EliteSkullIcon, event: EventOrbIcon, camp: CampFireIcon, market: MarketIcon, lab: LabIcon, boss: BossCrownIcon };
 
 export function MapView({ run, theme, onNode, onDeck, onCodex, onSettings, onHome, onInspect }: {
   run: RunState; theme: ThemePack; onNode: (id: string) => void; onDeck: () => void; onCodex: () => void; onSettings: () => void; onHome: () => void; onInspect: (t: Inspection) => void;
@@ -18,16 +31,31 @@ export function MapView({ run, theme, onNode, onDeck, onCodex, onSettings, onHom
   const [hoverTarget, setHoverTarget] = useState<HTMLButtonElement | null>(null);
   const [previewNodeId, setPreviewNodeId] = useState<string | null>(null);
   const lastPointerType = useRef<string>('mouse');
+  const rv = getRulesVersion(run);
+  const isV2 = hasWave1Rules(run);
+  const campHealAmount = getAscensionRules(run.ascensionLevel ?? 0, rv).campHeal;
   const campaign = theme.campaigns[run.campaignId], layers = Math.max(...run.map.nodes.map(n => n.layer));
   const focusNode = run.map.nodes.find(n => n.id === focused);
   const previewNode = run.map.nodes.find(n => n.id === previewNodeId);
   const activeTipNode = previewNode ?? focusNode;
-  const tip = activeTipNode?.encounterId ? theme.encounters[activeTipNode.encounterId].subtitle : activeTipNode?.eventId ? theme.events[activeTipNode.eventId].subtitle : '发光节点可前往，先查看路线与收益。';
+  const tip = activeTipNode?.encounterId
+    ? theme.encounters[activeTipNode.encounterId].subtitle
+    : activeTipNode?.eventId
+      ? getEventPresentation(theme, activeTipNode.eventId, rv).subtitle
+      : activeTipNode?.type === 'market'
+        ? '消费预算采购卡牌、普通/核心插件与删牌服务。'
+        : activeTipNode?.type === 'lab'
+          ? '首领战前永久定制：复制、移除、关键词注入或极限优化。'
+          : '发光节点可前往，先查看路线与收益。';
   const allowed = run.currentNodeId ? run.map.nodes.find(n => n.id === run.currentNodeId)!.nextIds : [run.map.startNodeId];
   const currentAct = run.map.nodes.find(n => n.id === (allowed[0] ?? run.currentNodeId))?.act ?? 1;
   const hero = theme.heroClasses[run.classId ?? 'concurrency'];
   const bossId = run.map.nodes.find(n => n.layer === layers && n.type === 'boss')?.encounterId;
   const boss = bossId ? theme.encounters[bossId] : undefined;
+  const bossVariant = run.bossVariantId ? BOSS_VARIANTS_BY_ID[run.bossVariantId] : undefined;
+  const challengeDef = run.challengeMode ? CHALLENGE_MODES_BY_ID[run.challengeMode] : undefined;
+  const loadoutDef = run.loadoutId ? LOADOUTS_BY_ID[run.loadoutId] : undefined;
+  const normalBattleBudget = getBattleBudgetReward('battle', run.challengeMode);
   const mapScroll = useRef<HTMLDivElement>(null);
   const alignNode = (instant: boolean) => {
     const container = mapScroll.current;
@@ -121,8 +149,9 @@ export function MapView({ run, theme, onNode, onDeck, onCodex, onSettings, onHom
 
   const previewEncounter = previewNode?.encounterId ? theme.encounters[previewNode.encounterId] : undefined;
   const previewEncDef = previewNode?.encounterId ? ENCOUNTERS_BY_ID[previewNode.encounterId] : undefined;
-  const previewEvent = previewNode?.eventId ? theme.events[previewNode.eventId] : undefined;
+  const previewEvent = previewNode?.eventId ? getEventPresentation(theme, previewNode.eventId, rv) : undefined;
   const previewDiag = previewNode?.type === 'event' && !!previewNode.eventId && EVENTS_BY_ID[previewNode.eventId]?.kind === 'diagnostic';
+  const previewLeadsToElite = previewNode ? previewNode.nextIds.every(id => run.map.nodes.find(n => n.id === id)?.type === 'elite') : false;
 
   return <main className="map-screen" style={{ '--campaign-accent': campaign.themeColor } as CSSProperties}>
     <div className="sector-scene" aria-hidden="true">
@@ -133,9 +162,10 @@ export function MapView({ run, theme, onNode, onDeck, onCodex, onSettings, onHom
     <header className="run-bar">
       <span className="map-campaign"><b>{campaign.name}</b><small>第 {run.stage}/{layers} 层 · 压测 L{run.ascensionLevel ?? 0}</small></span>
       <span className="hp-readout"><HeartIcon/>{run.playerHp}/{run.playerMaxHp}<progress max={run.playerMaxHp} value={run.playerHp}/></span>
+      {isV2 && <span className="budget-readout" aria-label={`当前预算 ${run.budget ?? 0}`} title="本局预算：用于资源市场、架构实验室与二次重随"><BudgetIcon size={16}/>{run.budget ?? 0}</span>}
       <button onClick={onDeck}><DeckIcon/>{run.deck.length}</button>
       {(run.ascensionLevel ?? 0) > 0 && <span className="ascension-badge">压测 L{run.ascensionLevel}</span>}
-      <RelicBar relicIds={run.relicIds} theme={theme} onInspect={onInspect}/>
+      <RelicBar relicIds={run.relicIds} theme={theme} rulesVersion={rv} onInspect={onInspect}/>
       <nav>
         <button aria-label="架构图鉴" onClick={onCodex}><CodexIcon/></button>
         <button aria-label="设置" onClick={onSettings}><SettingsIcon/></button>
@@ -144,12 +174,25 @@ export function MapView({ run, theme, onNode, onDeck, onCodex, onSettings, onHom
     </header>
     <div className={previewNode ? 'map-scroll has-sheet' : 'map-scroll'} ref={mapScroll}>
       <div className="map-intro">
-        <span className="eyebrow">THE DESCENT / SECTOR {run.stage}</span>
+        <span className="eyebrow">THE DESCENT / SECTOR {run.stage}{run.dailyDate ? ` · DAILY ${run.dailyDate}` : ''}</span>
         <h1>{campaign.name}</h1>
-        <p>{hero.title} · {campaign.subtitle}</p>
+        <p>{hero.title}{loadoutDef ? `（${loadoutDef.name}）` : ''} · {campaign.subtitle}</p>
+        {(challengeDef || bossVariant || run.dailyDate) && <div className="map-run-badges">
+          {run.dailyDate && <span className="map-run-badge is-daily">每日挑战 · {run.dailyDate}</span>}
+          {challengeDef && <span className="map-run-badge is-challenge" title={challengeDef.summary}>{challengeDef.badge}</span>}
+          {bossVariant && <span className="map-run-badge is-variant" title={bossVariant.detail}>终局首领：{bossVariant.badge}（{bossVariant.summary}）</span>}
+        </div>}
         <p className="map-tactical-tip" role="status">{tip}</p>
       </div>
-      {run.nextBattleModifiers?.length ? <aside className="tactical-advantages"><b>已激活下战战术优势</b>{run.nextBattleModifiers.map((modifier, index) => <span key={index}>{battleModifierLabel(modifier)}</span>)}</aside> : null}
+      {(run.nextBattleModifiers?.length || run.timedEffects?.length) ? <aside className="tactical-advantages">
+        <b>{run.nextBattleModifiers?.length ? '已激活下战战术优势' : '已激活长期效果'}</b>
+        {run.nextBattleModifiers?.map((modifier, index) => <span key={`m-${index}`}>{battleModifierLabel(modifier)}</span>)}
+        {run.timedEffects?.map(effect => (
+          <span key={effect.id} className={effect.clearableNegative || effect.bossOnly ? 'timed-neg' : 'timed-pos'}>
+            {timedRunEffectLabel(effect, theme, run.deck)}
+          </span>
+        ))}
+      </aside> : null}
       <div className="act-milestones">{ACT_TITLES.map((title, i) => {
         const actNum = i + 1, status = actNum < currentAct ? 'completed' : actNum === currentAct ? 'active' : 'locked';
         return <div key={title} className={status} aria-label={`${actNames[i]} ${title} ${status === 'locked' ? '未解锁' : status === 'completed' ? '已通关' : '当前章节'}`}>
@@ -216,9 +259,21 @@ export function MapView({ run, theme, onNode, onDeck, onCodex, onSettings, onHom
               {visited ? <CheckIcon size={28}/> : <Icon size={n.type === 'boss' ? 38 : 28}/>}
             </span>
             <b>{diagnostic ? '告警诊断' : theme.terminology.mapNodeLabels[n.type]}</b>
-            <small>{actNames[n.act - 1]} · 第 {n.layer} 层{n.type === 'elite' && ' · 插件奖励'}</small>
+            <small><span className="node-sub-tag">{actNames[n.act - 1]} · 第 {n.layer} 层</span>{n.type === 'elite' ? <span className="node-sub-tag"> · 插件奖励</span> : n.type === 'boss' && bossVariant ? <span className="node-sub-tag"> · {bossVariant.name}</span> : diagnostic && n.layer === 3 && isV2 ? <span className="node-sub-tag"> · 直通精英</span> : ''}</small>
             {hoverTarget && focused === n.id && !previewNode && anchoredHint(hoverTarget,
-              <span className="micro-hint node-preview">{n.encounterId ? theme.encounters[n.encounterId].name : n.eventId ? theme.events[n.eventId].title : `恢复 ${getAscensionRules(run.ascensionLevel ?? 0).campHeal} 可用性 / 升级 / 下线`}</span>,
+              <span className="micro-hint node-preview">
+                {n.encounterId
+                  ? `${theme.encounters[n.encounterId].name}${n.type === 'boss' && bossVariant ? ` · ${bossVariant.badge}（${bossVariant.summary}）` : ''}`
+                  : n.eventId
+                    ? `${getEventPresentation(theme, n.eventId, rv).title}${diagnostic && n.layer === 3 && isV2 ? '（完成后直通第 4 层精英）' : ''}`
+                    : n.type === 'market'
+                      ? `资源市场 · 购牌 / 插件 / 删牌${run.challengeMode === 'tight_budget' ? '（全商品 +1 预算）' : ''}`
+                      : n.type === 'lab'
+                        ? '架构实验室 · 复制 / 删牌 / 注入 / 优化'
+                        : run.challengeMode === 'zero_downtime'
+                          ? '零停机禁回血 · 仅可升级 / 下线'
+                          : `恢复 ${campHealAmount} 可用性 / 升级 / 下线`}
+              </span>,
               true,
             )}
           </button>;
@@ -236,13 +291,36 @@ export function MapView({ run, theme, onNode, onDeck, onCodex, onSettings, onHom
             <span className="eyebrow">
               {actNames[previewNode.act - 1]} · 第 {previewNode.layer} 层 · {previewDiag ? '线上告警诊断' : theme.terminology.mapNodeLabels[previewNode.type]}
             </span>
-            <h3>{previewEncounter ? previewEncounter.name : previewEvent ? previewEvent.title : '调优营地'}</h3>
-            <p>{previewEncounter ? previewEncounter.subtitle : previewEvent ? previewEvent.subtitle : `可选择热修复恢复 ${getAscensionRules(run.ascensionLevel ?? 0).campHeal} 点可用性、锻造金卡或下线技术债。`}</p>
+            <h3>
+              {previewEncounter
+                ? previewEncounter.name
+                : previewEvent
+                  ? previewEvent.title
+                  : previewNode.type === 'market'
+                    ? '资源市场'
+                    : previewNode.type === 'lab'
+                      ? '架构实验室'
+                      : '调优营地'}
+            </h3>
+            <p>
+              {previewEncounter
+                ? previewEncounter.subtitle
+                : previewEvent
+                  ? previewEvent.subtitle
+                  : previewNode.type === 'market'
+                    ? `当前预算 ${run.budget ?? 0}：可购买 3 张精选单卡、普通/核心插件与删牌服务。`
+                    : previewNode.type === 'lab'
+                      ? `当前预算 ${run.budget ?? 0}：可执行一次复制、移除、关键词注入或 0 预算极限优化。`
+                      : `可选择热修复恢复 ${campHealAmount} 点可用性、锻造金卡或下线技术债。`}
+            </p>
             <div className="map-sheet-tags">
               {previewEncDef && <span>敌方可用性 {previewEncDef.maxHp + (previewNode.empowered ? 4 : 0)}</span>}
               {previewEncDef?.hasPhaseTwo && <span className="tag-boss">含二阶段形态</span>}
-              {previewNode.type === 'elite' && <span className="tag-reward">胜出掉落{theme.terminology.relicName}</span>}
-              {previewDiag && <span className="tag-diag">命中根因获下战先手优势</span>}
+              {previewNode.type === 'boss' && bossVariant && <span className="tag-boss">{bossVariant.badge} · {bossVariant.summary}</span>}
+              {previewNode.type === 'elite' && <span className="tag-reward">胜出掉落{theme.terminology.relicName}{isV2 ? ' +5 预算' : ''}</span>}
+              {previewNode.type === 'battle' && isV2 && <span className="tag-reward">胜出 +{normalBattleBudget} 预算</span>}
+              {previewDiag && <span className="tag-diag">命中根因获下战先手优势{isV2 ? ' +2 预算' : ''}</span>}
+              {previewDiag && previewLeadsToElite && <span className="tag-emp">完成后直通第 4 层精英战</span>}
               {previewNode.empowered && <span className="tag-emp">强化遭遇</span>}
             </div>
           </div>

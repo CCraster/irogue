@@ -6,7 +6,7 @@
   height: min(850px, 100%);
   font-size: 14px;
 }
-[data-visual-theme="titanium-bronze"] :is(.gallery-panel,.archive-detail) { --metal: #f3ce85; }
+:root :is(.gallery-panel,.archive-detail) { --metal: #f3ce85; }
 .gallery-panel .modal-heading, .archive-detail .modal-heading { flex: none; }
 .archive-tabs, .archive-tools, .archive-chips, .archive-tools span {
   display: flex;

@@ -6,8 +6,9 @@ import { getEnemyNextIntent } from './engine/ai';
 import { loadMuted, saveMuted } from './ui/mutedStore';
 import { recordCampaignClear, loadCampaignProgress, clearedCampaignIds, campaignUnlocked } from './ui/campaignStore';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { rerollRewardPacks, resolvePostBattleQuiz, createNewRun, loadRun, saveRun, startCurrentBattle, reduceBattle, runAiTurn, resolveBattleOutcome, pickRewardCardPack, pickRewardRelic, createSeededRng, IllegalActionError, ENCOUNTERS_BY_ID, chooseMapNode, resolveEventChoice, applyCampHeal, applyCampUpgrade, applyCampRemove, applyMulligan, skipReward, clearRun, type NewRunOptions, type RunState, type BattleState, type PlayerAction, type GameEvent } from './engine';
+import { CURRENT_RULES_VERSION, EconomyError, RuleInvariantError, getRulesVersion, rerollRewardPacks, resolvePostBattleQuiz, createNewRun, startCurrentBattle, reduceBattle, runAiTurn, resolveBattleOutcome, pickRewardCardPack, pickRewardRelic, createSeededRng, IllegalActionError, ENCOUNTERS_BY_ID, chooseMapNode, resolveEventChoice, applyCampHeal, applyCampUpgrade, applyCampRemove, applyMulligan, skipCamp, skipReward, buyMarketCard, buyMarketRelic, buyMarketRemove, leaveMarket, applyLabDuplicate, applyLabRemove, applyLabKeyword, applyLabExtremeOptimize, leaveLab, type RunState, type BattleState, type PlayerAction, type GameEvent } from './engine';
 import type { BoardApp, SafeInsets } from './renderer';
+import type { LoadPreviewInfo } from './renderer/BattlePreview';
 import { getThemePack, loadThemeId, saveThemeId } from './themes/gameRegistry';
 import { loadLearningProgress, saveLearningProgress, type KnowledgeStatus, type LearningProgress } from './themes/learningStore';
 import { HomeView } from './ui/HomeView';
@@ -17,6 +18,8 @@ import { shouldOfferMulligan, battleKnowledge, eventKnowledge, knowledgeFor, sum
 import { MapView } from './ui/MapView';
 import { EventView } from './ui/EventView';
 import { CampView, ForgeResult } from './ui/CampView';
+import { MarketView } from './ui/MarketView';
+import { LabView } from './ui/LabView';
 import { clearUrlDebugParam, loadInitialDebugEnabled, saveDebugMode } from './ui/debugStore';
 import { FullscreenGuideModal } from './ui/InstallGuide';
 import { LegacyDomainModal } from './ui/LegacyDomainModal';
@@ -36,9 +39,20 @@ import { Modal } from './ui/Modal';
 import { lazyModal } from './ui/lazyModal';
 import { SettingsModal } from './ui/SettingsModal';
 import { limitPreloads } from './renderer/AssetPreloader';
-import { RunSetupModal } from './ui/RunSetupModal';
+import { RunSetupModal, type RunStartRequest } from './ui/RunSetupModal';
 import { MulliganOverlay } from './ui/MulliganOverlay';
-import { loadAscension, nextUnlockedLevel, saveAscension, recordClassClear } from './ui/ascensionStore';
+import { loadAscension, loadClassRecords, nextUnlockedLevel, saveAscension, recordClassClear } from './ui/ascensionStore';
+import { recordChallengeRunResult } from './ui/challengeStore';
+import { markDailyAttemptStarted, recordDailyRunResult } from './ui/dailyStore';
+import {
+  loadOnboarding,
+  markOnboardingSeen,
+  ONBOARDING_BY_ID,
+  resetOnboarding,
+  shouldShowOnboardingStep,
+  skipAllOnboarding,
+  type OnboardingStepId,
+} from './ui/onboardingStore';
 import { loadSettings, saveSettings, toggleFullscreen, getFullscreenControl, type GameSettings } from './ui/settingsStore';
 import { sharedSound } from './renderer/Sound';
 import { readableMessageMs, rejectToastMs } from './renderer/HeroQuips';
@@ -46,7 +60,7 @@ import { bindAudioGestures, bindCheckpoint, bindDisableZoom } from './ui/appLife
 import type { AnchoredCardPreview as HoverCardPreview } from './renderer/BoardApp';
 import { CloseIcon, InfoIcon, SettingsIcon, CodexIcon, HomeIcon } from './ui/Icons';
 import { beginRunLearning } from './ui/runLearningStore';
-import { loadSession, saveSession, matchingBattle, initialSession, getStorageSummary } from './ui/sessionStore';
+import { clearActiveRun, loadActiveRunAndSession, saveActiveRunAndSession, saveSession, matchingBattle, requiresBattleSnapshot, initialSession, getStorageSummary } from './ui/sessionStore';
 import { cleanupIncompatibleLocalRun, type SavePayloadV1 } from './ui/saveTransfer';
 import TacticalAdvisor from './ui/TacticalAdvisor';
 const GalleryModal = lazyModal(() => import('./ui/GalleryModal'));
@@ -123,7 +137,8 @@ const readMuted = loadMuted;
 export default function App() {
   const [initial] = useState(() => {
     const incompatibleRunNotice = cleanupIncompatibleLocalRun();
-    const settings = loadSettings(), run = loadRun(), session = loadSession(undefined, run);
+    const settings = loadSettings();
+    const { run, session } = loadActiveRunAndSession();
     return { settings, run, session, incompatibleRunNotice, ...initialSession(settings, run, session) };
   });
   const [legacyDomainOpen, setLegacyDomainOpen] = useState(() =>
@@ -180,6 +195,17 @@ export default function App() {
   // 诊断展示保留结算前快照，实际征程立即保存为 map；刷新直接恢复已结算状态。
   const [diagnosticReview, setDiagnosticReview] = useState<RunState | null>(null);
   const [campaignProgress, setCampaignProgress] = useState(loadCampaignProgress);
+  const [onboarding, setOnboarding] = useState(loadOnboarding);
+  const recordedOutcomeKeyRef = useRef<string | null>(null);
+  const dismissOnboarding = useCallback((step: OnboardingStepId) => {
+    setOnboarding(prev => markOnboardingSeen(prev, step));
+  }, []);
+  const skipOnboarding = useCallback(() => {
+    setOnboarding(prev => skipAllOnboarding(prev));
+  }, []);
+  const handleResetOnboarding = useCallback(() => {
+    setOnboarding(resetOnboarding());
+  }, []);
   const [abyssUnlocked, setAbyssUnlocked] = useState(false);
   const [inspectTarget, setInspectTarget] = useState<Inspection | null>(null), [codexOpen, setCodexOpen] = useState(false);
   const anyModalOpen = !!(inspectTarget || codexOpen || settingsOpen || guideOpen || fullscreenGuide || deckOpen || setupOpen || galleryOpen);
@@ -190,6 +216,7 @@ export default function App() {
     setHistoryOpen(false);
   }, [anyModalOpen]);
   const [hintDismissed, setHintDismissed] = useState(initial.session?.hintDismissed ?? false), [errorBanner, setErrorBanner] = useState(initial.incompatibleRunNotice ?? '');
+  const [loadPreview, setLoadPreview] = useState<LoadPreviewInfo | null>(null);
   const learningStart = useRef<{ seed: number; progress: LearningProgress } | null>(null);
   const theme = getThemePack(themeId), boardHostRef = useRef<HTMLDivElement>(null), boardRef = useRef<BoardApp | null>(null);
   const mutedRef = useRef(muted); mutedRef.current = muted;
@@ -236,21 +263,43 @@ export default function App() {
   const checkpoint = useCallback((state = battleRef.current) => {
     if (debugModeRef.current) return;
     const currentRun = runRef.current;
-    const battle = matchingBattle(state, currentRun) ? state : undefined;
-    if (!saveSession({ screen: sessionScreen.current, ...(battle && currentRun ? { battleState: battle, runSeed: currentRun.seed, nodeId: currentRun.currentNodeId, playerMaxHp: currentRun.playerMaxHp } : {}), hintDismissed: hintRef.current, updatedAt: Date.now() })) setErrorBanner('实时进度暂时无法保存到本机。');
+    // 不静默剥离非法战斗快照；把原样状态交给原子存储校验，异常时拒绝覆盖最后一份有效进度并给出明确提示。
+    const battle = currentRun?.status === 'in_battle' ? (state ?? undefined) : undefined;
+    const nextSession = {
+      screen: sessionScreen.current,
+      ...(battle && currentRun ? { battleState: battle, runSeed: currentRun.seed, nodeId: currentRun.currentNodeId, playerMaxHp: currentRun.playerMaxHp } : {}),
+      hintDismissed: hintRef.current,
+      updatedAt: Date.now(),
+    };
+    const ok = currentRun ? saveActiveRunAndSession(currentRun, nextSession) : saveSession(nextSession);
+    if (!ok) setErrorBanner('实时进度暂时无法保存到本机。');
   }, []);
+  const persistWithBattle = (nextRun: RunState, nextBattle: BattleState | null) => {
+    collect(runCollection(nextRun));
+    runRef.current = nextRun; setRun(nextRun);
+    const battleCandidate = nextRun.status === 'in_battle' ? nextBattle : null;
+    const matched = battleCandidate && matchingBattle(battleCandidate, nextRun) ? battleCandidate : null;
+    battleRef.current = matched; setBattleState(matched);
+    if (!debugModeRef.current) {
+      const nextSession = {
+        screen: sessionScreen.current,
+        ...(battleCandidate ? { battleState: battleCandidate, runSeed: nextRun.seed, nodeId: nextRun.currentNodeId, playerMaxHp: nextRun.playerMaxHp } : {}),
+        hintDismissed: hintRef.current,
+        updatedAt: Date.now(),
+      };
+      if (!saveActiveRunAndSession(nextRun, nextSession)) {
+        setErrorBanner('本机存储不可用或战局校验异常，当前进度仅在此页面保留。');
+      }
+    }
+  };
   const persist = (next: RunState) => {
-    collect(runCollection(next));
-    runRef.current = next; setRun(next);
-    if (next.status !== 'in_battle') { battleRef.current = null; setBattleState(null); }
-    if (!debugModeRef.current && !saveRun(next)) setErrorBanner('本机存储不可用，当前进度仅在此页面保留。');
-    checkpoint();
+    persistWithBattle(next, next.status === 'in_battle' ? battleRef.current : null);
   };
   useEffect(() => { checkpoint(); }, [screen, hintDismissed, checkpoint]);
   useEffect(() => {
     // 练习不产生存档，切后台也不要用练习前的内存快照覆盖其他标签页的最新进度。
     if (practiceOpen) return;
-    const save = () => { if (!debugModeRef.current && runRef.current && !saveRun(runRef.current)) setErrorBanner('征程暂时无法保存到本机。'); checkpoint(); };
+    const save = () => { checkpoint(); };
     return bindCheckpoint(save);
   }, [checkpoint, practiceOpen]);
   const safeProbeRef = useRef<HTMLDivElement>(null), safeInsetsRef = useRef<SafeInsets>({ top: 0, bottom: 0, left: 0, right: 0 });
@@ -302,7 +351,20 @@ export default function App() {
   const inspectRef = useRef(inspect); inspectRef.current = inspect;
   const activeBattle = screen === 'run' && run?.status === 'in_battle';
   useEffect(() => {
-    if (run?.status !== 'victory' || debugModeRef.current) return;
+    if (!run || (run.status !== 'victory' && run.status !== 'defeat') || debugModeRef.current) return;
+    const outcomeKey = `${run.seed}:${run.status}:${run.stage}:${run.dailyDate ?? ''}:${run.challengeMode ?? ''}`;
+    if (recordedOutcomeKeyRef.current === outcomeKey) return;
+    recordedOutcomeKeyRef.current = outcomeKey;
+    // 每日挑战与挑战模式独立记录成绩，不修改标准战役通关、职业记录或压测进阶解锁。
+    if (run.dailyDate) {
+      if (!recordDailyRunResult(run)) setErrorBanner('每日挑战成绩暂时无法保存到本机。');
+      return;
+    }
+    if (run.challengeMode) {
+      if (!recordChallengeRunResult(run)) setErrorBanner('挑战模式成绩暂时无法保存到本机。');
+      return;
+    }
+    if (run.status !== 'victory') return;
     const wasUnlocked = campaignUnlocked('campaign_abyss', loadCampaignProgress());
     if (!recordCampaignClear(run)) setErrorBanner('战役通关进度暂时无法保存到本机。');
     if (!wasUnlocked && campaignUnlocked('campaign_abyss', loadCampaignProgress())) setAbyssUnlocked(true);
@@ -310,35 +372,43 @@ export default function App() {
     if (!recordClassClear(run.classId ?? 'concurrency', run.ascensionLevel ?? 0)) setErrorBanner('职业通关记录暂时无法保存到本机。');
     const next = nextUnlockedLevel(highestAscension, run.ascensionLevel ?? 0);
     if (next > highestAscension) { setHighestAscension(next); if (!saveAscension(next)) setErrorBanner('压测解锁进度暂时无法保存到本机，本次页面中仍可选择。'); }
-  }, [run?.status, run?.ascensionLevel, highestAscension]);
+  }, [run, highestAscension]);
   useEffect(() => {
     if (!activeBattle || !runRef.current || !boardHostRef.current) return;
     const currentToken = ++token.current, currentRun = runRef.current;
     locked.current = true; setBusy(true); skip.current = false;
-    const restored = matchingBattle(battleRef.current, currentRun) ? battleRef.current : debugModeRef.current ? undefined : loadSession(undefined, currentRun)?.battleState;
-    transitionSkipped.current = false; setBoardReady(false); setBoardFailed(false); setTransition(!restored); setLogs([]); setHeroMenu(false); setReveal(undefined); setPreview(null);
-    if (!restored) sharedSound.play('vsTransition');
+    const restored = matchingBattle(battleRef.current, currentRun) ? battleRef.current : debugModeRef.current ? undefined : loadActiveRunAndSession().session?.battleState;
+    const verifiedRestored = matchingBattle(restored, currentRun) ? restored : undefined;
+    transitionSkipped.current = false; setBoardReady(false); setBoardFailed(false); setTransition(!verifiedRestored); setLogs([]); setHeroMenu(false); setReveal(undefined); setPreview(null);
+    if (!verifiedRestored) sharedSound.play('vsTransition');
+    if (!verifiedRestored && requiresBattleSnapshot(currentRun)) {
+      setErrorBanner('当前战斗快照已缺失或损坏，无法重复消费开战效果，请返回主菜单开启新征程。');
+      setTransition(false); setBusy(false); locked.current = false;
+      return;
+    }
     const transitionStart = performance.now();
-    const started = restored ? undefined : startCurrentBattle(currentRun);
-    if (started) persist(started.run);
-    const initial = restored ?? started!.state;
+    const started = verifiedRestored ? undefined : startCurrentBattle(currentRun);
+    const initial = verifiedRestored ?? started!.state;
+    // 单条原子记录同时保存已消费长期效果的征程与初始战斗快照，彻底消除开战中断窗口。
+    if (started) persistWithBattle(started.run, initial);
+    else { battleRef.current = initial; setBattleState(initial); checkpoint(initial); }
     const removedAtStart = (started?.events ?? []).filter((e): e is Extract<GameEvent, { type: 'ENEMY_CARD_REMOVED' }> => e.type === 'ENEMY_CARD_REMOVED');
-    battleRef.current = initial; setBattleState(initial); checkpoint(initial); collect(battleCollection(initial));
+    collect(battleCollection(initial));
     const encDef = ENCOUNTERS_BY_ID[initial.encounterId];
     // 登场语音仅跟随新战斗的可见转场或换牌确认。恢复对局时不补读。
     pendingIntro.current = undefined;
-    if (!restored) {
+    if (!verifiedRestored) {
       if (encDef.tier === 'boss') sharedSound.playCue(initial.encounterId, 'intro', 'boss');
       else {
         pendingIntro.current = initial.encounterId;
       }
     }
-    sharedSound.setBattleIntensity(initial.enemyPhaseTwoTriggered ? 'boss_phase2' : encDef?.tier === 'boss' || encDef?.hasPhaseTwo ? 'boss' : 'normal');
+    sharedSound.setBattleTheme(initial.encounterId, initial.enemyPhaseTwoTriggered ? 'boss_phase2' : encDef?.tier === 'boss' || encDef?.hasPhaseTwo ? 'boss' : 'normal');
     encountered.current = new Set(currentRun.encounteredCardIds);
     discover(battleKnowledge(theme, currentRun, initial));
     if (initial.phase === 'ended' && initial.winner) {
       persist(resolveBattleOutcome(currentRun, initial.winner, { playerHp: initial.player.hp, turns: initial.turn,
-        cardsPlayed: initial.player.cardsPlayedThisBattle, encounteredCardIds: [...encountered.current] }));
+        cardsPlayed: initial.player.cardsPlayedThisBattle, encounteredCardIds: [...encountered.current], liveStats: initial.liveStats }));
       setTransition(false); setBusy(false); locked.current = false;
       return;
     }
@@ -351,7 +421,7 @@ export default function App() {
       board = new BoardApp(boardHostRef.current!, { visual: settingsRef.current, sound: sharedSound, muted: mutedRef.current, callbacks: {
         onAction: a => actionRef.current(a), onAimStart: () => setHintDismissed(true), onInspect: t => inspectRef.current(t), onError: report,
         onHeroMenu: () => setHeroMenu(true), onReveal: setReveal,
-        onOpenPile: pile => setDeckOpen(pile === 'discard' ? 'discard' : 'deck'), onRelicTriggered: relicTriggered, onEasterEgg: reject, onHoverPreview: receivePreview, onRejectHint: reject, onCombatLog: entry => setLogs(prev => [...prev.slice(-39), entry]),
+        onOpenPile: pile => setDeckOpen(pile === 'discard' ? 'discard' : 'deck'), onRelicTriggered: relicTriggered, onEasterEgg: reject, onHoverPreview: receivePreview, onLoadPreview: setLoadPreview, onRejectHint: reject, onCombatLog: entry => setLogs(prev => [...prev.slice(-39), entry]),
         onBossPhaseShift: info => new Promise<void>(resolve => {
           if (token.current !== currentToken || skip.current || !info.phaseTwoStyle) { resolve(); return; }
           cutsceneResolveRef.current?.();
@@ -372,7 +442,7 @@ export default function App() {
       }
       const vsTier = resolveVsTier(initial.encounterId);
       const minTransitionMs = vsDurationMs(vsTier);
-      const waitMs = restored || transitionSkipped.current
+      const waitMs = verifiedRestored || transitionSkipped.current
         ? 0
         : Math.max(vsMinVisibleAfterReadyMs(vsTier), minTransitionMs - (performance.now() - transitionStart));
       if (waitMs > 0) {
@@ -393,7 +463,7 @@ export default function App() {
         discover(eventKnowledge(theme, ai.events));
         await board.playEvents(ai.events, ai.state);
         if (token.current !== currentToken) return;
-        if (ai.state.phase === 'ended' && ai.state.winner) persist(resolveBattleOutcome(runRef.current!, ai.state.winner, { playerHp: ai.state.player.hp, turns: ai.state.turn, cardsPlayed: ai.state.player.cardsPlayedThisBattle, encounteredCardIds: [...encountered.current] }));
+        if (ai.state.phase === 'ended' && ai.state.winner) persist(resolveBattleOutcome(runRef.current!, ai.state.winner, { playerHp: ai.state.player.hp, turns: ai.state.turn, cardsPlayed: ai.state.player.cardsPlayedThisBattle, encounteredCardIds: [...encountered.current], liveStats: ai.state.liveStats }));
       }
       if (!transitionSkipped.current) { setTransition(false); locked.current = false; setBusy(false); }
     }).catch(error => {
@@ -405,14 +475,14 @@ export default function App() {
       setBusy(false);
       setTransition(false);
     });
-    return () => { sharedSound.stopVoice(); ++token.current; transitionWaitResolveRef.current?.(); finishBossCutscene(); boardRef.current = null; board?.destroy(); locked.current = false; };
+    return () => { sharedSound.stopVoice(); sharedSound.clearBattleDynamics(); ++token.current; transitionWaitResolveRef.current?.(); finishBossCutscene(); boardRef.current = null; board?.destroy(); locked.current = false; };
     // 战斗只在关卡/主题切换时重建；逐动作快照由 playEvents 对齐，避免打断动画。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBattle, run?.currentNodeId, battleEpoch, themeId, discover, report, reject, receivePreview]);
   useEffect(() => { sharedSound.setMuted(muted); }, [muted]);
   useEffect(() => { sharedSound.setSettings(settings); boardRef.current?.setVisualOptions(settings); }, [settings]);
-  const ambience = screen === 'home' ? 'home' : run?.status === 'in_battle' ? 'battle' : run?.status === 'event' ? 'event'
-    : run?.status === 'camp' || forged ? 'camp' : 'map';
+  const ambience = screen === 'home' ? 'home' : run?.status === 'in_battle' ? 'battle' : run?.status === 'event' || run?.status === 'lab' ? 'event'
+    : run?.status === 'camp' || run?.status === 'market' || forged ? 'camp' : 'map';
   useEffect(() => { sharedSound.setAmbience(ambience); return () => sharedSound.setAmbience('none'); }, [ambience]);
   useEffect(() => bindAudioGestures(sharedSound), []);
   useEffect(() => bindDisableZoom(), []);
@@ -424,7 +494,7 @@ export default function App() {
     const play = async (state: BattleState, events: GameEvent[]) => {
       if (!valid()) return;
       battleRef.current = state; setBattleState(state); checkpoint(state); collect(battleCollection(state, events)); clearPreview();
-      if (events.some(event => event.type === 'BOSS_PHASE_SHIFT')) sharedSound.setBattleIntensity('boss_phase2');
+      if (events.some(event => event.type === 'BOSS_PHASE_SHIFT')) sharedSound.setBattleTheme(state.encounterId, 'boss_phase2');
       for (const e of events) if (e.type === 'CARD_PLAYED' || e.type === 'CARD_DRAWN' && e.side === 'player') encountered.current.add(e.defId);
       discover(eventKnowledge(theme, events));
       if (skip.current) board.syncState(state, theme); else await board.playEvents(events, state);
@@ -432,7 +502,7 @@ export default function App() {
     const finish = async (state: BattleState) => {
       if (state.phase !== 'ended') return false;
       if (!skip.current) await delay(settingsRef.current.quality === 'eco' ? 350 : 780);
-      if (valid() && state.winner) persist(resolveBattleOutcome(runRef.current!, state.winner, { playerHp: state.player.hp, turns: state.turn, cardsPlayed: state.player.cardsPlayedThisBattle, encounteredCardIds: [...encountered.current] }));
+      if (valid() && state.winner) persist(resolveBattleOutcome(runRef.current!, state.winner, { playerHp: state.player.hp, turns: state.turn, cardsPlayed: state.player.cardsPlayedThisBattle, encounteredCardIds: [...encountered.current], liveStats: state.liveStats }));
       return true;
     };
     void (async () => {
@@ -446,7 +516,7 @@ export default function App() {
         await play(ai.state, ai.events);
         if (valid()) await finish(ai.state);
       }
-    })().catch(error => { if (!valid()) return; if (error instanceof IllegalActionError) reject(error.message); else report(error); }).finally(() => { if (valid()) { locked.current = false; setBusy(false); setTransition(false); } });
+    })().catch(error => { if (!valid()) return; if (error instanceof IllegalActionError) reject(error.message); else if (error instanceof RuleInvariantError) { console.error('[iRogue RuleInvariant]', error); setErrorBanner('触发连锁安全上限，已保留原战斗状态并阻断异常循环。'); } else report(error); }).finally(() => { if (valid()) { locked.current = false; setBusy(false); setTransition(false); } });
   };
   debugSceneRef.current = next => {
     if (!debugModeRef.current) {
@@ -459,13 +529,31 @@ export default function App() {
   };
   const home = () => { setConfirmLeaveRoom(false); setDiagnosticReview(null); exitDemo(); sessionScreen.current = 'home'; ++token.current; if (runRef.current) persist(runRef.current); setInspectTarget(null); setCodexOpen(false); setPreview(null); setTransition(false); setScreen('home'); };
   const requestRoomHome = () => {
-    if (!diagnosticReview && (runRef.current?.status === 'camp' || runRef.current?.status === 'event')) {
+    if (!diagnosticReview && (runRef.current?.status === 'camp' || runRef.current?.status === 'event' || runRef.current?.status === 'market' || runRef.current?.status === 'lab')) {
       setConfirmLeaveRoom(true);
       return;
     }
     home();
   };
-  const start = (options: NewRunOptions) => { setDiagnosticReview(null); setAbyssUnlocked(false); exitDemo(); sessionScreen.current = 'run'; battleRef.current = null; setBattleState(null); ++token.current; setSetupOpen(false); clearPreview(); setHintDismissed(false); const next = createNewRun(crypto.getRandomValues(new Uint32Array(1))[0], { ...options, clearedCampaignIds: clearedCampaignIds(loadCampaignProgress()), debug: debugEnabled }); learningStart.current = { seed: next.seed, progress: { ...progressRef.current } }; if (!beginRunLearning(next.seed, progressRef.current)) setErrorBanner('本局知识战报暂时无法保存。'); persist(next); setScreen('run'); };
+  const start = (options: RunStartRequest) => {
+    setDiagnosticReview(null); setAbyssUnlocked(false); exitDemo();
+    recordedOutcomeKeyRef.current = null;
+    sessionScreen.current = 'run'; battleRef.current = null; setBattleState(null); ++token.current; setSetupOpen(false); clearPreview(); setHintDismissed(false);
+    const { seed: requestedSeed, ...runOptions } = options;
+    if (runOptions.dailyDate && !markDailyAttemptStarted(runOptions.dailyDate)) {
+      setErrorBanner('每日挑战记录暂时无法更新，请检查本机存储。');
+    }
+    const seed = requestedSeed ?? crypto.getRandomValues(new Uint32Array(1))[0];
+    const next = createNewRun(seed, {
+      ...runOptions,
+      clearedCampaignIds: clearedCampaignIds(loadCampaignProgress()),
+      classRecords: loadClassRecords(),
+      debug: debugEnabled,
+    });
+    learningStart.current = { seed: next.seed, progress: { ...progressRef.current } };
+    if (!beginRunLearning(next.seed, progressRef.current)) setErrorBanner('本局知识战报暂时无法保存。');
+    persist(next); setScreen('run');
+  };
   const confirmMulligan = (uids: string[]) => {
     if (!boardReady || transition || !battleRef.current || !shouldOfferMulligan(battleRef.current)) return;
     try {
@@ -492,7 +580,7 @@ export default function App() {
     if (current.kind === 'card' && current.aiming) boardRef.current?.cancelAiming();
     if (current.kind === 'boss_skill') inspect({ kind: 'hero', side: 'enemy', isPower: current.source !== 'hero' });
     else if (current.kind === 'player_skill') inspect({ kind: 'hero', side: 'player', isPower: current.source !== 'hero' });
-    else inspect({ kind: 'card', defId: current.defId, upgraded: current.upgraded });
+    else inspect({ kind: 'card', defId: current.defId, upgraded: current.upgraded, labMod: current.labMod });
   };
   const mute = () => { const next = !muted; setMuted(next); if (!saveMuted(next)) setErrorBanner('声音偏好暂时无法保存到本机。'); };
   const closeInspect = useCallback(() => setInspectTarget(null), []), closeCodex = useCallback(() => setCodexOpen(false), []);
@@ -526,6 +614,7 @@ export default function App() {
     setCollection(payload.collection);
     setCampaignProgress(payload.campaigns);
     setHighestAscension(payload.ascension);
+    setOnboarding(payload.onboarding ?? loadOnboarding());
     setHintDismissed(payload.session?.hintDismissed ?? false);
     learningStart.current = payload.runLearning;
 
@@ -572,7 +661,7 @@ export default function App() {
     };
     document.addEventListener('keydown', key); return () => document.removeEventListener('keydown', key);
   });
-  const scene = booting ? 'boot' : practiceOpen ? 'battle' : screen === 'home' ? 'home' : diagnosticReview || run?.status === 'event' ? 'event' : run?.status === 'in_battle' ? 'battle' : run?.status === 'camp' || forged ? 'camp' : run?.status === 'map' ? 'map' : 'reward';
+  const scene = booting ? 'boot' : practiceOpen ? 'battle' : screen === 'home' ? 'home' : diagnosticReview || run?.status === 'event' || run?.status === 'lab' ? 'event' : run?.status === 'in_battle' ? 'battle' : run?.status === 'camp' || run?.status === 'market' || forged ? 'camp' : run?.status === 'map' ? 'map' : 'reward';
   const preloadVoice = !muted && settings.voiceEnabled && settings.voiceVolume > 0;
   const mulliganActive = activeBattle && boardReady && !transition && shouldOfferMulligan(battleState);
   const activeAnimation = busy || transition || !!bossCutscene;
@@ -622,24 +711,66 @@ export default function App() {
       if (!requestedFullscreen.current) setFullscreenGuide('first-visit');
     });
   }, [homeIdle]);
-  const sceneColors = getSceneColors(settings.visualTheme);
-  useLayoutEffect(() => { syncSceneChrome(scene, settings.visualTheme); }, [scene, settings.visualTheme]);
+  const sceneColors = getSceneColors();
+  useLayoutEffect(() => { syncSceneChrome(scene); }, [scene]);
   const eventRun = diagnosticReview ?? (run?.status === 'event' ? run : null);
-  return <div className={`app-shell quality-${settings.quality} ${booting ? 'is-booting' : ''}`} data-visual-theme={settings.visualTheme} data-shake={settings.screenShake} style={{ '--scene-edge': sceneColors[scene], '--accent': theme.palette.playerAccent, '--motion-speed': settings.speedMultiplier } as React.CSSProperties} onClickCapture={e => { if (!(e.target as HTMLElement).closest('[role=switch], input[type=range]') && (e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('button:disabled')) sharedSound.play('uiClick'); }}>
+  const canShowOnboarding = !booting && !debugModeRef.current && !anyModalOpen && !practiceOpen && !transition && !bossCutscene && !mulliganActive;
+  const battleOnboardingId: OnboardingStepId | null = (() => {
+    if (!canShowOnboarding || !activeBattle || !boardReady || !battleState || busy || !!preview) return null;
+    const loadVal = battleState.load?.value ?? 0;
+    if (loadVal >= 10 && shouldShowOnboardingStep(onboarding, 'full_load')) return 'full_load';
+    if (loadVal >= 6 && shouldShowOnboardingStep(onboarding, 'high_load')) return 'high_load';
+    if (ENCOUNTERS_BY_ID[battleState.encounterId]?.isElite && shouldShowOnboardingStep(onboarding, 'first_elite')) return 'first_elite';
+    if (run?.stage === 1 && battleState.turn === 1 && shouldShowOnboardingStep(onboarding, 'battle_basics')) return 'battle_basics';
+    return null;
+  })();
+  const roomOnboardingId: OnboardingStepId | null = (() => {
+    if (!canShowOnboarding || screen !== 'run' || !run || diagnosticReview) return null;
+    if (run.status === 'reward' && shouldShowOnboardingStep(onboarding, 'first_reward')) return 'first_reward';
+    if ((run.status === 'market' || run.status === 'lab') && shouldShowOnboardingStep(onboarding, 'first_economy')) return 'first_economy';
+    return null;
+  })();
+  const battleOnboardingStep = battleOnboardingId ? ONBOARDING_BY_ID[battleOnboardingId] : null;
+  const roomOnboardingStep = roomOnboardingId ? ONBOARDING_BY_ID[roomOnboardingId] : null;
+  const roomOnboardingBanner = roomOnboardingStep && roomOnboardingId ? (
+    <div className="room-onboarding-toast" role="note" aria-label={`新手引导：${roomOnboardingStep.title}`}>
+      <strong className="room-onboarding-title">{roomOnboardingStep.title}</strong>
+      <div className="room-onboarding-actions">
+        <button type="button" className="battle-hint-guide" onClick={skipOnboarding}>跳过全部</button>
+        <button type="button" className="battle-hint-close" aria-label="知道了" onClick={() => dismissOnboarding(roomOnboardingId)}><CloseIcon size={14}/></button>
+      </div>
+      <p className="room-onboarding-body">{roomOnboardingStep.body}</p>
+    </div>
+  ) : null;
+  return <div className={`app-shell quality-${settings.quality} ${booting ? 'is-booting' : ''}`} data-shake={settings.screenShake} style={{ '--scene-edge': sceneColors[scene], '--accent': theme.palette.playerAccent, '--motion-speed': settings.speedMultiplier } as React.CSSProperties} onClickCapture={e => { if (!(e.target as HTMLElement).closest('[role=switch], input[type=range]') && (e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('button:disabled')) sharedSound.play('uiClick'); }}>
     <div ref={safeProbeRef} className="safe-area-probe" aria-hidden="true"/>
     <div className="safari-top-chrome-anchor" aria-hidden="true"/>
     <div className="safari-bottom-chrome-anchor" aria-hidden="true"/>
     {practiceOpen ? <PuzzleRoomHost theme={theme} quality={settings.quality} onClose={() => setPracticeOpen(false)}/> : screen === 'home' ? <HomeView collected={collection.cards.length} onGallery={() => setGalleryOpen(true)} onPuzzles={() => setPracticeOpen(true)} inert={booting || !!fullscreenGuide || legacyDomainOpen} theme={theme} savedRun={run} progress={learningProgress} muted={muted} quality={settings.quality} debugEnabled={debugEnabled} onMute={mute} onStart={openSetup} onContinue={() => { setScreen('run'); }} onCodex={() => setCodexOpen(true)} onGuide={() => setGuideOpen(true)} onSettings={() => setSettingsOpen(true)} onFullscreen={fullscreen} onToggleDebug={toggleDebugMode}/>
-      : eventRun ? <EventView key={`${eventRun.currentNodeId}:${sceneEpoch}`} run={eventRun} theme={theme} quality={settings.quality} onContinue={() => setDiagnosticReview(null)} onChoice={(i, selectedCardUid) => {
+      : eventRun ? <EventView key={`${eventRun.currentNodeId}:${sceneEpoch}`} run={eventRun} theme={theme} quality={settings.quality} onContinue={() => setDiagnosticReview(null)} onChoice={(i, selectedCardUid, selectedTempDefId) => {
         const current = runRef.current!;
-        const next = resolveEventChoice(current, i, selectedCardUid);
+        const next = resolveEventChoice(current, i, selectedCardUid, selectedTempDefId);
         const event = theme.events[current.map.nodes.find(n => n.id === current.currentNodeId)!.eventId!];
         if (event.diagnostic) setDiagnosticReview(current);
         discover([event.knowledgeId, ...(event.knowledgeIds ?? [])]); persist(next); return next;
       }} onKnowledge={id => inspect({ kind: 'knowledge', knowledgeId: id })}/>
-      : forged && run?.status === 'map' ? <ForgeResult theme={theme} defId={forged} skip={() => setForged(undefined)}/>
+      : forged && run?.status === 'map' ? <ForgeResult theme={theme} defId={forged} rulesVersion={getRulesVersion(run)} skip={() => setForged(undefined)}/>
       : run?.status === 'map' ? <MapView run={run} theme={theme} onNode={id => persist(chooseMapNode(run, id))} onDeck={() => setDeckOpen('deck')} onCodex={() => setCodexOpen(true)} onSettings={() => setSettingsOpen(true)} onHome={home} onInspect={inspect}/>
-      : run?.status === 'camp' ? <CampView key={`${run.currentNodeId}:${sceneEpoch}`} run={run} theme={theme} quality={settings.quality} onHeal={() => persist(applyCampHeal(run))} onUpgrade={uid => {
+      : run?.status === 'market' ? <MarketView key={`${run.currentNodeId}:${sceneEpoch}`} run={run} theme={theme} quality={settings.quality}
+        onboardingBanner={roomOnboardingBanner}
+        onBuyCard={slot => { try { persist(buyMarketCard(runRef.current!, slot)); } catch (error) { if (error instanceof EconomyError) reject(error.message); else report(error); } }}
+        onBuyRelic={slot => { try { persist(buyMarketRelic(runRef.current!, slot)); } catch (error) { if (error instanceof EconomyError) reject(error.message); else report(error); } }}
+        onBuyRemove={uid => { try { persist(buyMarketRemove(runRef.current!, uid)); } catch (error) { if (error instanceof EconomyError) reject(error.message); else report(error); } }}
+        onLeave={() => persist(leaveMarket(runRef.current!))}
+        onInspect={inspect}/>
+      : run?.status === 'lab' ? <LabView key={`${run.currentNodeId}:${sceneEpoch}`} run={run} theme={theme} quality={settings.quality}
+        onboardingBanner={roomOnboardingBanner}
+        onDuplicate={uid => { try { persist(applyLabDuplicate(runRef.current!, uid)); } catch (error) { if (error instanceof EconomyError) reject(error.message); else report(error); } }}
+        onRemove={uid => { try { persist(applyLabRemove(runRef.current!, uid)); } catch (error) { if (error instanceof EconomyError) reject(error.message); else report(error); } }}
+        onKeyword={(uid, kw) => { try { persist(applyLabKeyword(runRef.current!, uid, kw)); } catch (error) { if (error instanceof EconomyError) reject(error.message); else report(error); } }}
+        onExtremeOptimize={uid => { try { persist(applyLabExtremeOptimize(runRef.current!, uid)); } catch (error) { if (error instanceof EconomyError) reject(error.message); else report(error); } }}
+        onLeave={() => persist(leaveLab(runRef.current!))}/>
+      : run?.status === 'camp' ? <CampView key={`${run.currentNodeId}:${sceneEpoch}`} run={run} theme={theme} quality={settings.quality} onHeal={() => persist(applyCampHeal(run))} onSkip={() => persist(skipCamp(run))} onUpgrade={uid => {
         if (runRef.current?.status !== 'camp') return;
         const next = applyCampUpgrade(run, uid);
         const upgraded = next.deck.find(c => c.uid === uid && c.upgraded);
@@ -649,7 +780,7 @@ export default function App() {
           sharedSound.playCue('knight', 'camp_upgrade_' + (1 + Math.floor(Math.random() * 3)), 'event');
         }
       }} onRemove={uid => persist(applyCampRemove(run, uid))}/>
-      : activeBattle ? <><div ref={boardHostRef} className="board-host"/>{!boardReady && !boardFailed && <LoadingCurtain stageLabel={theme.encounters[encounterId]?.stageLabel} encounterName={theme.encounters[encounterId]?.name}/>}{battleState && run && <BattleHUD triggeredRelicId={triggeredRelicId} theme={theme} run={run} state={battleState} busy={boardReady && !transition && busy} review={summary(theme, learningProgress).review} hint={boardReady && !busy && !transition && !shouldOfferMulligan(battleState) && !preview && !hintDismissed && run.stage === 1 && battleState.turn === 1} onHint={() => setHintDismissed(true)} onGuide={() => setGuideOpen(true)} onHome={home} onCodex={() => setCodexOpen(true)} onInspect={inspect} onSkip={() => { skip.current = true; setReveal(undefined); sharedSound.stopVoice(); finishBossCutscene(); if (battleRef.current) boardRef.current?.syncState(battleRef.current, theme); }} onDeck={() => setDeckOpen('deck')} onDiscard={() => setDeckOpen('discard')} onHistory={() => setHistoryOpen(v => !v)} onMenuOpen={() => setHistoryOpen(false)} onSettings={() => setSettingsOpen(true)} onFullscreen={fullscreen}/>}<HoverCardOverlay preview={inspectTarget || codexOpen || settingsOpen || guideOpen || !!fullscreenGuide || deckOpen || transition || bossCutscene || battleState?.mulliganDone === false ? null : preview} theme={theme} enemyIntent={battleState ? getEnemyNextIntent(battleState) : undefined} onInspect={inspectPreview} onUseHeroPower={() => { boardRef.current?.useHeroPower(); }} onArmTargetCard={uid => { boardRef.current?.armHandCard(uid); }} onClose={clearPreview} onEnter={() => { previewEntered.current = true; clearTimeout(previewTimer.current); }} onLeave={() => { previewEntered.current = false; if (!previewRef.current?.pinned) receivePreview(null); }}/>{reveal && !bossCutscene && <EnemyReveal card={reveal} allies={battleState?.player.board.length ?? 0} key={reveal.uid} theme={theme}/>}
+      : activeBattle ? <><div ref={boardHostRef} className="board-host"/>{!boardReady && !boardFailed && <LoadingCurtain stageLabel={theme.encounters[encounterId]?.stageLabel} encounterName={theme.encounters[encounterId]?.name}/>}{battleState && run && <BattleHUD triggeredRelicId={triggeredRelicId} loadPreview={loadPreview} onboardingStep={battleOnboardingStep} onDismissOnboarding={battleOnboardingId ? () => dismissOnboarding(battleOnboardingId) : undefined} onSkipOnboarding={skipOnboarding} theme={theme} run={run} state={battleState} busy={boardReady && !transition && busy} review={summary(theme, learningProgress).review} hint={!battleOnboardingStep && !onboarding.skippedAll && boardReady && !busy && !transition && !shouldOfferMulligan(battleState) && !preview && !hintDismissed && run.stage === 1 && battleState.turn === 1} onHint={() => setHintDismissed(true)} onGuide={() => setGuideOpen(true)} onHome={home} onCodex={() => setCodexOpen(true)} onInspect={inspect} onSkip={() => { skip.current = true; setReveal(undefined); sharedSound.stopVoice(); finishBossCutscene(); if (battleRef.current) boardRef.current?.syncState(battleRef.current, theme); }} onDeck={() => setDeckOpen('deck')} onDiscard={() => setDeckOpen('discard')} onHistory={() => setHistoryOpen(v => !v)} onMenuOpen={() => setHistoryOpen(false)} onSettings={() => setSettingsOpen(true)} onFullscreen={fullscreen}/>}<HoverCardOverlay preview={inspectTarget || codexOpen || settingsOpen || guideOpen || !!fullscreenGuide || deckOpen || transition || bossCutscene || battleState?.mulliganDone === false ? null : preview} theme={theme} rulesVersion={getRulesVersion(battleState ?? run)} loadoutId={battleState?.playerLoadoutId ?? run?.loadoutId} bossVariantId={battleState?.bossVariantId} enemyIntent={battleState ? getEnemyNextIntent(battleState) : undefined} onInspect={inspectPreview} onUseHeroPower={() => { boardRef.current?.useHeroPower(); }} onArmTargetCard={uid => { boardRef.current?.armHandCard(uid); }} onClose={clearPreview} onEnter={() => { previewEntered.current = true; clearTimeout(previewTimer.current); }} onLeave={() => { previewEntered.current = false; if (!previewRef.current?.pinned) receivePreview(null); }}/>{reveal && !bossCutscene && <EnemyReveal card={reveal} allies={battleState?.player.board.length ?? 0} rulesVersion={getRulesVersion(battleState ?? run)} key={reveal.uid} theme={theme}/>}
         {boardReady && battleState && boardRef.current && <TacticalAdvisor board={boardRef.current} theme={theme} state={battleState}
           stable={!activeAnimation && !booting && !reveal && !debugPreview && !historyOpen && !heroMenu && !settingsOpen && !guideOpen && !inspectTarget && !codexOpen && !deckOpen}
           covered={!!preview} clearPreview={clearPreview} enabled={settings.tacticalAdvisorEnabled} toggle={tacticalAdvisorEnabled => updateSettings({ ...settings, tacticalAdvisorEnabled })}/>}
@@ -657,7 +788,7 @@ export default function App() {
         {heroMenu && boardRef.current && <HeroMenu board={boardRef.current} close={() => setHeroMenu(false)}
           archive={() => inspect({ kind: 'hero', side: 'player' })}/>}
         {historyOpen && <CombatLog entries={logs} onClose={() => setHistoryOpen(false)} onInspect={id => inspect({ kind: 'card', defId: id })}/ >}{transition && <VsTransition theme={theme} classId={run?.classId} encounterId={encounterId} ready={boardReady} onSkip={() => { if (boardReady) { transitionSkipped.current = true; sharedSound.stopCue('boss'); transitionWaitResolveRef.current?.(); setTransition(false); locked.current = false; setBusy(false); } }}/ >}{bossCutscene && <BossCutscene key={`${bossCutscene.encounterId}:${bossCutscene.phaseTwoStyle}`} theme={theme} request={bossCutscene} quality={settings.quality} onSpeech={(text, duration) => boardRef.current?.showBossSpeech(text, readableMessageMs(text, duration))} onComplete={finishBossCutscene}/>}</>
-      : run && <RewardOverlay key={`${run.currentNodeId}:${run.status}:${sceneEpoch}`} campaignProgress={campaignProgress} abyssUnlocked={abyssUnlocked} quality={settings.quality} onReroll={() => persist(rerollRewardPacks(runRef.current!))} onQuiz={correct => { const node = runRef.current!.map.nodes.find(n => n.id === runRef.current!.currentNodeId)!; const id = theme.encounters[node.encounterId!].postBattleQuiz.knowledgeId; persist(resolvePostBattleQuiz(runRef.current!, correct)); if (correct) mark(id, 'mastered'); else discover([id]); }} run={run} theme={theme} progress={learningProgress} baseline={debugModeRef.current ? realProgressRef.current ?? {} : learningStart.current?.seed === run.seed ? learningStart.current.progress : undefined} onPack={i => persist(pickRewardCardPack(runRef.current!, i))} onRelic={id => persist(pickRewardRelic(runRef.current!, id))} onSkip={() => persist(skipReward(runRef.current!))} onInspect={inspect} onMark={mark} onCodex={() => setCodexOpen(true)} onHome={home} onRestart={() => setSetupOpen(true)}/>}
+      : run && <RewardOverlay key={`${run.currentNodeId}:${run.status}:${sceneEpoch}`} onboardingBanner={roomOnboardingBanner} campaignProgress={campaignProgress} abyssUnlocked={abyssUnlocked} quality={settings.quality} onReroll={() => { try { persist(rerollRewardPacks(runRef.current!)); } catch (error) { if (error instanceof EconomyError) reject(error.message); else report(error); } }} onQuiz={correct => { const node = runRef.current!.map.nodes.find(n => n.id === runRef.current!.currentNodeId)!; const id = theme.encounters[node.encounterId!].postBattleQuiz.knowledgeId; persist(resolvePostBattleQuiz(runRef.current!, correct)); if (correct) mark(id, 'mastered'); else discover([id]); }} run={run} theme={theme} progress={learningProgress} baseline={debugModeRef.current ? realProgressRef.current ?? {} : learningStart.current?.seed === run.seed ? learningStart.current.progress : undefined} onPack={i => persist(pickRewardCardPack(runRef.current!, i))} onRelic={id => persist(pickRewardRelic(runRef.current!, id))} onSkip={() => persist(skipReward(runRef.current!))} onInspect={inspect} onMark={mark} onCodex={() => setCodexOpen(true)} onHome={home} onRestart={() => setSetupOpen(true)}/>}
     {activeBattle && boardFailed && <Modal compact title="战场加载失败" onClose={home}>
       <div className="inspect-body">
         <p>请检查网络连接后重新加载页面，或先返回主界面。</p>
@@ -669,19 +800,19 @@ export default function App() {
     </Modal>}
     {activeBattle && boardReady && !transition && shouldOfferMulligan(battleState) && battleState && <MulliganOverlay state={battleState} theme={theme} onConfirm={confirmMulligan}/>}
     {setupOpen && <RunSetupModal eco={settings.quality === 'eco'} voice={preloadVoice} debug={debugEnabled} theme={theme} savedRun={run} highest={highestAscension} onStart={start} onClose={() => setSetupOpen(false)}/>}
-    {screen === 'run' && (eventRun || run?.status === 'camp') && <nav className="room-toolbar"><button aria-label="架构图鉴" onClick={() => setCodexOpen(true)}><CodexIcon size={18}/></button><button aria-label="系统设置" onClick={() => setSettingsOpen(true)}><SettingsIcon size={18}/></button><button aria-label="返回主菜单" onClick={requestRoomHome}><HomeIcon size={18}/></button></nav>}
-    {confirmLeaveRoom && <Modal compact title="本节点尚未完成决策" onClose={() => setConfirmLeaveRoom(false)}><div className="inspect-body"><p>当前{run?.status === 'camp' ? '调优营地的整备机会' : '架构事件决策'}尚未完成。返回主界面会自动保留进度，稍后点击「继续征程」仍可回到这里继续选择。</p><div className="confirm-actions"><button className="primary" onClick={() => setConfirmLeaveRoom(false)}>留在当前节点</button><button onClick={home}>暂存并返回主界面</button></div></div></Modal>}
+    {screen === 'run' && (eventRun || run?.status === 'camp' || run?.status === 'market' || run?.status === 'lab') && <nav className="room-toolbar"><button aria-label="架构图鉴" onClick={() => setCodexOpen(true)}><CodexIcon size={18}/></button><button aria-label="系统设置" onClick={() => setSettingsOpen(true)}><SettingsIcon size={18}/></button><button aria-label="返回主菜单" onClick={requestRoomHome}><HomeIcon size={18}/></button></nav>}
+    {confirmLeaveRoom && <Modal compact title="本节点尚未完成决策" onClose={() => setConfirmLeaveRoom(false)}><div className="inspect-body"><p>当前{run?.status === 'camp' ? '调优营地的整备机会' : run?.status === 'market' ? '资源市场的补给采购' : run?.status === 'lab' ? '架构实验室的永久改造' : '架构事件决策'}尚未完成。返回主界面会自动保留进度，稍后点击「继续征程」仍可回到这里继续选择。</p><div className="confirm-actions"><button className="primary" onClick={() => setConfirmLeaveRoom(false)}>留在当前节点</button><button onClick={home}>暂存并返回主界面</button></div></div></Modal>}
     {rejectHint && <div className="reject-hint" role="status"><InfoIcon size={18}/>{rejectHint}</div>}
     {errorBanner && <div className="error-banner" role="alert">{errorBanner}<button onClick={() => setErrorBanner('')} aria-label="关闭提示"><CloseIcon size={16}/></button></div>}
     {fullscreenGuide && <FullscreenGuideModal mode={fullscreenGuide} onClose={() => setFullscreenGuide(null)}/>}
     {galleryOpen && <GalleryModal theme={theme} collection={collection} voice={preloadVoice}
       onKnowledge={knowledgeId => inspect({ kind: 'knowledge', knowledgeId })} onClose={() => setGalleryOpen(false)}/>}
-    {settingsOpen && <SettingsModal muted={muted} storageSummary={getStorageSummary()} theme={theme} settings={settings} onChange={updateSettings} onApplySave={applyImportedSave} onClose={() => setSettingsOpen(false)} onGuide={() => setGuideOpen(true)} onFullscreen={fullscreen} onTheme={id => { setThemeId(id); if (!saveThemeId(id)) setErrorBanner('主题偏好暂时无法保存。'); }} onClearRun={() => { if (!debugModeRef.current && !clearRun()) { setErrorBanner('征程清除失败，请检查本机存储。'); return; } ++token.current; runRef.current = null; battleRef.current = null; setBattleState(null); sessionScreen.current = 'home'; checkpoint(null); setRun(null); setInspectTarget(null); setCodexOpen(false); setDeckOpen(false); setPreview(null); setTransition(false); setScreen('home'); setSettingsOpen(false); }} onResetLearning={() => { if (!debugModeRef.current && !saveLearningProgress({})) { setErrorBanner('学习图鉴重置失败。'); return; } progressRef.current = {}; setLearningProgress({}); }}/ >}
-    {guideOpen && <GuideModal theme={theme} onClose={() => setGuideOpen(false)}/>}
-    {deckOpen && run && <DeckViewerModal cards={activeBattle && battleState ? deckOpen === 'discard' ? battleState.player.discardPile ?? [] : battleState.player.deck : run.deck} discard={deckOpen === 'discard'} remaining={!!activeBattle} theme={theme} onInspect={(id, upgraded) => inspect({ kind: 'card', defId: id, upgraded })} onClose={() => setDeckOpen(false)}/>}
-    {codexOpen && <CodexModal theme={theme} progress={learningProgress} onMark={mark} onClose={closeCodex}/>}
-    {inspectTarget && <CardInspectModal battle={battleState ?? undefined} muted={muted} enemyIntent={battleState ? getEnemyNextIntent(battleState) : undefined} initialHeroQuip={inspectTarget.kind === 'hero' ? boardRef.current?.getHeroQuip(inspectTarget.side) : undefined} onRelated={id => inspect({ kind: 'knowledge', knowledgeId: id })} target={inspectTarget} classId={run?.classId} theme={theme} encounterId={encounterId} progress={learningProgress} onMark={mark} onClose={closeInspect}/>}
-    {debugEnabled && !practiceOpen && <Suspense fallback={null}><DebugPanel theme={theme} visualTheme={settings.visualTheme} onVisualTheme={visualTheme => updateSettings({ ...settings, visualTheme })} onGuide={() => setGuideOpen(true)} board={() => boardRef.current} battle={() => battleRef.current} onBoot={() => setBooting(true)} onScene={(scene) => debugSceneRef.current(scene)} onQueueFx={kind => { pendingDebugFxRef.current = kind; }} onDisableDebug={() => toggleDebugMode(false)} onBattle={state => { if (!debugModeRef.current) { realProgressRef.current = { ...progressRef.current }; realRunRef.current = { run: runRef.current, battle: battleRef.current }; debugModeRef.current = true; } locked.current = false; setBusy(false); battleRef.current = state; setBattleState(state); boardRef.current?.syncState(state, theme); if (state.phase === 'ended' && state.winner && runRef.current) persist(resolveBattleOutcome(runRef.current, state.winner, { playerHp: state.player.hp, turns: state.turn, cardsPlayed: state.player.cardsPlayedThisBattle, encounteredCardIds: runRef.current.encounteredCardIds })); }} onPreview={kind => { setPreviewEpoch(v => v + 1); setDebugPreview(kind); }}/></Suspense>}
+    {settingsOpen && <SettingsModal muted={muted} storageSummary={getStorageSummary()} theme={theme} settings={settings} onChange={updateSettings} onApplySave={applyImportedSave} onClose={() => setSettingsOpen(false)} onGuide={() => setGuideOpen(true)} onResetOnboarding={handleResetOnboarding} onFullscreen={fullscreen} onTheme={id => { setThemeId(id); if (!saveThemeId(id)) setErrorBanner('主题偏好暂时无法保存。'); }} onClearRun={() => { if (!debugModeRef.current && !clearActiveRun()) { setErrorBanner('征程清除失败，请检查本机存储。'); return; } ++token.current; runRef.current = null; battleRef.current = null; setBattleState(null); sessionScreen.current = 'home'; checkpoint(null); setRun(null); setInspectTarget(null); setCodexOpen(false); setDeckOpen(false); setPreview(null); setTransition(false); setScreen('home'); setSettingsOpen(false); }} onResetLearning={() => { if (!debugModeRef.current && !saveLearningProgress({})) { setErrorBanner('学习图鉴重置失败。'); return; } progressRef.current = {}; setLearningProgress({}); }}/ >}
+    {guideOpen && <GuideModal theme={theme} rulesVersion={activeBattle && battleState ? getRulesVersion(battleState) : screen === 'run' && run ? getRulesVersion(run) : CURRENT_RULES_VERSION} ascensionLevel={screen === 'run' && run ? (run.ascensionLevel ?? 0) : 0} challengeMode={activeBattle && battleState ? battleState.challengeMode : screen === 'run' && run ? run.challengeMode : undefined} onResetOnboarding={handleResetOnboarding} onClose={() => setGuideOpen(false)}/>}
+    {deckOpen && run && <DeckViewerModal cards={activeBattle && battleState ? deckOpen === 'discard' ? battleState.player.discardPile ?? [] : battleState.player.deck : run.deck} discard={deckOpen === 'discard'} remaining={!!activeBattle} rulesVersion={getRulesVersion(activeBattle && battleState ? battleState : run)} theme={theme} onInspect={(id, upgraded, labMod) => inspect({ kind: 'card', defId: id, upgraded, labMod })} onClose={() => setDeckOpen(false)}/>}
+    {codexOpen && <CodexModal theme={theme} progress={learningProgress} rulesVersion={activeBattle && battleState ? getRulesVersion(battleState) : screen === 'run' && run ? getRulesVersion(run) : CURRENT_RULES_VERSION} ascensionLevel={screen === 'run' && run ? (run.ascensionLevel ?? 0) : 0} challengeMode={activeBattle && battleState ? battleState.challengeMode : screen === 'run' && run ? run.challengeMode : undefined} onMark={mark} onClose={closeCodex}/>}
+    {inspectTarget && <CardInspectModal battle={battleState ?? undefined} rulesVersion={activeBattle && battleState ? getRulesVersion(battleState) : run ? getRulesVersion(run) : undefined} muted={muted} enemyIntent={battleState ? getEnemyNextIntent(battleState) : undefined} initialHeroQuip={inspectTarget.kind === 'hero' ? boardRef.current?.getHeroQuip(inspectTarget.side) : undefined} onRelated={id => inspect({ kind: 'knowledge', knowledgeId: id })} target={inspectTarget} classId={run?.classId} loadoutId={battleState?.playerLoadoutId ?? run?.loadoutId} theme={theme} encounterId={encounterId} progress={learningProgress} onMark={mark} onClose={closeInspect}/>}
+    {debugEnabled && !practiceOpen && <Suspense fallback={null}><DebugPanel theme={theme} onGuide={() => setGuideOpen(true)} board={() => boardRef.current} battle={() => battleRef.current} onBoot={() => setBooting(true)} onScene={(scene) => debugSceneRef.current(scene)} onQueueFx={kind => { pendingDebugFxRef.current = kind; }} onDisableDebug={() => toggleDebugMode(false)} onBattle={state => { if (!debugModeRef.current) { realProgressRef.current = { ...progressRef.current }; realRunRef.current = { run: runRef.current, battle: battleRef.current }; debugModeRef.current = true; } locked.current = false; setBusy(false); battleRef.current = state; setBattleState(state); boardRef.current?.syncState(state, theme); if (state.phase === 'ended' && state.winner && runRef.current) persist(resolveBattleOutcome(runRef.current, state.winner, { playerHp: state.player.hp, turns: state.turn, cardsPlayed: state.player.cardsPlayedThisBattle, encounteredCardIds: runRef.current.encounteredCardIds, liveStats: state.liveStats })); }} onPreview={kind => { setPreviewEpoch(v => v + 1); setDebugPreview(kind); }}/></Suspense>}
     {(debugPreview === 'vs' || debugPreview === 'vs_normal' || debugPreview === 'vs_elite' || debugPreview === 'vs_boss') && (
       <VsTransition
         key={`${debugPreview}:${previewEpoch}`}

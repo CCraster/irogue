@@ -4,8 +4,10 @@ import * as cardRules from '../cards';
 import { CARDS_BY_ID, CLASS_STARTER_DECK_IDS, COLLECTIBLE_CARD_IDS, getEffectiveCardDef } from '../cards';
 import { chooseAiAction, runAiTurn } from '../ai';
 import { ENCOUNTERS_BY_ID } from '../encounters';
-import { EVENTS_BY_ID } from '../events';
+import { getEventDef, getReleaseDrillTempChoices } from '../events';
+import { applyLabDuplicate, applyLabExtremeOptimize, buildMarketInventory, buyMarketCard, buyMarketRelic, LAB_DUPLICATE_COST, leaveLab, leaveMarket } from '../economy';
 import { createLegacyRewards, createLegacyRunMap } from '../legacy';
+import { getRulesVersion } from '../rules';
 import { RELICS } from '../relics';
 import { createSeededRng } from '../random';
 import { computeCombatPreview, createBattle, getCardCost, getHeroPowerCost, getLegalActions, reduceBattle } from '../reducer';
@@ -18,10 +20,43 @@ import { addCard, addUnit, endTurn, fixture, nextOwnTurn, play } from './helpers
 
 const classes: HeroClassId[] = ['concurrency', 'resilience', 'ops'];
 const firstReward = (seed = 7) => {
-  const run = createNewRun(seed);
+  const run = createNewRun(seed, { rulesVersion: 1 });
   return resolveBattleOutcome(chooseMapNode(run, run.map.startNodeId), 'player',
     { playerHp: 10, cardsPlayed: 4, turns: 9, encounteredCardIds: [] });
 };
+function pickSafeEventChoice(run: ReturnType<typeof createNewRun>): ReturnType<typeof createNewRun> {
+  const node = run.map.nodes.find(n => n.id === run.currentNodeId)!;
+  const def = getEventDef(node.eventId!, getRulesVersion(run));
+  for (let i = 0; i < def.options.length; i++) {
+    const opt = def.options[i];
+    if (opt.effects.some(e => e.type === 'lose_hp' && e.amount >= run.playerHp)) continue;
+    if (opt.effects.some(e => e.type === 'spend_budget' && (run.budget ?? 0) < e.amount)) continue;
+    let selectedCardUid: string | undefined;
+    let selectedTempDefId: string | undefined;
+    let blocked = false;
+    for (const e of opt.effects) {
+      if (e.type === 'remove_chosen_card') {
+        if (run.deck.length <= MIN_DECK_SIZE) { blocked = true; break; }
+        selectedCardUid = run.deck.find(c => c.temporaryBattlesLeft === undefined)?.uid;
+        if (!selectedCardUid) { blocked = true; break; }
+      } else if (e.type === 'upgrade_chosen_card') {
+        selectedCardUid = run.deck.find(c => !c.upgraded && c.temporaryBattlesLeft === undefined &&
+          (e.filter !== 'unit' || CARDS_BY_ID[c.defId].type === 'unit'))?.uid;
+        if (!selectedCardUid) { blocked = true; break; }
+      } else if (e.type === 'add_timed_effect' && e.requiresTargetCard) {
+        selectedCardUid = run.deck[0]?.uid;
+        if (!selectedCardUid) { blocked = true; break; }
+      } else if (e.type === 'choose_temp_upgraded_card') {
+        selectedTempDefId = getReleaseDrillTempChoices(run, node.id)[0];
+        if (!selectedTempDefId) { blocked = true; break; }
+      }
+    }
+    if (!blocked && (opt.isOptimalDiagnosis || !opt.effects.some(e => e.type === 'lose_hp'))) {
+      return resolveEventChoice(run, i, selectedCardUid, selectedTempDefId);
+    }
+  }
+  return resolveEventChoice(run, 0);
+}
 afterEach(() => { vi.restoreAllMocks(); });
 
 /** 预算以单个常见目标、两个友军和两个敌军为基准，条件收益按半次计入。
@@ -57,12 +92,18 @@ function effectBudget(effect: CardEffect): number {
     case 'give_shield_all_allies': return 2;
     case 'freeze_unit': return 0.8;
     case 'freeze_random_enemy': return 0.8;
+    case 'freeze_highest_enemy': return 0.9;
     case 'freeze_all_enemies': return 1.5;
+    case 'change_load': return effect.delta < 0 ? Math.abs(effect.delta) * 0.35 : 0;
+    case 'high_load_taunt_hp': return 0.3 + effect.healthBonus * 0.35;
     case 'destroy_unit': return 3.5;
     case 'bounce_unit': return 1;
     case 'on_kill_gain_energy': return effect.amount * 0.35;
     case 'on_kill_draw': return effect.amount * 0.6;
     case 'aura_ally_atk': return effect.amount * 1.2;
+    case 'idempotent_mark': return 0.6 + (effect.loadReduction ?? 0) * 0.3;
+    case 'tcc_transaction': return effect.upgraded ? 2.6 : 1.8;
+    case 'cas_verify': return Math.max(effect.successAtk * 0.45 + 1 + (effect.successHp ?? 0) * 0.45, effect.failAtk * 0.45 + effect.failLoadReduction * 0.35);
   }
 }
 function unitBudget(card: CardDef): number {
@@ -273,7 +314,7 @@ describe('starter relic lifecycle', () => {
     for (let seed = 0; seed < 50; seed++) {
       expect(firstReward(seed).rewardOffer!.relicIds.every(id => !RELICS.find(relic => relic.id === id)!.starterClass)).toBe(true);
     }
-    const legacy = createNewRun(7); legacy.relicIds = []; delete legacy.classId;
+    const legacy = createNewRun(7, { rulesVersion: 0 }); legacy.relicIds = []; delete legacy.classId;
     expect(isRunState(legacy)).toBe(true);
   });
 });
@@ -311,7 +352,7 @@ describe('reward controls, quizzes and safe event removal', () => {
   });
   it('keeps every new pack at one or two cards within the act cost curve', () => {
     for (let seed = 0; seed < 16; seed++) {
-      let run = createNewRun(seed);
+      let run = createNewRun(seed, { rulesVersion: 1 });
       for (let layer = 1; layer <= 10; layer++) {
         const next = run.currentNodeId ? run.map.nodes.find(node => node.id === run.currentNodeId)!.nextIds[0] : run.map.startNodeId;
         run = chooseMapNode(run, next); const node = run.map.nodes.find(item => item.id === next)!;
@@ -340,7 +381,7 @@ describe('reward controls, quizzes and safe event removal', () => {
     }
   });
   it('removes the configured card, falls back to a selected UID, and protects minimum decks', () => {
-    const state = createNewRun(5);
+    const state = createNewRun(5, { rulesVersion: 1 });
     const node = state.map.nodes.find(item => item.type === 'event')!; node.eventId = 'event_hot_key';
     state.status = 'event'; state.currentNodeId = node.id;
     const before = structuredClone(state); const removed = resolveEventChoice(state, 1);
@@ -371,7 +412,7 @@ describe('map progression and legacy save migration', () => {
     expect(isRunState(corrupt)).toBe(false);
   });
   it('migrates a real previous map and pending reward without granting a new starter relic', () => {
-    let run = createNewRun(41); run.relicIds = []; run.map = createLegacyRunMap(41);
+    let run = createNewRun(41, { rulesVersion: 0 }); run.relicIds = []; run.map = createLegacyRunMap(41);
     run = resolveBattleOutcome(chooseMapNode(run, run.map.startNodeId), 'player',
       { playerHp: 10, cardsPlayed: 3, turns: 8, encounteredCardIds: [] });
     const legacyOffer = createLegacyRewards(run);
@@ -442,6 +483,8 @@ function simulateRun(seed: number, classId: HeroClassId, campaignId: CampaignId,
       const encountered = new Set<string>();
       // 玩家也可能在敌方结束回合时因抽牌阵亡，两方的结算事件都要检查。
       function recordEvents(events: GameEvent[]) {
+        const endedAt = events.findIndex(event => event.type === 'BATTLE_ENDED');
+        expect(endedAt === -1 || endedAt === events.length - 1, `${classId}/${seed}/${layer}: events emitted after BATTLE_ENDED`).toBe(true);
         for (const event of events) {
           if (event.type === 'CARD_PLAYED') encountered.add(event.defId);
           if (event.type === 'BOSS_PHASE_SHIFT') report.phaseShifts++;
@@ -480,11 +523,24 @@ function simulateRun(seed: number, classId: HeroClassId, campaignId: CampaignId,
         if (run.rewardOffer && !run.rewardOffer.relicPicked) run = pickRewardRelic(run, run.rewardOffer.relicIds[0]);
       }
     } else if (run.status === 'event') {
-      const options = EVENTS_BY_ID[node.eventId!].options;
-      const safe = options.findIndex(option => option.isOptimalDiagnosis || !option.effects.some(effect => effect.type === 'lose_hp'));
-      run = resolveEventChoice(run, safe >= 0 ? safe : 0);
+      run = pickSafeEventChoice(run);
     } else if (run.status === 'camp') {
-      run = run.playerHp < run.playerMaxHp - 7 ? applyCampHeal(run) : applyCampUpgrade(run, run.deck.find(card => !card.upgraded)!.uid);
+      const upgradable = run.deck.find(card => !card.upgraded && card.temporaryBattlesLeft === undefined);
+      run = run.playerHp < run.playerMaxHp - 7 || !upgradable ? applyCampHeal(run) : applyCampUpgrade(run, upgradable.uid);
+    } else if (run.status === 'market') {
+      const inv = buildMarketInventory(run, node.id);
+      if (inv.coreRelic && (run.budget ?? 0) >= inv.coreRelic.price) run = buyMarketRelic(run, 'core');
+      if (inv.normalRelic && (run.budget ?? 0) >= inv.normalRelic.price) run = buyMarketRelic(run, 'normal');
+      for (const item of inv.cards) {
+        if ((run.budget ?? 0) >= item.price) { run = buyMarketCard(run, item.index); break; }
+      }
+      run = leaveMarket(run);
+    } else if (run.status === 'lab') {
+      const extremeTarget = run.deck.find(c => !c.labMod && c.temporaryBattlesLeft === undefined && CARDS_BY_ID[c.defId].cost >= 2 && getEffectiveCardDef(c.defId, c.upgraded, getRulesVersion(run)).cost >= 2);
+      const dupTarget = run.deck.find(c => c.temporaryBattlesLeft === undefined && c.upgraded) ?? run.deck.find(c => c.temporaryBattlesLeft === undefined);
+      if ((run.budget ?? 0) >= LAB_DUPLICATE_COST && dupTarget) run = applyLabDuplicate(run, dupTarget.uid);
+      else if (extremeTarget) run = applyLabExtremeOptimize(run, extremeTarget.uid);
+      else run = leaveLab(run);
     }
     expect(isRunState(run), `${classId}/${seed}/${layer}/${run.status}`).toBe(true);
   }
@@ -493,10 +549,14 @@ function simulateRun(seed: number, classId: HeroClassId, campaignId: CampaignId,
 }
 
 describe('four campaigns and three classes across ten layers with seeded AI', () => {
-  it.each(CAMPAIGNS.flatMap(campaign => classes.map(classId => ({ campaignId: campaign.id, classId }))))('simulates $campaignId / $classId without stalled battles', ({ campaignId, classId }) => {
+  it.each(CAMPAIGNS.flatMap(campaign => classes.map(classId => ({ campaignId: campaign.id, classId }))))('simulates $campaignId / $classId without stalled battles', async ({ campaignId, classId }) => {
     const report: SimulationReport = { victories: 0, battles: 0, normalRounds: [], eliteRounds: [], bossRounds: [],
       phaseShifts: 0, maxActions: 0, layers: [], blockedOpenings: 0, fatigueDeaths: 0, safeBattles: 0, safeWins: 0 };
-    for (let seed = 1; seed <= 16; seed++) simulateRun(seed * 7919, classId, campaignId, report);
+    for (let seed = 1; seed <= 16; seed++) {
+      simulateRun(seed * 7919, classId, campaignId, report);
+      // 每 4 局让出一次事件循环，避免单 worker 连续同步计算超过 60s 导致 Vitest RPC onTaskUpdate 超时。
+      if (seed % 4 === 0) await new Promise<void>(resolve => setTimeout(resolve, 0));
+    }
     const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
     console.info('BALANCE', JSON.stringify({ campaignId, classId, seeds: 16, victories: report.victories, battles: report.battles,
       blockedOpenings: report.blockedOpenings, fatigueDeaths: report.fatigueDeaths,

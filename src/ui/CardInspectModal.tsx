@@ -3,14 +3,14 @@ import { sharedSound } from '../renderer/Sound';
 import { voiceTextsForRole } from '../renderer/VoicePlayer';
 import type { EnemyIntent } from '../engine/ai';
 import { useEffect, useState } from 'react';
-import { formatCard } from '../themes/formatCard';
+import { formatCard, getHeroClassPresentation, getRelicPresentation } from '../themes/formatCard';
 import { MicroButton } from './MicroButton';
 import { StarIcon, CheckIcon, RelicIcon } from './Icons';
 import { GameCard } from './GameCard';
 import { CardRulesText } from './CardRulesText';
 import type { ThemePack, KnowledgeEntry } from '../themes/types';
 import type { LearningProgress } from '../themes/learningStore';
-import { getEffectiveCardDef, getHeroPowerCost, ENCOUNTERS_BY_ID, type BattleState, type HeroClassId } from '../engine';
+import { BOSS_VARIANTS_BY_ID, CURRENT_RULES_VERSION, getEffectiveCardDef, getHeroPowerCost, getRulesVersion, hasSystemLoad, ENCOUNTERS_BY_ID, type BattleState, type HeroClassId, type LoadoutId, type RulesVersion } from '../engine';
 import { knowledgeFor, type Inspection, type MarkKnowledge } from './state';
 import { Modal } from './Modal';
 export function LearningActions({ id, progress, onMark, reset = false }: { id: string; progress: LearningProgress; onMark: MarkKnowledge; reset?: boolean }) {
@@ -41,16 +41,19 @@ export function KnowledgeDetail({ entry, theme, onRelated }: { entry: KnowledgeE
     <section><h3>5. Go 实战核心片段</h3><p>{entry.goPracticeTip}</p>{entry.codeSnippet && <><div className="code-heading">GO · 实战片段<small>标准库按需导入</small></div><pre tabIndex={0}><code>{entry.codeSnippet}</code></pre></>}</section>
     <nav className="related-knowledge knowledge-related" aria-label="延伸关联词条">{entry.relatedIds.map(id => <button className="related-chip" key={id} onClick={() => onRelated?.(id)}>{theme.knowledgeEntries[id].title}</button>)}</nav></article>;
 }
-export function CardInspectModal({ target, theme: base, classId = 'concurrency', encounterId, progress, onMark, onClose, onRelated, initialHeroQuip, enemyIntent, battle, muted = sharedSound.isMuted() }: { muted?: boolean; battle?: BattleState; enemyIntent?: EnemyIntent; initialHeroQuip?: string; onRelated?: (id: string) => void; target: Inspection; theme: ThemePack; classId?: HeroClassId; encounterId: string; progress: LearningProgress; onMark: MarkKnowledge; onClose: () => void }) {
+export function CardInspectModal({ target, theme: base, classId = 'concurrency', loadoutId, encounterId, progress, onMark, onClose, onRelated, initialHeroQuip, enemyIntent, battle, rulesVersion, muted = sharedSound.isMuted() }: { muted?: boolean; battle?: BattleState; rulesVersion?: RulesVersion; enemyIntent?: EnemyIntent; initialHeroQuip?: string; onRelated?: (id: string) => void; target: Inspection; theme: ThemePack; classId?: HeroClassId; loadoutId?: LoadoutId; encounterId: string; progress: LearningProgress; onMark: MarkKnowledge; onClose: () => void }) {
   const theme = getThemePack(base.id);
+  const rv: RulesVersion = rulesVersion ?? (battle ? getRulesVersion(battle) : CURRENT_RULES_VERSION);
+  const activeLoadoutId = loadoutId ?? battle?.playerLoadoutId;
+  const bossVariant = battle?.bossVariantId ? BOSS_VARIANTS_BY_ID[battle.bossVariantId] : undefined;
   const [quip, setQuip] = useState<string | null>(null), [tapCount, setTapCount] = useState(0);
   const [relatedId, setRelatedId] = useState<string | null>(null);
   useEffect(() => { setRelatedId(null); setQuip(null); setTapCount(0); }, [target]);
   const id = relatedId ?? (target.kind === 'hero' && target.side === 'player' ? theme.heroClasses[classId].knowledgeId : knowledgeFor(target, theme, encounterId)), entry = theme.knowledgeEntries[id];
-  const card = target.kind === 'card' ? formatCard(theme, target.defId, target.upgraded) : undefined;
-  const def = target.kind === 'card' ? getEffectiveCardDef(target.defId, target.upgraded) : undefined;
-  const relic = target.kind === 'relic' ? theme.relics[target.relicId] : undefined;
-  const hero = target.kind === 'hero' ? target.side === 'player' ? theme.heroClasses[classId] : theme.encounters[encounterId] : undefined;
+  const card = target.kind === 'card' ? formatCard(theme, target.defId, target.upgraded, rv, target.labMod) : undefined;
+  const def = target.kind === 'card' ? getEffectiveCardDef(target.defId, target.upgraded, rv, target.labMod) : undefined;
+  const relic = target.kind === 'relic' ? getRelicPresentation(theme, target.relicId, rv) : undefined;
+  const hero = target.kind === 'hero' ? target.side === 'player' ? getHeroClassPresentation(theme, classId, rv, activeLoadoutId) : theme.encounters[encounterId] : undefined;
   const role = target.kind === 'hero' && target.side === 'player' ? classId : encounterId;
   const clips = hero ? voiceTextsForRole(role) : [];
   const audio = sharedSound.getSettings();
@@ -69,7 +72,7 @@ export function CardInspectModal({ target, theme: base, classId = 'concurrency',
   };
   const name = relatedId ? entry.title : card?.name ?? relic?.name ?? hero?.name ?? entry.title;
   const enemy = target.kind === 'hero' && target.side === 'enemy' ? ENCOUNTERS_BY_ID[encounterId] : undefined;
-  const player = target.kind === 'hero' && target.side === 'player' ? theme.heroClasses[classId] : undefined;
+  const player = target.kind === 'hero' && target.side === 'player' ? getHeroClassPresentation(theme, classId, rv, activeLoadoutId) : undefined;
   const liveEnemy = enemy && battle?.encounterId === encounterId ? battle.enemy : undefined;
   const livePlayerCost = player && battle ? getHeroPowerCost(battle, 'player') : 2;
   const enemyTag = enemy?.tier === 'boss' ? '首领技能' : enemy?.tier === 'elite' ? '精英技能' : '敌方技能';
@@ -79,7 +82,7 @@ export function CardInspectModal({ target, theme: base, classId = 'concurrency',
     <div className="inspect-body" key={id}>
       {!relatedId && target.kind !== 'knowledge' && <section className="rules-card" data-kind={target.kind}>
         <div className="inspect-visual">
-          {target.kind === 'card' && <GameCard defId={target.defId} upgraded={target.upgraded} theme={theme}/>}
+          {target.kind === 'card' && <GameCard defId={target.defId} upgraded={target.upgraded} labMod={target.labMod} theme={theme} rulesVersion={rv}/>}
           {relic && <RelicIcon size={62}/>}
           {hero && <MicroButton className="inspect-portrait" aria-label={tapLabel} feedback=""
             sound={player ? 'cardPick' : 'uiClick'} onClick={nextQuip}>
@@ -109,8 +112,11 @@ export function CardInspectModal({ target, theme: base, classId = 'concurrency',
             {def.keywords.map(k => <span key={k}><b>{theme.terminology.keywords[k].label}</b>{theme.terminology.keywords[k].shortDesc}</span>)}
           </div>}
           {player && <p className="hero-mechanics">专属插件 · {theme.relics[player.starterRelicId].name}</p>}
+          {player && hasSystemLoad({ rulesVersion: rv }) && <p className="hero-mechanics">高负载 · {player.loadTrait.name}：{player.loadTrait.fullDesc}</p>}
           {enemy?.hasPhaseTwo && enemyIntent?.kind !== 'phase2' &&
             <p className="hero-mechanics">二阶段 · {theme.encounters[encounterId].phaseTwoDesc}</p>}
+          {enemy && bossVariant &&
+            <p className="hero-mechanics">{bossVariant.badge} · {bossVariant.detail}</p>}
         </div>
         {enemy && enemyIntent && <div className="enemy-intent-detail">
           <strong>{enemyIntent.kind === 'phase2' ? '当前预警' : '下回合意图'} · {enemyIntent.label}</strong>

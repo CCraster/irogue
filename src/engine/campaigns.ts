@@ -17,7 +17,7 @@ const surge = ['unit_onplay_buff_2_2_2', 'unit_draw_death_3_3_3', 'unit_onplay_s
   'spell_graceful_drain_1', 'unit_gc_reaper_5_4_4', 'unit_shield_reflector_3_2_4', 'spell_circuit_counter_3'];
 // 应急战役收录重甲和连招组件，以及前两章以外的通用牌。
 const incident = COLLECTIBLE_CARD_IDS.filter(id => CARDS_BY_ID[id].archetype !== 'starter' && !genesis.includes(id) && !surge.includes(id));
-const relicIds = RELICS.filter(r => !r.starterClass).map(r => r.id);
+const relicIds = RELICS.filter(r => r.tier === 'normal').map(r => r.id);
 const chapterRelics = [
   ['relic_swarm_elastic_core', 'relic_cryo_resonance_lens'],
   ['relic_reclaim_capacitor', 'relic_shield_prism_array'],

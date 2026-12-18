@@ -194,6 +194,60 @@ export function CardSwapIcon({ size = 22, ...props }: IconProps) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}><rect x="3" y="3" width="11" height="14" rx="2" strokeDasharray="2.6 2.2" opacity=".55"/><rect x="10" y="7" width="11" height="14" rx="2" fill="currentColor" fillOpacity=".14"/><path d="m15.5 11.4 2.2 2.6-2.2 2.6-2.2-2.6Z" fill="currentColor" stroke="none"/></svg>;
 }
 
+export function MarketIcon({ size = 22, ...props }: IconProps) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <path d="M3 9 5 4h14l2 5M4 9v10a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19V9"/>
+    <path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>
+    <path d="M9.5 20.5V15h5v5.5"/>
+  </svg>;
+}
+export function LabIcon({ size = 22, ...props }: IconProps) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <path d="M9 3h6M10 3v5.4L4.7 17.7A2 2 0 0 0 6.4 20.5h11.2a2 2 0 0 0 1.7-2.8L14 8.4V3"/>
+    <path d="M7.4 14.5h9.2"/>
+    <circle cx="10.5" cy="17.2" r=".9" fill="currentColor" stroke="none"/>
+    <circle cx="14.2" cy="16.4" r="1.1" fill="currentColor" stroke="none"/>
+  </svg>;
+}
+export function BudgetIcon({ size = 20, ...props }: IconProps) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <path d="M12 2.5 20 7v10l-8 4.5L4 17V7Z"/>
+    <path d="M12 7v10m-3.2-7.5c0-1.1 1.4-2 3.2-2s3.2.9 3.2 2-1.4 2-3.2 2-3.2.9-3.2 2 1.4 2 3.2 2 3.2-.9 3.2-2"/>
+  </svg>;
+}
+
+/** 六大构筑分支统一矢量流派标识（分叉节点 / 循环箭头 / 破裂盾牌 / 装甲炮口 / 六角冰晶 / 连续指令轨迹）。 */
+export function BranchCrestIcon({ branch, size = 12, ...props }: IconProps & { branch: '铺场扩容' | '回收联动' | '破盾反击' | '叠甲重炮' | '冰冻碎甲' | '脚本连招' }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    {branch === '铺场扩容' && <>
+      <circle cx="12" cy="5.5" r="2.2"/><circle cx="6" cy="18.5" r="2.2"/><circle cx="18" cy="18.5" r="2.2"/>
+      <path d="M12 7.7V12m0 0-4.8 4.6M12 12l4.8 4.6"/>
+    </>}
+    {branch === '回收联动' && <>
+      <path d="M4.5 11.5A7.5 7.5 0 0 1 17.8 6.8"/><path d="M15 4.2l3.4 2.4-2.5 3.1"/>
+      <path d="M19.5 12.5A7.5 7.5 0 0 1 6.2 17.2"/><path d="M9 19.8l-3.4-2.4 2.5-3.1"/>
+    </>}
+    {branch === '破盾反击' && <>
+      <path d="M12 3 5 6v5.5c0 4.6 3 8 7 9.5 4-1.5 7-4.9 7-9.5V6Z"/>
+      <path d="M12.8 6.5 10 12h4l-2.8 5.5"/>
+    </>}
+    {branch === '叠甲重炮' && <>
+      <path d="M4 16h12l4-4-4-4H4v8Z"/><path d="M8 12h6"/><path d="M17.5 5.5 21 9M17.5 18.5 21 15"/>
+    </>}
+    {branch === '冰冻碎甲' && <>
+      <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>
+      <polygon points="12,7 16.3,9.5 16.3,14.5 12,17 7.7,14.5 7.7,9.5"/>
+    </>}
+    {branch === '脚本连招' && <>
+      <path d="M4 7.5 8.5 12 4 16.5"/><path d="M10.5 7.5 15 12l-4.5 4.5"/><path d="M16.5 16.5H21"/>
+    </>}
+  </svg>;
+}
+
 /** 起手换牌卡背主图（BC-1 · 双卡跃出）：暗态虚线旧卡退场，电青金框新卡带棱镜问号悬浮跃出。 */
 export function MulliganSwapArt(props: SVGProps<SVGSVGElement>) {
   const uid = useId().replace(/:/g, '');

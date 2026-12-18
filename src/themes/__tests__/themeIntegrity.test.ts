@@ -180,7 +180,7 @@ describe('backend-cyber content contract', () => {
     expect(TOKEN_CARD_IDS).toHaveLength(6);
     expect(ENEMY_CARD_IDS).toHaveLength(9);
     expect(Object.keys(theme.cards)).toHaveLength(91);
-    expect(Object.keys(theme.relics)).toHaveLength(27);
+    expect(Object.keys(theme.relics)).toHaveLength(36);
     expect(Object.keys(theme.encounters)).toHaveLength(22);
     expect(Object.keys(theme.events)).toHaveLength(20);
     expect(theme.knowledgeDomains.map(domain => domain.id)).toEqual([
@@ -193,7 +193,7 @@ describe('backend-cyber content contract', () => {
     expect(theme.subtitle).toBe('构筑战术牌组 · 穿越十层主题战役');
     expect(theme.badgeText).toBe('服务端架构');
     expect(theme.terminology.mapNodeLabels).toEqual({
-      battle: '压力战', elite: '精英压测', event: '架构决策', camp: '调优营地', boss: '终极洪峰',
+      battle: '压力战', elite: '精英压测', event: '架构决策', camp: '调优营地', market: '资源市场', lab: '架构实验室', boss: '终极洪峰',
     });
   });
   it('assigns every card a fixed rarity including starter and flagship exceptions', () => {
@@ -223,7 +223,8 @@ describe('backend-cyber content contract', () => {
     for (const [id, name, shortEffect, knowledgeId] of expected) {
       expect(theme.cards[id]).toMatchObject({ name, shortEffect, knowledgeId });
     }
-    expect(Object.keys(theme.relics).slice(-4).map(id => [id, theme.relics[id].knowledgeId])).toEqual([
+    const v3RelicIds = ['relic_cdc_sync_heal', 'relic_ab_experiment_discount', 'relic_dynamic_pacing_atk', 'relic_bff_hydration_shield'];
+    expect(v3RelicIds.map(id => [id, theme.relics[id].knowledgeId])).toEqual([
       ['relic_cdc_sync_heal', 'bc-db-isolation-cdc'], ['relic_ab_experiment_discount', 'ab-experiment-4c-4b'],
       ['relic_dynamic_pacing_atk', 'feedback-loop-pacing'], ['relic_bff_hydration_shield', 'bff-aggregation-hydration'],
     ]);
@@ -278,8 +279,22 @@ describe('backend-cyber content contract', () => {
   });
   it('references collectible and enemy card images, portraits, transparent cutouts, one emblem and scene images in WebP', () => {
     const paths = Object.keys(publicAssets);
-    // 按主题引用统计卡图，独立敌方卡图可以共用资源目录；每条引用另行校验真实文件。
-    expect(new Set(Object.values(theme.cards).map(card => card.artPath)).size).toBe(84);
+    // 按主题引用统计卡图，76 张可收集卡 + 9 张敌方卡共 85 份独立卡图，同时校验 76 张可收集卡底层字节内容唯一（防仅改名拷贝）。
+    expect(new Set(Object.values(theme.cards).map(card => card.artPath)).size).toBe(85);
+    const collectibleArtPaths = COLLECTIBLE_CARD_IDS.map(id => theme.cards[id].artPath);
+    expect(new Set(collectibleArtPaths).size).toBe(76);
+    const cardArtBinaries = import.meta.glob<string>('../../../public/assets/themes/backend-cyber/cards/*.webp', {
+      eager: true,
+      query: '?inline',
+      import: 'default',
+    });
+    const collectiblePayloads = collectibleArtPaths.map(artPath => {
+      const key = `../../../public${artPath}`;
+      const payload = cardArtBinaries[key];
+      expect(payload, `missing binary payload for ${artPath}`).toBeTruthy();
+      return payload;
+    });
+    expect(new Set(collectiblePayloads).size).toBe(76);
     expect(paths.filter(path => /backend-cyber\/(?:hero|boss)-/.test(path))).toHaveLength(24);
     expect(paths.filter(path => path.endsWith('/logo-emblem.webp'))).toHaveLength(1);
     expect(paths.filter(path => path.includes('/backend-cyber/scenes/'))).toHaveLength(7);
@@ -303,7 +318,7 @@ describe('backend-cyber content contract', () => {
   });
   it('provides concise card effects, exact art IDs and intentional token reuse', () => {
     const tokenArt: Record<string, string> = {
-      token_shadow_1_1: 'unit_rush_1_1', unit_race_detector_2_2_2: 'unit_atomic_view_2_2_3', token_rush_1_1: 'unit_rush_1_1', token_copy_2_2: 'unit_death_summon_4_3_3',
+      token_shadow_1_1: 'unit_rush_1_1', token_rush_1_1: 'unit_rush_1_1', token_copy_2_2: 'unit_death_summon_4_3_3',
       token_taunt_2_2: 'unit_big_shield_7_5_7', token_boss_1_1: 'spell_dmg_draw_2_1',
       token_boss_3_2: 'spell_spawn_two_3',
     };

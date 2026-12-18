@@ -230,12 +230,12 @@ describe('v0.8.3 调试暗门、玩法图解与微互动升级', () => {
 
   it('PC 牌桌涡轮点击与三连超频联动触发中线能量裂隙脉冲，示波器每次切换波形均即时反馈', () => {
     const layout = computeLayout(1280, 800);
-    const scene = new BoardScene(renderer, layout, theme, 'high', 'titanium-bronze');
+    const scene = new BoardScene(renderer, layout, theme, 'high');
     const sound = new SoundEngine();
     const fx = new Effects(renderer, new Container(), new Container(), sound);
     const messages: string[] = [];
     const surges: number[] = [];
-    const gadgets = new Gadgets(layout.gadgets, fx, msg => messages.push(msg), 'titanium-bronze', intensity => {
+    const gadgets = new Gadgets(layout.gadgets, fx, msg => messages.push(msg), intensity => {
       surges.push(intensity);
       scene.pulseRiftSurge(intensity);
     });

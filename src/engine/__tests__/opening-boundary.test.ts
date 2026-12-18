@@ -3,7 +3,7 @@ import { chooseMapNode, createNewRun, isRunState, resolveBattleOutcome, startCur
 
 describe('legacy run opening boundary', () => {
   it.each([undefined, 'concurrency', 'resilience', 'ops'] as const)('accepts a nonzero legacy one-card deck with class %s, and settles opening fatigue', classId => {
-    const fresh = createNewRun(81);
+    const fresh = createNewRun(81, { rulesVersion: 0 });
     const legacy = { ...fresh, classId, playerHp: 1, deck: fresh.deck.slice(0,1), nextCardUid: 2 };
     expect(isRunState(legacy)).toBe(true);
     const run = chooseMapNode(legacy, legacy.map.startNodeId);

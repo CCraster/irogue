@@ -6,7 +6,6 @@ import { APP_VERSION } from '../version';
 import { Modal } from './Modal';
 import { type GameSettings, getDisplayMode, isMobileBrowser } from './settingsStore';
 import { useFullscreenControl } from './FullscreenButton';
-import { VISUAL_THEMES, type VisualThemeId } from '../themeTokens';
 import { loadVoiceManifest, voiceLine } from '../renderer/VoicePlayer';
 import { createShuffleBag, drawFromShuffleBag } from '../renderer/HeroQuips';
 import { sharedSound } from '../renderer/Sound';
@@ -29,7 +28,7 @@ import { ToggleSwitch } from './ToggleSwitch';
 import { InstallGuideSteps } from './InstallGuide';
 import { VolumeOnIcon, MusicIcon, MicrophoneIcon, VibrateIcon, ScreenShakeIcon, FullscreenEnterIcon, CheckIcon, CompassIcon, AdvisorAstrolabeIcon, ChevronRightIcon, InfoIcon, CopyIcon, DownloadIcon, UploadIcon, UndoIcon } from './Icons';
 
-type SettingInfoId = 'screenShake' | 'visualTheme' | 'speedMultiplier' | 'quality' | 'autoResume' | 'alwaysShowBootSplash';
+type SettingInfoId = 'screenShake' | 'speedMultiplier' | 'quality' | 'autoResume' | 'alwaysShowBootSplash';
 
 interface PopoverGeometry {
   id: SettingInfoId;
@@ -63,10 +62,6 @@ const SETTING_INFO: Record<SettingInfoId, { title: string; detail: string }> = {
     title: '屏幕震动',
     detail: '重击、雷击、破盾、首领技能与终结时会触发战场画面微震；关闭后仅停用画布震动，完整保留特效、音效与血条反馈。',
   },
-  visualTheme: {
-    title: '界面风格',
-    detail: '仅切换全站配色、边框与卡牌展示材质，实时生效且保持玩法规则一致。「金青双极」偏暖钛金属质感，「电光赛博」偏冷青终端质感。',
-  },
   speedMultiplier: {
     title: '动画速度',
     detail: '仅加快战斗内的出牌、攻击冲刺、弹道与结算特效节奏（约 1.5 倍速）。首领独占登场与二阶段转场演出保持原速，播放时仍可轻点跳过。',
@@ -83,11 +78,6 @@ const SETTING_INFO: Record<SettingInfoId, { title: string; detail: string }> = {
     title: '每次启动显示开场动画',
     detail: '控制刷新或续局进入时是否重播三卡点亮开场画面；关闭时仅首次进入播放，续局直接进场。',
   },
-};
-
-const VISUAL_THEME_HINT: Record<VisualThemeId, string> = {
-  'titanium-bronze': '暖钛金与冷电青双极材质，实时切换，保持玩法一致',
-  'cyber-cyan': '深空碳黑与电光青赛博终端，实时切换，保持玩法一致',
 };
 
 const SPEED_HINT: Record<1 | 1.5, string> = {
@@ -135,8 +125,9 @@ function formatExportTime(timestamp: number | null): string {
   }
 }
 
-export function SettingsModal({ theme, muted, settings, onChange, onClose, onTheme, onClearRun, onResetLearning, onFullscreen, onGuide, onApplySave, storageSummary = getStorageSummary() }: { storageSummary?: ReturnType<typeof getStorageSummary>; theme: ThemePack; muted: boolean; settings: GameSettings; onChange: (s: GameSettings) => void; onClose: () => void; onTheme: (id: string) => void; onClearRun: () => void; onResetLearning: () => void; onFullscreen: () => void; onGuide?: () => void; onApplySave?: (payload: SavePayloadV1) => void }) {
+export function SettingsModal({ theme, muted, settings, onChange, onClose, onTheme, onClearRun, onResetLearning, onResetOnboarding, onFullscreen, onGuide, onApplySave, storageSummary = getStorageSummary() }: { storageSummary?: ReturnType<typeof getStorageSummary>; theme: ThemePack; muted: boolean; settings: GameSettings; onChange: (s: GameSettings) => void; onClose: () => void; onTheme: (id: string) => void; onClearRun: () => void; onResetLearning: () => void; onResetOnboarding?: () => void; onFullscreen: () => void; onGuide?: () => void; onApplySave?: (payload: SavePayloadV1) => void }) {
   const [confirm, setConfirm] = useState<'run' | 'learning' | null>(null);
+  const [onboardingResetDone, setOnboardingResetDone] = useState(false);
   const fullscreenControl = useFullscreenControl();
   const [popover, setPopover] = useState<PopoverGeometry | null>(null);
   const [exportModal, setExportModal] = useState<{ code: string; copied: boolean } | null>(null);
@@ -342,6 +333,10 @@ export function SettingsModal({ theme, muted, settings, onChange, onClose, onThe
   return <><Modal wide className="settings-panel" title="系统设置" onClose={onClose} closeOnEscape={!popover && !confirm && !exportModal && !importOpen}><div ref={bodyRef} className="settings-body">
     <div className="settings-brand"><span className="brand-emblem-wrap settings-emblem" aria-hidden="true"><img className="brand-emblem-img" src="/icon-192.png" alt="" width={46} height={46} decoding="async"/></span><b>IROGUE</b><span className="version-pill">v{APP_VERSION}</span></div>
     {onGuide && <button type="button" className="settings-guide-btn" onClick={() => { onClose(); onGuide(); }}><CompassIcon size={18}/><span><b>查看玩法与状态图解</b><small>双端手势、牌面光效、战场状态徽标与高阶规则实时演示</small></span><ChevronRightIcon size={16}/></button>}
+    {onResetOnboarding && <div className="setting-line settings-onboarding-row">
+      <span className="setting-label"><span>局内渐进式新手引导<small>{onboardingResetDone ? '已重置，将在下次对应场景重新触发' : '按首战、高负载、满载、奖励、精英与经济节点分步提示'}</small></span></span>
+      <button type="button" onClick={() => { onResetOnboarding(); setOnboardingResetDone(true); }}>{onboardingResetDone ? '已重置' : '重看新手引导'}</button>
+    </div>}
     <section className="settings-group"><h3>音频与氛围音乐</h3>{(['sfx', 'bgm', 'voice'] as const).map(kind => {
       const enabled = `${kind}Enabled` as const, volume = `${kind}Volume` as const, Icon = kind === 'bgm' ? MusicIcon : kind === 'voice' ? MicrophoneIcon : VolumeOnIcon;
       const label = kind === 'sfx' ? '音效' : kind === 'bgm' ? '氛围音乐' : '角色语音';
@@ -357,11 +352,6 @@ export function SettingsModal({ theme, muted, settings, onChange, onClose, onThe
       <div className="setting-line"><span className="setting-label"><AdvisorAstrolabeIcon/><span>战术参谋<small>本地战局推演，仅给建议，不代打</small></span></span><ToggleSwitch label="战术参谋" checked={settings.tacticalAdvisorEnabled} onChange={v => change({ tacticalAdvisorEnabled: v })}/></div>
       <div className="setting-line"><span className="setting-label"><VibrateIcon/><span>震动反馈<small>{supportsHaptics ? '系统震动已就绪' : '当前设备或浏览器不支持系统震动，已自动禁用。保留视觉微震与低频打击反馈。'}</small></span></span><ToggleSwitch label="震动反馈" haptic={false} disabled={!supportsHaptics} checked={supportsHaptics && settings.hapticsEnabled} onChange={v => { change({ hapticsEnabled: v }); if (v) sharedSound.testHaptic('heavy'); }}/>{supportsHaptics && <button disabled={!settings.hapticsEnabled} onClick={() => sharedSound.testHaptic('heavy')}>试震</button>}</div>
       <div className="setting-line"><span className="setting-label"><ScreenShakeIcon/><span className="setting-title-row"><span>屏幕震动</span>{renderInfoButton('screenShake')}</span></span><ToggleSwitch label="屏幕震动" checked={settings.screenShake} onChange={v => change({ screenShake: v })}/></div>
-      <div className="setting-choice">
-        <span className="setting-title-row"><span>界面风格</span>{renderInfoButton('visualTheme')}</span>
-        <div className="segmented moving-segment" role="group" aria-label="界面风格" style={{ '--selected-index': settings.visualTheme === 'titanium-bronze' ? 0 : 1 } as CSSProperties}><i className="segment-highlight" aria-hidden="true"/>{(['titanium-bronze', 'cyber-cyan'] as VisualThemeId[]).map(v => <button key={v} aria-pressed={settings.visualTheme === v} title={VISUAL_THEMES[v].subtitle} onClick={() => change({ visualTheme: v })}>{VISUAL_THEMES[v].name}</button>)}</div>
-        <small className="setting-choice-hint">{VISUAL_THEME_HINT[settings.visualTheme]}</small>
-      </div>
       <div className="setting-choice">
         <span className="setting-title-row"><span>动画速度</span>{renderInfoButton('speedMultiplier')}</span>
         <div className="segmented moving-segment" style={{ '--selected-index': settings.speedMultiplier === 1 ? 0 : 1 } as CSSProperties}><i className="segment-highlight" aria-hidden="true"/>{([1, 1.5] as const).map(v => <button key={v} aria-pressed={settings.speedMultiplier === v} onClick={() => change({ speedMultiplier: v })}>{v === 1 ? '标准 1.0×' : '疾速 1.5×'}</button>)}</div>

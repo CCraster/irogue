@@ -31,9 +31,9 @@ export function preloadScene({ scene, classId, theme, run, battle, voice, eco, i
         if (line) target.push({ url: line.url, load: signal => sharedSound.prefetchVoice(role, cue, signal, decodeIfReady) });
       }
     };
-    const addBgm = (target: WarmAsset[], ambience: AmbienceScene, intensity: BattleIntensity = 'normal') => {
-      const url = bgmUrl(ambience, intensity);
-      if (url) target.push({ url, load: signal => sharedSound.prefetchAmbience(ambience, intensity, signal) });
+    const addBgm = (target: WarmAsset[], ambience: AmbienceScene, intensity: BattleIntensity = 'normal', encounterId?: string) => {
+      const url = bgmUrl(ambience, intensity, encounterId);
+      if (url) target.push({ url, load: signal => sharedSound.prefetchAmbience(ambience, intensity, signal, encounterId) });
     };
     const addCoreSfx = (target: WarmAsset[]) => {
       target.push({ url: '/audio/sfx_core_bundle', load: signal => sharedSound.prefetchCoreSfx(signal) });
@@ -69,7 +69,13 @@ export function preloadScene({ scene, classId, theme, run, battle, voice, eco, i
         addVoice(hot, 'system', ['no_energy', 'board_full', 'invalid_action']);
         addVoice(hot, role, ['skill', 'tap_2', 'tap_3'], true);
         if (encDef?.tier === 'boss') addVoice(later, role, ['victory_boss']);
-        if (encDef?.hasPhaseTwo) addBgm(later, 'battle', 'boss_phase2');
+        const baseIntensity: BattleIntensity = battle.enemyPhaseTwoTriggered
+          ? 'boss_phase2'
+          : (encDef?.tier === 'boss' || encDef?.hasPhaseTwo ? 'boss' : 'normal');
+        addBgm(hot, 'battle', baseIntensity, battle.encounterId);
+        if (encDef?.hasPhaseTwo && !battle.enemyPhaseTwoTriggered) {
+          addBgm(later, 'battle', 'boss_phase2', battle.encounterId);
+        }
         for (const { defId } of battle.player.deck) {
           addVoice(later, 'card', [defId]);
           if (CARDS_BY_ID[defId]?.type === 'unit') addVoice(later, 'card_atk', [defId]);
@@ -104,7 +110,6 @@ export function preloadScene({ scene, classId, theme, run, battle, voice, eco, i
         }
         for (const id of CLASS_STARTER_DECK_IDS[classId]) hot.push(warmImage(theme.cards[id].artPath));
         addBgm(later, 'map');
-        addBgm(later, 'battle');
         addCoreSfx(later);
       }
       if (scene === 'camp') {
@@ -123,7 +128,8 @@ export function preloadScene({ scene, classId, theme, run, battle, voice, eco, i
       }
       if (scene === 'map' && run) {
         const reachable = run.currentNodeId ? run.map.nodes.find(n => n.id === run.currentNodeId)?.nextIds : [run.map.startNodeId];
-        let needBattleBgm = false, needBossBgm = false, needCampVoices = false;
+        let needBattleBgm = false, needCampVoices = false;
+        const bossEncounterIds = new Set<string>();
         const playerHero = theme.heroClasses[run.classId ?? 'concurrency'];
         if (playerHero?.avatarPath) later.push(warmImage(playerHero.avatarPath));
         for (const node of run.map.nodes) {
@@ -135,8 +141,8 @@ export function preloadScene({ scene, classId, theme, run, battle, voice, eco, i
             hot.push(warmImage(hero.avatarPath));
             if (hero.bodyArtPath) hot.push(warmImage(hero.bodyArtPath));
             addVoice(hot, node.encounterId, ['intro'], true);
-            if (encDef?.tier === 'boss' || encDef?.tier === 'elite') {
-              needBossBgm = true;
+            if (encDef?.tier === 'boss' || encDef?.hasPhaseTwo) {
+              bossEncounterIds.add(node.encounterId);
               addVoice(later, node.encounterId, ['phase2', 'lowHp']);
             } else {
               needBattleBgm = true;
@@ -146,8 +152,11 @@ export function preloadScene({ scene, classId, theme, run, battle, voice, eco, i
             if (node.type === 'camp') needCampVoices = true;
           }
         }
-        if (needBossBgm) addBgm(hot, 'battle', 'boss');
-        else if (needBattleBgm) addBgm(hot, 'battle', 'normal');
+        for (const bossId of bossEncounterIds) {
+          addBgm(hot, 'battle', 'boss', bossId);
+          addBgm(later, 'battle', 'boss_phase2', bossId);
+        }
+        if (needBattleBgm) addBgm(hot, 'battle', 'normal');
         if (needCampVoices) addVoice(later, 'knight', ['camp_heal_1', 'camp_upgrade_1']);
         addCoreSfx(later);
       }

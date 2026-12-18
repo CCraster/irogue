@@ -22,10 +22,17 @@ const heroClasses: ThemePack['heroClasses'] = {
       '通道通畅，延迟低到几乎感觉不到。',
     ],
     starterRelicId: 'relic_class_concurrency', strategyDescription: '低费突袭与衍生节点快速铺场，再以攻击光环和场面减费形成爆发。首个英雄技能免费。',
+    v2StrategyDescription: '低费突袭与衍生节点快速铺场，每回合第 2、3 张牌触发额外算力与补牌形成连续爆发。首个英雄技能免费。',
     name: '并发调度流', title: '协程统帅', tagline: '集结轻兵，抢占先机。',
     avatarPath: '/assets/themes/backend-cyber/hero-concurrency.webp',
     bodyArtPath: '/assets/themes/backend-cyber/hero-concurrency-body.webp',
     heroPowerName: 'go func()', heroPowerDesc: '2 算力：召唤 1 个 1/1 突袭协程兵。', knowledgeId: 'go-goroutine',
+    loadTrait: {
+      name: '高吞吐',
+      shortDesc: '6～9 负载首次手打牌：获得 1 点当前算力',
+      popoverRule: '高载首次出牌 +1 算力',
+      fullDesc: '己方每回合首次手打牌结算后处于 6～9 负载，获得 1 点当前算力（可临时超过算力上限）。满场且负载 ≥ 6 时，英雄技能仍可降载 3 点并使最左侧友方 +1 攻击。',
+    },
   },
   resilience: {
     tapQuips: [
@@ -41,12 +48,20 @@ const heroClasses: ThemePack['heroClasses'] = {
       '演练过一百次的切流，上场自然从容。',
     ],
     starterRelicId: 'relic_class_resilience', strategyDescription: '开战获得 1 点护甲。以护盾和嘲讽守住场面，每回合首次破盾再得 1 点护甲。',
+    v2StrategyDescription: '以护盾、嘲讽与护甲构筑稳固防线，每回合首次破盾获得 1 点护甲，通过护甲联动反击对手。',
     name: '高可用容灾流', title: '容灾守卫', tagline: '稳住阵线，积蓄反击。',
     avatarPath: '/assets/themes/backend-cyber/hero-resilience.webp',
     bodyArtPath: '/assets/themes/backend-cyber/hero-resilience-body.webp',
     heroPowerName: '熔断护体',
     heroPowerDesc: '消耗 2 算力，己方英雄恢复 1 点可用性，首个存活友方节点 +0/+1。己方空场时，英雄改为恢复 2 点可用性。',
+    v2HeroPowerDesc: '2 算力：己方英雄获得 1 点可用性护甲，并使首个存活友方节点 +0/+1。',
     knowledgeId: 'circuit-breaker',
+    loadTrait: {
+      name: '熔断保护',
+      shortDesc: '6～9 负载首次手打牌：护甲 +1（已破盾则追加打敌英雄 1）',
+      popoverRule: '高载首次出牌 +1 护甲（已破盾追加伤敌 1）',
+      fullDesc: '己方每回合首次手打牌结算后处于 6～9 负载，获得 1 点护甲；若本回合已有友方护盾破碎，额外对敌方英雄造成 1 点伤害。',
+    },
   },
   ops: {
     tapQuips: [
@@ -62,12 +77,20 @@ const heroClasses: ThemePack['heroClasses'] = {
       '清理掉多余噪音，关键信号一眼就能看见。',
     ],
     starterRelicId: 'relic_class_ops', strategyDescription: '每战首个指令结算后获得 1 点算力。用节点冻结目标，再用指令或技能追击，伤害加 1。',
+    v2StrategyDescription: '每回合第 1、3 张指令均返还算力，冻结目标受到额外 2 点伤害，配合精准探针与指令连招清场直伤。',
     name: '精准运维流', title: '链路猎手', tagline: '锁定弱点，精准清场。',
     avatarPath: '/assets/themes/backend-cyber/hero-ops.webp',
     bodyArtPath: '/assets/themes/backend-cyber/hero-ops-body.webp',
     heroPowerName: '链路探针',
     heroPowerDesc: '2 算力：对生命最低的敌方节点造成 2 点伤害，同生命时选最前方节点；敌方没有节点时对敌方英雄造成 2 点伤害。',
+    v2HeroPowerDesc: '2 算力：对生命最低的敌方节点（无则敌方英雄）造成 3 点伤害并获 1 点护甲；若消灭敌方节点获得 1 点算力。',
     knowledgeId: 'tracing',
+    loadTrait: {
+      name: '故障反灌',
+      shortDesc: '6～9 负载且敌有冻结节点：负载 -2 并打敌英雄 2',
+      popoverRule: '高载且敌冻结时降载 2 并伤敌 2',
+      fullDesc: '己方手打牌结算后处于 6～9 负载且敌方存在冻结节点时，负载 -2 并对敌方英雄造成 2 点伤害（每回合一次，未满足冻结条件时保留触发机会）。',
+    },
   },
 };
 
@@ -87,7 +110,7 @@ export const gameTheme: ThemePack = {
       freeze: { label: 'STW冻结', shortDesc: '冻结：跳过下一次攻击机会，持续到其下个回合结束。' },
       overload: { label: '技术债', shortDesc: '过载：下回合锁定对应算力。' },
     },
-    mapNodeLabels: { battle: '压力战', elite: '精英压测', event: '架构决策', camp: '调优营地', boss: '终极洪峰' },
+    mapNodeLabels: { battle: '压力战', elite: '精英压测', event: '架构决策', camp: '调优营地', market: '资源市场', lab: '架构实验室', boss: '终极洪峰' },
     archetypeLabels: {
       data: { name: '数据一致性', tagline: '索引、事务与补偿，构建稳定的数据链路。' },
       starter: { name: '基础接入栈', tagline: '接入、调用与配置，先搭起可靠的起点。' },

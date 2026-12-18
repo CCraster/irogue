@@ -1,18 +1,16 @@
 import { VOICE_DEFAULTS } from '../renderer/VoicePlayer';
 import { loadMigrated } from '../storageMigration';
-import { DEFAULT_VISUAL_THEME, type VisualThemeId } from '../themeTokens';
 export interface GameSettings {
   tacticalAdvisorEnabled: boolean;
   voiceEnabled: boolean; voiceVolume: number;
   sfxEnabled: boolean; sfxVolume: number; bgmEnabled: boolean; bgmVolume: number;
   hapticsEnabled: boolean; screenShake: boolean; speedMultiplier: 1 | 1.5; quality: 'high' | 'eco';
-  visualTheme: VisualThemeId;
   autoResume: boolean; alwaysShowBootSplash: boolean;
 }
 export const SETTINGS_KEY = 'irogue.settings.v3';
-export const DEFAULT_SETTINGS: Readonly<GameSettings> = { ...VOICE_DEFAULTS, tacticalAdvisorEnabled: true, sfxEnabled: true, sfxVolume: .55, bgmEnabled: true, bgmVolume: .26, hapticsEnabled: true, screenShake: true, speedMultiplier: 1, quality: 'high', visualTheme: DEFAULT_VISUAL_THEME, autoResume: true, alwaysShowBootSplash: false };
+export const DEFAULT_SETTINGS: Readonly<GameSettings> = { ...VOICE_DEFAULTS, tacticalAdvisorEnabled: true, sfxEnabled: true, sfxVolume: .55, bgmEnabled: true, bgmVolume: .26, hapticsEnabled: true, screenShake: true, speedMultiplier: 1, quality: 'high', autoResume: true, alwaysShowBootSplash: false };
 type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;
-/** 存储是外部边界，逐字段解析；损坏字段恢复默认，有限数值限制在合法音量范围。 */
+/** 存储是外部边界，逐字段解析；损坏字段恢复默认，历史已废弃字段（如 visualTheme）静默忽略。 */
 export function parseSettings(value: unknown): GameSettings {
   const next = { ...DEFAULT_SETTINGS };
   if (!value || typeof value !== 'object' || Array.isArray(value)) return next;
@@ -21,7 +19,6 @@ export function parseSettings(value: unknown): GameSettings {
   for (const key of ['sfxVolume', 'bgmVolume', 'voiceVolume'] as const) { const v = record[key]; if (typeof v === 'number' && Number.isFinite(v)) next[key] = Math.max(0, Math.min(1, v)); }
   if (record.speedMultiplier === 1 || record.speedMultiplier === 1.5) next.speedMultiplier = record.speedMultiplier;
   if (record.quality === 'high' || record.quality === 'eco') next.quality = record.quality;
-  if (record.visualTheme === 'titanium-bronze' || record.visualTheme === 'cyber-cyan') next.visualTheme = record.visualTheme;
   return next;
 }
 export function loadSettings(storage?: StoragePort): GameSettings { try { return loadMigrated(storage ?? localStorage, SETTINGS_KEY, 'deck-rogue.settings.v2', value => value && typeof value === 'object' && !Array.isArray(value) ? parseSettings(value) : undefined) ?? { ...DEFAULT_SETTINGS }; } catch { return { ...DEFAULT_SETTINGS }; } }

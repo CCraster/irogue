@@ -3,7 +3,7 @@ import type { BattleState } from '../engine/types';
 import type { ThemePack } from '../themes/types';
 import type { BoardLayout } from './Layout';
 import { loadTexture } from './Textures';
-import { DEFAULT_VISUAL_THEME, getVisualTokens, type PixiPalette, type VisualThemeId } from '../themeTokens';
+import { VISUAL_TOKENS, type PixiPalette } from '../themeTokens';
 
 interface Mote { sprite: Sprite; seed: number }
 
@@ -46,9 +46,9 @@ export class BoardScene extends Container {
   private readonly palette: PixiPalette;
   private riftSurge = 0;
   private riftSurgeAt = 0;
-  constructor(renderer: Renderer, private layout: BoardLayout, theme: ThemePack | undefined, quality: 'high' | 'eco', visualTheme: VisualThemeId = DEFAULT_VISUAL_THEME) {
+  constructor(renderer: Renderer, private layout: BoardLayout, theme: ThemePack | undefined, quality: 'high' | 'eco') {
     super(); this.eventMode = 'none';
-    const tokens = getVisualTokens(visualTheme);
+    const tokens = VISUAL_TOKENS;
     const palette = this.palette = tokens.pixi;
     const topEdgeColor = Number.parseInt(tokens.sceneColors.battle.slice(1), 16) || palette.boardFallback;
     const l = layout, width = l.handZone.width;
@@ -97,7 +97,7 @@ export class BoardScene extends Container {
     for (let r = 30; r >= 2; r -= 2) g.circle(32, 32, r).fill({ color: 0xffffff, alpha: .025 + (30 - r) * .002 });
     this.glow = renderer.generateTexture({ target: g, frame: new Rectangle(0, 0, 64, 64) }); g.destroy();
 
-    // 战术部署坞：保留五槽视觉锚点（体现 5 上限），金青双极呈现「外铜内青」，电青外观呈现冰蓝全息插槽。
+    // 战术部署坞：保留五槽视觉锚点（体现 5 上限），金青双极呈现「外铜内青」战术插槽。
     const tracks = new Graphics();
     const bayX = l.handZone.x + 8, bayW = width - 16;
     const rows = [

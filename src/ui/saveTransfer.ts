@@ -1,11 +1,11 @@
 import {
   clearRun,
+  getRulesVersion,
   isCampaignId,
   loadRun,
   MAX_ASCENSION_LEVEL,
   migrateRunData,
   RUN_STORAGE_KEY,
-  saveRun,
   type BattleState,
   type CampaignId,
   type HeroClassId,
@@ -38,6 +38,27 @@ import {
   saveCampaignProgress,
   type CampaignProgress,
 } from './campaignStore';
+import {
+  loadChallengeRecords,
+  mergeChallengeRecords,
+  sanitizeChallengeRecords,
+  saveChallengeRecords,
+  type ChallengeRecords,
+} from './challengeStore';
+import {
+  loadDailyRecords,
+  mergeDailyRecords,
+  sanitizeDailyRecords,
+  saveDailyRecords,
+  type DailyRecords,
+} from './dailyStore';
+import {
+  loadOnboarding,
+  mergeOnboarding,
+  sanitizeOnboarding,
+  saveOnboarding,
+  type OnboardingProgress,
+} from './onboardingStore';
 import { loadMuted, saveMuted } from './mutedStore';
 import {
   beginRunLearning,
@@ -45,9 +66,12 @@ import {
   readRawRunLearning,
 } from './runLearningStore';
 import {
-  loadSession,
+  ACTIVE_RUN_KEY,
+  clearActiveRun,
+  loadActiveRunAndSession,
   matchingBattle,
-  saveSession,
+  requiresBattleSnapshot,
+  saveActiveRunAndSession,
   SESSION_KEY,
   type GameSession,
 } from './sessionStore';
@@ -87,6 +111,9 @@ export interface SavePayloadV1 {
   campaigns: CampaignProgress;
   ascension: number;
   classRecords: ClassRecords;
+  challengeRecords?: ChallengeRecords;
+  dailyRecords?: DailyRecords;
+  onboarding?: OnboardingProgress;
   themeId: string;
   settings: GameSettings;
   muted: boolean;
@@ -250,12 +277,14 @@ export function buildSaveArchive(storage: SaveTransferPort | undefined = default
   const themeId = loadThemeId(storage);
   const theme = getThemePack(themeId);
   const learning = loadLearningProgress(storage);
-  const run = loadRun(storage);
-  const session = loadSession(storage, run);
+  const { run, session } = loadActiveRunAndSession(storage);
   const collection = loadCollection(theme, learning, run, session?.battleState ?? null, storage);
   const campaigns = loadCampaignProgress(storage);
   const ascension = loadAscension(storage);
   const classRecords = loadClassRecords(storage);
+  const challengeRecords = loadChallengeRecords(storage);
+  const dailyRecords = loadDailyRecords(storage);
+  const onboarding = loadOnboarding(storage);
   const settings = loadSettings(storage);
   const muted = loadMuted(storage);
   const rawRunLearning = run ? readRawRunLearning(storage) : null;
@@ -267,6 +296,9 @@ export function buildSaveArchive(storage: SaveTransferPort | undefined = default
     campaigns,
     ascension,
     classRecords,
+    ...(Object.keys(challengeRecords).length ? { challengeRecords } : {}),
+    ...(Object.keys(dailyRecords).length ? { dailyRecords } : {}),
+    ...(onboarding.seen.length || onboarding.skippedAll ? { onboarding } : {}),
     themeId,
     settings,
     muted,
@@ -429,16 +461,17 @@ function sanitizeAscension(raw: unknown): number {
   return raw;
 }
 
-function sanitizeSession(raw: unknown, run: RunState | null, warnings: string[]): GameSession | null {
-  if (!isRecord(raw)) return null;
+function sanitizeSession(raw: unknown, run: RunState | null, warnings: string[]): { session: GameSession | null; hadInvalidBattleSnapshot: boolean } {
+  if (!isRecord(raw)) return { session: null, hadInvalidBattleSnapshot: false };
   if ((raw.screen !== 'home' && raw.screen !== 'run') || typeof raw.updatedAt !== 'number' || !Number.isFinite(raw.updatedAt) || raw.updatedAt < 0) {
-    return null;
+    return { session: null, hadInvalidBattleSnapshot: raw.battleState !== undefined };
   }
   const base: GameSession = {
     screen: run ? raw.screen : 'home',
     updatedAt: raw.updatedAt,
     ...(typeof raw.hintDismissed === 'boolean' ? { hintDismissed: raw.hintDismissed } : {}),
   };
+  let hadInvalidBattleSnapshot = false;
   if (raw.battleState !== undefined) {
     const matches = !!run && raw.runSeed === run.seed && raw.nodeId === run.currentNodeId &&
       raw.playerMaxHp === run.playerMaxHp && matchingBattle(raw.battleState, run);
@@ -447,11 +480,14 @@ function sanitizeSession(raw: unknown, run: RunState | null, warnings: string[])
       base.runSeed = run.seed;
       base.nodeId = run.currentNodeId;
       base.playerMaxHp = run.playerMaxHp;
-    } else if (run) {
-      warnings.push('进行中的征程已完整保留，但战斗实时快照与当前规则不兼容，恢复后将从当前关卡开战前重新进入。');
+    } else {
+      hadInvalidBattleSnapshot = true;
+      if (run && !requiresBattleSnapshot(run) && !(getRulesVersion(run) >= 2 && run.status === 'in_battle')) {
+        warnings.push('进行中的征程已完整保留，但战斗实时快照与当前规则不兼容，恢复后将从当前关卡开战前重新进入。');
+      }
     }
   }
-  return base;
+  return { session: base, hadInvalidBattleSnapshot };
 }
 
 function sanitizeRunLearning(raw: unknown, run: RunState | null): { seed: number; progress: LearningProgress } | null {
@@ -551,6 +587,9 @@ function parseDecodedObject(decoded: unknown): SaveImportParseResult {
   const campaigns = sanitizeCampaigns(rawPayload.campaigns, warnings);
   const ascension = sanitizeAscension(rawPayload.ascension);
   const classRecords = sanitizeClassRecords(rawPayload.classRecords);
+  const challengeRecords = sanitizeChallengeRecords(rawPayload.challengeRecords);
+  const dailyRecords = sanitizeDailyRecords(rawPayload.dailyRecords);
+  const onboarding = sanitizeOnboarding(rawPayload.onboarding);
 
   const rawThemeId = rawPayload.themeId;
   let themeId = DEFAULT_THEME_ID;
@@ -571,7 +610,21 @@ function parseDecodedObject(decoded: unknown): SaveImportParseResult {
       warnings.push('旧版本进行中的征程与当前版本规则不兼容，已安全跳过旧局并完整保留全部图鉴、收集、通关记录与设置。');
     }
   }
-  const session = sanitizeSession(rawPayload.session, run, warnings);
+  const { session: parsedSession, hadInvalidBattleSnapshot } = sanitizeSession(rawPayload.session, run, warnings);
+  let session = parsedSession;
+  const mustRejectStartedBattle = !!run && (requiresBattleSnapshot(run) || (getRulesVersion(run) >= 2 && run.status === 'in_battle' && hadInvalidBattleSnapshot)) && !session?.battleState;
+  if (mustRejectStartedBattle) {
+    // 已开战或携带损坏战斗快照的 v2 征程无法安全重建已消费效果，放弃该场未完成征程，永久进度全部保留。
+    warnings.push('进行中的在途战斗快照缺失、损坏或与当前征程不匹配，已跳过该场未完成征程以避免长期效果重复扣减，全部图鉴、收集、通关记录与设置已完整保留。');
+    run = null;
+    if (session) {
+      session = {
+        screen: 'home',
+        updatedAt: session.updatedAt,
+        ...(session.hintDismissed !== undefined ? { hintDismissed: session.hintDismissed } : {}),
+      };
+    }
+  }
   const runLearning = sanitizeRunLearning(rawPayload.runLearning, run);
 
   const payload: SavePayloadV1 = {
@@ -580,6 +633,9 @@ function parseDecodedObject(decoded: unknown): SaveImportParseResult {
     campaigns,
     ascension,
     classRecords,
+    ...(Object.keys(challengeRecords).length ? { challengeRecords } : {}),
+    ...(Object.keys(dailyRecords).length ? { dailyRecords } : {}),
+    ...(onboarding.seen.length || onboarding.skippedAll ? { onboarding } : {}),
     themeId,
     settings,
     muted,
@@ -676,6 +732,13 @@ function mergePayloads(local: SavePayloadV1, incoming: SavePayloadV1): { merged:
     warnings.push('本机已有进行中的征程，智能合并已保留本机当前战局（如需改用导入征程，请选择「覆盖恢复」）。');
   }
 
+  const challengeRecords = mergeChallengeRecords(local.challengeRecords ?? {}, incoming.challengeRecords ?? {});
+  const dailyRecords = mergeDailyRecords(local.dailyRecords ?? {}, incoming.dailyRecords ?? {}, run);
+  const onboarding = mergeOnboarding(
+    local.onboarding ?? { seen: [], skippedAll: false },
+    incoming.onboarding ?? { seen: [], skippedAll: false },
+  );
+
   return {
     merged: {
       learning,
@@ -683,6 +746,9 @@ function mergePayloads(local: SavePayloadV1, incoming: SavePayloadV1): { merged:
       campaigns,
       ascension,
       classRecords,
+      ...(Object.keys(challengeRecords).length ? { challengeRecords } : {}),
+      ...(Object.keys(dailyRecords).length ? { dailyRecords } : {}),
+      ...(onboarding.seen.length || onboarding.skippedAll ? { onboarding } : {}),
       // 智能合并保留当前设备的音量、画质与主题偏好。
       themeId: local.themeId,
       settings: local.settings,
@@ -703,21 +769,23 @@ function writePayloadToStorage(payload: SavePayloadV1, storage: SaveTransferPort
   persisted = saveCampaignProgress(payload.campaigns, storage) && persisted;
   persisted = saveAscension(payload.ascension, storage) && persisted;
   persisted = saveClassRecords(payload.classRecords, storage) && persisted;
+  persisted = saveChallengeRecords(payload.challengeRecords ?? {}, storage) && persisted;
+  persisted = saveDailyRecords(payload.dailyRecords ?? {}, storage) && persisted;
+  persisted = saveOnboarding(payload.onboarding ?? { seen: [], skippedAll: false }, storage) && persisted;
   persisted = saveThemeId(payload.themeId, storage) && persisted;
   persisted = saveSettings(payload.settings, storage) && persisted;
   persisted = saveMuted(payload.muted, storage) && persisted;
 
   if (payload.run) {
-    persisted = saveRun(payload.run, storage) && persisted;
     if (payload.runLearning && payload.runLearning.seed === payload.run.seed) {
       persisted = beginRunLearning(payload.runLearning.seed, payload.runLearning.progress, storage) && persisted;
     } else {
       clearRunLearning(storage);
     }
     const nextSession: GameSession = payload.session ?? { screen: 'run', updatedAt: Date.now() };
-    persisted = saveSession(nextSession, storage) && persisted;
+    persisted = saveActiveRunAndSession(payload.run, nextSession, storage) && persisted;
   } else {
-    persisted = clearRun(storage) && persisted;
+    persisted = clearActiveRun(storage) && persisted;
     clearRunLearning(storage);
     try {
       storage.setItem(SESSION_KEY, JSON.stringify({
@@ -794,9 +862,10 @@ export async function rollbackLastImport(storage: SaveTransferPort | undefined =
 export function cleanupIncompatibleLocalRun(storage: SaveTransferPort | undefined = defaultStorage()): string | null {
   if (!storage) return null;
   try {
-    const raw = storage.getItem(RUN_STORAGE_KEY) ?? storage.getItem(LEGACY_RUN_KEY);
+    const raw = storage.getItem(ACTIVE_RUN_KEY) ?? storage.getItem(RUN_STORAGE_KEY) ?? storage.getItem(LEGACY_RUN_KEY);
     if (!raw) return null;
-    if (loadRun(storage)) return null;
+    if (loadActiveRunAndSession(storage).run || loadRun(storage)) return null;
+    clearActiveRun(storage);
     clearRun(storage);
     clearRunLearning(storage);
     return '检测到旧版本未完成的征程与当前规则不兼容，已安全清理旧局并完整保留你的图鉴、收集与通关记录。';

@@ -21,22 +21,18 @@ describe('scene chrome and boot presentation', () => {
     expect(doc.documentElement.style.setProperty).toHaveBeenCalledWith('--scene-edge', SCENE_COLORS[scene]);
     expect(meta.content).toBe(SCENE_COLORS[scene]); expect(doc.documentElement.style.backgroundColor).toBe(meta.content); expect(doc.body.style.backgroundColor).toBe(meta.content);
   });
-  it('creates the theme meta when absent and switches both visual themes cleanly', () => {
+  it('creates the theme meta when absent and syncs unified scene colors cleanly', () => {
     const appendChild = vi.fn(), meta = { name: '', content: '' };
-    const dataset: Record<string, string> = {};
-    vi.stubGlobal('document', { querySelector: () => null, createElement: () => meta, head: { appendChild }, documentElement: { dataset, style: {} }, body: { style: {} } });
-    syncSceneChrome('boot'); expect(meta).toEqual({ name:'theme-color', content:'#070a13' }); expect(dataset.visualTheme).toBe('titanium-bronze'); expect(appendChild).toHaveBeenCalledWith(meta);
-    syncSceneChrome('boot', 'cyber-cyan'); expect(meta.content).toBe('#050914'); expect(dataset.visualTheme).toBe('cyber-cyan');
+    vi.stubGlobal('document', { querySelector: () => null, createElement: () => meta, head: { appendChild }, documentElement: { style: {} }, body: { style: {} } });
+    syncSceneChrome('boot'); expect(meta).toEqual({ name: 'theme-color', content: '#070a13' }); expect(appendChild).toHaveBeenCalledWith(meta);
+    syncSceneChrome('camp'); expect(meta.content).toBe('#0b0e16');
   });
-  it('双视觉外观七个场景各自使用统一边缘色', () => {
+  it('七个场景使用统一钛金青铜边缘色', () => {
     expect(SCENE_COLORS).toEqual({
       boot: '#070a13', home: '#070a13', map: '#080b14', battle: '#070a13',
       event: '#080b14', camp: '#0b0e16', reward: '#080b14',
     });
-    expect(getSceneColors('cyber-cyan')).toEqual({
-      boot: '#050914', home: '#050a16', map: '#060c1a', battle: '#070b14',
-      event: '#060b18', camp: '#0a1019', reward: '#060c19',
-    });
+    expect(getSceneColors()).toEqual(SCENE_COLORS);
   });
   it('开场按扇形顺序预热三张实卡，展示一条技术提示并自动进入', () => {
     const html = renderToStaticMarkup(createElement(BootSplash, { theme, onComplete: () => {} }));

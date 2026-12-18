@@ -15,13 +15,11 @@ import { SYSTEM_PROMPTS } from '../../renderer/Interaction';
 import { voiceLine, voiceLineByText } from '../../renderer/VoicePlayer';
 import voiceManifest from '../../renderer/voice-manifest.json';
 import { KNIGHT_QUIPS } from '../HomeView';
-import { VISUAL_THEMES } from '../../themeTokens';
 import { backendCyberTheme as theme } from '../../themes/backend-cyber';
 import {
   DEBUG_BATTLE_PRESETS,
   DEBUG_FX_LABELS,
   DEBUG_VISUAL_STATE_TAGS,
-  DEBUG_VISUAL_THEME_IDS,
   createDebugCampaign,
   createDebugEncounter,
   getDebugBossAndEliteEncounters,
@@ -125,11 +123,10 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('Debug 实验室与游戏内容同步守卫', () => {
-  it('所有动效类型、视觉主题、流派与战役 Boss/精英均自动派生且可无报错直达', () => {
+  it('所有动效类型、流派与战役 Boss/精英均自动派生且可无报错直达', () => {
     for (const kind of DEBUG_FX_KINDS) {
       expect(DEBUG_FX_LABELS[kind]?.trim().length, `缺少动效中文名: ${kind}`).toBeGreaterThan(0);
     }
-    expect(new Set(DEBUG_VISUAL_THEME_IDS)).toEqual(new Set(Object.keys(VISUAL_THEMES)));
     expect(HERO_CLASS_IDS.length).toBeGreaterThanOrEqual(3);
 
     const { bosses, elites } = getDebugBossAndEliteEncounters();
@@ -186,12 +183,10 @@ describe('Debug 实验室与游戏内容同步守卫', () => {
     }
   });
 
-  it('DebugPanel 场景页渲染全部派生入口（流派、主题、状态预设、全量 Boss 与精英）', () => {
+  it('DebugPanel 场景页渲染全部派生入口（流派、状态预设、全量 Boss 与精英）且不含已下线主题快切', () => {
     const noop = vi.fn();
     const view = () => DebugPanel({
       theme,
-      visualTheme: 'titanium-bronze',
-      onVisualTheme: noop,
       onGuide: noop,
       board: () => null,
       battle: () => null,
@@ -215,7 +210,7 @@ describe('Debug 实验室与游戏内容同步守卫', () => {
 
     for (const preset of DEBUG_BATTLE_PRESETS) expect(buttonLabels).toContain(preset.label);
     for (const id of HERO_CLASS_IDS) expect(buttonLabels).toContain(theme.heroClasses[id].name);
-    for (const id of DEBUG_VISUAL_THEME_IDS) expect(buttonLabels).toContain(VISUAL_THEMES[id].name);
+    expect(buttonLabels).not.toContain('电光赛博');
     const { bosses } = getDebugBossAndEliteEncounters();
     for (const boss of bosses) {
       expect(buttonLabels.some(text => text.includes(theme.encounters[boss.id]?.name ?? boss.id))).toBe(true);

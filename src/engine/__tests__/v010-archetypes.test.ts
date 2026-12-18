@@ -257,7 +257,7 @@ describe('freeze and spell chains', () => {
 
 /** 取真实连通路径，覆盖先取卡、先取遗物和答题后重随的存档重放。 */
 function rewardAt(classId: HeroClassId, campaignId: CampaignId, elite: boolean): RunState {
-  let run = createNewRun(29, { classId, campaignId, debug: true });
+  let run = createNewRun(29, { classId, campaignId, debug: true, rulesVersion: 1 });
   const path = [run.map.nodes.find(n => n.type === (elite ? 'elite' : 'battle'))!];
   while (path[0].layer > 1) path.unshift(run.map.nodes.find(n => n.nextIds.includes(path[0].id))!);
   for (const node of path) {

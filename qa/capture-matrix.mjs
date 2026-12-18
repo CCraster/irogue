@@ -369,13 +369,6 @@ async function runViewportPass({ browser, engineName, vp, url, out, report, full
       : 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36' }),
     deviceScaleFactor: vp.deviceScaleFactor || 2,
   });
-  if (process.env.IROGUE_QA_THEME) {
-    const theme = process.env.IROGUE_QA_THEME;
-    if (!['titanium-bronze','cyber-cyan'].includes(theme)) throw new Error('Unknown visual theme');
-    await context.addInitScript(value => {
-      if (!localStorage.getItem('irogue.settings.v3')) localStorage.setItem('irogue.settings.v3', JSON.stringify({ visualTheme: value }));
-    }, theme);
-  }
   const page = await context.newPage();
   const vpLog = {
     engine: engineName, shots: [], audits: [], singleScreenAudits: [],
@@ -515,7 +508,8 @@ async function runViewportPass({ browser, engineName, vp, url, out, report, full
   }
   const vs = page.locator('.vs-transition');
   if (await vs.count() > 0 && await vs.isVisible()) {
-    await vs.click({ force: true }).catch(() => {});
+    // 点击边缘位置跳过 VS 转场，避免转场恰好自动消失时误点到中央起手换牌按钮。
+    await vs.click({ position: { x: 16, y: 16 } }).catch(() => {});
     await page.waitForTimeout(450);
   }
 

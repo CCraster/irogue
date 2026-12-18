@@ -10,8 +10,8 @@ import type { BattleStats, HeroClassId, RunState } from '../types';
 import { addCard } from './helpers';
 import { reduceBattle } from '../reducer';
 
-// 旧八层存档继续沿原路径推进；新十层战役由 campaigns.test 与 balance.test 验证。
-const createNewRun = (seed: number, options = {}) => ({ ...createCampaignRun(seed, options), map: createRunMap(seed) });
+// 旧八层与 v1 压测规则存档继续沿原路径推进；新十层战役与 v2 经济由 campaigns.test、balance.test 与 map-economy-events-v2.test 验证。
+const createNewRun = (seed: number, options: NewRunOptions = {}) => ({ ...createCampaignRun(seed, { rulesVersion: 1, ...options }), map: createRunMap(seed) });
 const stats = (playerHp = 10): BattleStats => ({ playerHp, turns: 5, cardsPlayed: 3, encounteredCardIds: [] });
 const storage = (): RunStorage => {
   const values = new Map<string, string>();

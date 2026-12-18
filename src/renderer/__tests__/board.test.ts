@@ -11,7 +11,7 @@ import { ENCOUNTERS } from '../../engine/encounters';
 import { createPuzzle, PUZZLES } from '../../engine/puzzles';
 import { CARDS_BY_ID } from '../../engine/cards';
 import { backendCyberTheme as theme } from '../../themes/backend-cyber';
-import { TITANIUM_BRONZE_TOKENS } from '../../themeTokens';
+import { VISUAL_TOKENS } from '../../themeTokens';
 import { CardSprite } from '../CardSprite';
 import { BoardApp, DEBUG_FX_KINDS, type BoardCallbacks } from '../BoardApp';
 import { mockTextMetrics, renderer } from './fixtures';
@@ -474,7 +474,7 @@ it('护甲、碎冰、治疗与遗物事件同时驱动音画、示波器和顶�
   await advance(900); await job;
   expect(armor).toHaveBeenCalledWith(board.layout.playerHero); expect(shatter).toHaveBeenCalledWith(expect.anything(), 4);
   expect(relic).toHaveBeenCalledWith(expect.stringContaining('触发')); expect(onRelicTriggered).toHaveBeenCalledWith('relic_end_turn_buff');
-  expect(pulse.mock.calls.map(c => c[1])).toEqual(expect.arrayContaining([TITANIUM_BRONZE_TOKENS.pixi.atkBorder, TITANIUM_BRONZE_TOKENS.pixi.riftAlert, 0x34e89e]));
+  expect(pulse.mock.calls.map(c => c[1])).toEqual(expect.arrayContaining([VISUAL_TOKENS.pixi.atkBorder, VISUAL_TOKENS.pixi.riftAlert, 0x34e89e]));
 });
 it('未冻结目标的普通伤害保持普通命中', async () => {
   const { board, state, enemy } = await duel(); board.syncState(state, theme); const shatter = vi.spyOn(Effects.prototype, 'shatter');

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AUDIO_LIMITS, bgmUrl, DEFAULT_AUDIO_SETTINGS, SoundEngine, type SoundKind } from '../Sound';
-import { musicStep, SCORES, MUSIC_STEPS } from '../Music';
+import { AUDIO_LIMITS, BGM_DECODE_BUDGET_BYTES, bgmUrl, DEFAULT_AUDIO_SETTINGS, SoundEngine, type SoundKind } from '../Sound';
+import { BOSS_BGM_BY_ENCOUNTER, BOSS_SCORES, musicStep, SCORES, MUSIC_STEPS } from '../Music';
 import * as dialogue from '../VoicePlayer';
 class Param { value = 0; cancelAndHoldAtTime = vi.fn(); cancelScheduledValues = vi.fn(); linearRampToValueAtTime = vi.fn(); setTargetAtTime = vi.fn(); setValueAtTime = vi.fn(); exponentialRampToValueAtTime = vi.fn(); }
 class Node {
@@ -100,13 +100,13 @@ describe('分层音频、后台暂停与节点清理', () => {
     expect(audio.nodes.every(n => n.disconnect.mock.calls.length > 0)).toBe(true);
     doc.dispatchEvent(new Event('visibilitychange')); expect(audio.resume).toHaveBeenCalledTimes(2); sound.destroy(); expect(audio.close).toHaveBeenCalledOnce();
   });
-  it.each(['home', 'map', 'battle', 'event', 'camp'] as const)('%s A/B/C/D独立编曲与五声部包络均有有限停止时间', async scene => {
+  it.each(['home', 'map', 'battle', 'event', 'camp'] as const)('%s 32小节A/B/Bridge/Climax独立编曲与五声部包络均有有限停止时间', async scene => {
     const score = SCORES[scene], notes = Array.from({ length: MUSIC_STEPS }, (_, i) => musicStep(scene, i, 'normal')).flat();
-    expect(MUSIC_STEPS / 8).toBe(16);
-    expect(MUSIC_STEPS * 30 / score.bpm).toBeGreaterThanOrEqual(22);
-    expect(MUSIC_STEPS * 30 / score.bpm).toBeLessThanOrEqual(28);
+    expect(MUSIC_STEPS / 8).toBe(32);
+    expect(MUSIC_STEPS * 30 / score.bpm).toBeGreaterThanOrEqual(44);
+    expect(MUSIC_STEPS * 30 / score.bpm).toBeLessThanOrEqual(scene === 'battle' ? 60 : 125);
     expect(musicStep(scene, MUSIC_STEPS, 'normal')).toEqual(musicStep(scene, 0, 'normal'));
-    expect(new Set([0,32,64,96].map(i => JSON.stringify(Array.from({length:32}, (_, j) => musicStep(scene, i+j, 'normal'))))).size).toBe(4);
+    expect(new Set([0, 64, 128, 192].map(i => JSON.stringify(Array.from({ length: 64 }, (_, j) => musicStep(scene, i + j, 'normal'))))).size).toBe(4);
     expect(score.melody).toHaveLength(MUSIC_STEPS); expect(score.melody.slice(0, 16)).not.toEqual(score.melody.slice(16));
     expect(new Set(notes.map(n => n.voice))).toEqual(new Set(scene === 'map' || scene === 'battle' ? ['pad', 'bass', 'arp', 'lead', 'kick', 'rim', 'hat'] : ['pad', 'bass', 'arp', 'lead']));
     for (const i of [0, 8, 16, 24]) expect(musicStep(scene, i, 'normal').filter(n => n.voice === 'pad')).toHaveLength(3);
@@ -121,6 +121,23 @@ describe('分层音频、后台暂停与节点清理', () => {
     expect(envelopes.every(n => n.gain.setValueAtTime.mock.calls.at(-1)?.[0] === 0)).toBe(true);
     expect(audio.nodes.filter(n => n.kind === 'pan').some(n => n.pan.value < 0)).toBe(true);
     sound.setAmbience('none'); expect(vi.getTimerCount()).toBe(0);
+  });
+  it('四位首领在 Music.ts 回退编曲中拥有独立 32 小节主题动机与合理时长（45-60秒）', () => {
+    const bossKeys = Object.keys(BOSS_SCORES) as (keyof typeof BOSS_SCORES)[];
+    expect(bossKeys.sort()).toEqual(['chaos', 'deadlock', 'partition', 'spike']);
+    const fingerprints = new Set<string>();
+    for (const [encounterId, key] of Object.entries(BOSS_BGM_BY_ENCOUNTER)) {
+      const score = BOSS_SCORES[key];
+      const durSec = (MUSIC_STEPS * 30) / score.bpm;
+      expect(durSec, encounterId).toBeGreaterThanOrEqual(45);
+      expect(durSec, encounterId).toBeLessThanOrEqual(60);
+      expect(score.melody).toHaveLength(MUSIC_STEPS);
+      const p1 = JSON.stringify(Array.from({ length: 32 }, (_, s) => musicStep('battle', s, 'boss', encounterId)));
+      const p2 = JSON.stringify(Array.from({ length: 32 }, (_, s) => musicStep('battle', s, 'boss_phase2', encounterId)));
+      expect(p1).not.toBe(p2);
+      fingerprints.add(p1);
+    }
+    expect(fingerprints.size).toBe(4);
   });
   it('Boss加速并加底鼓，二阶段双击军鼓与高八度旋律自动叠加；舒缓场景保持无鼓', async () => {
     const normal = musicStep('battle', 2, 'normal'), boss = musicStep('battle', 6, 'boss'), phase = musicStep('battle', 2, 'boss_phase2');
@@ -486,13 +503,21 @@ describe('M4A 配乐和打击音效', () => {
   const loops = () => Audio.instances[0].nodes.filter(n => n.loop && n.start.mock.calls.length);
   const gainFor = (source: Node): Node => source.connect.mock.calls[0][0];
 
-  it('七首曲目只在战斗场景区分强度，离开战斗后忽略上次强度', () => {
+  it('十三首曲目在非战斗场景忽略强度，战斗场景按 encounterId 精准映射四位首领双阶段音轨', () => {
     for (const scene of ['home', 'map', 'event', 'camp'] as const) {
-      expect(bgmUrl(scene, 'boss_phase2')).toBe(`/audio/${scene}.m4a`);
+      expect(bgmUrl(scene, 'boss_phase2', 'enc_boss_abyss')).toBe(`/audio/${scene}.m4a`);
     }
     expect(bgmUrl('battle', 'normal')).toBe('/audio/battle.m4a');
-    expect(bgmUrl('battle', 'boss')).toBe('/audio/boss.m4a');
-    expect(bgmUrl('battle', 'boss_phase2')).toBe('/audio/boss_phase2.m4a');
+    expect(bgmUrl('battle', 'boss')).toBe('/audio/boss_deadlock.m4a');
+    expect(bgmUrl('battle', 'boss_phase2')).toBe('/audio/boss_deadlock_p2.m4a');
+    expect(bgmUrl('battle', 'boss', 'enc_boss_deadlock')).toBe('/audio/boss_deadlock.m4a');
+    expect(bgmUrl('battle', 'boss_phase2', 'enc_boss_deadlock')).toBe('/audio/boss_deadlock_p2.m4a');
+    expect(bgmUrl('battle', 'boss', 'enc_boss_partition')).toBe('/audio/boss_partition.m4a');
+    expect(bgmUrl('battle', 'boss_phase2', 'enc_boss_partition')).toBe('/audio/boss_partition_p2.m4a');
+    expect(bgmUrl('battle', 'boss', 'enc_5_spike')).toBe('/audio/boss_spike.m4a');
+    expect(bgmUrl('battle', 'boss_phase2', 'enc_5_spike')).toBe('/audio/boss_spike_p2.m4a');
+    expect(bgmUrl('battle', 'boss', 'enc_boss_abyss')).toBe('/audio/boss_chaos.m4a');
+    expect(bgmUrl('battle', 'boss_phase2', 'enc_boss_abyss')).toBe('/audio/boss_chaos_p2.m4a');
     expect(bgmUrl('none', 'normal')).toBeUndefined();
   });
 
@@ -521,18 +546,18 @@ describe('M4A 配乐和打击音效', () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(request).toHaveBeenCalledTimes(8);
     const boss = loops()[1];
-    expect(boss.buffer).toEqual({ url: '/audio/boss.m4a' });
+    expect(boss.buffer).toEqual({ url: '/audio/boss_deadlock.m4a' });
     expect(gainFor(first).gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(.0001, 2.5);
     expect(gainFor(boss).gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(1, 2.5);
     expect(first.stop).toHaveBeenCalledWith(2.55);
     expect(first.disconnect).not.toHaveBeenCalled();
     sound.setBattleIntensity('boss_phase2'); await vi.advanceTimersByTimeAsync(0);
-    expect(request).toHaveBeenCalledWith('/audio/boss_phase2.m4a', { priority: 'low' });
+    expect(request).toHaveBeenCalledWith('/audio/boss_deadlock_p2.m4a', { priority: 'low' });
     expect(loops()).toHaveLength(2);
     await vi.advanceTimersByTimeAsync(1050); first.onended?.();
     expect(first.disconnect).toHaveBeenCalledOnce(); expect(gainFor(first).disconnect).toHaveBeenCalledOnce();
     const phase = loops()[2];
-    expect(phase.buffer).toEqual({ url: '/audio/boss_phase2.m4a' });
+    expect(phase.buffer).toEqual({ url: '/audio/boss_deadlock_p2.m4a' });
     await vi.advanceTimersByTimeAsync(1050); boss.onended?.();
     sound.setAmbience('none'); sound.setAmbience('map'); await vi.advanceTimersByTimeAsync(0);
     expect(loops()[3].buffer).toEqual({ url: '/audio/map.m4a' });
@@ -787,4 +812,188 @@ it('首次手势等待 AudioContext resume 期间同步并行预拉目标语音�
   fetchMock.mockClear();
   sound.playVoiceText('knight', line.text, 'tap');
   expect(fetchMock).toHaveBeenCalledWith(line.url, expect.objectContaining({ priority: 'auto' }));
+});
+
+describe('Phase 5 PCM 缓存预算（48 MiB）、30 次高频切场与动态张力层', () => {
+  it('连续切换 30 次场景与四首领主题，PCM 缓存严格不超过 48 MiB，无重复播放或永久静音', async () => {
+    vi.stubEnv('MODE', 'production');
+    // 每首 50s @ 48kHz stereo float32 ≈ 18.31 MiB（2 * 2_400_000 * 4 = 19_200_000 B）
+    const pcmLength = 2_400_000;
+    const request = vi.fn((url: string) => Promise.resolve({ ok: true, arrayBuffer: vi.fn(async () => ({ url })) }));
+    const decode = vi.fn(async (data: { url: string }) => ({ url: data.url, numberOfChannels: 2, length: pcmLength }));
+    vi.stubGlobal('fetch', request);
+    Object.assign(window, { AudioContext: class extends Audio { decodeAudioData = decode; } });
+
+    const playlist: Array<['home' | 'map' | 'camp' | 'event' | 'battle', 'normal' | 'boss' | 'boss_phase2', string?]> = [
+      ['home', 'normal'],
+      ['map', 'normal'],
+      ['battle', 'normal', 'enc_1_script'],
+      ['battle', 'boss', 'enc_boss_deadlock'],
+      ['battle', 'boss_phase2', 'enc_boss_deadlock'],
+      ['camp', 'normal'],
+      ['event', 'normal'],
+      ['battle', 'boss', 'enc_boss_partition'],
+      ['battle', 'boss_phase2', 'enc_boss_partition'],
+      ['battle', 'boss', 'enc_5_spike'],
+      ['battle', 'boss_phase2', 'enc_5_spike'],
+      ['battle', 'boss', 'enc_boss_abyss'],
+      ['battle', 'boss_phase2', 'enc_boss_abyss'],
+    ];
+
+    sound.setAmbience('home');
+    await sound.unlock();
+    await vi.advanceTimersByTimeAsync(0);
+    const audio = Audio.instances[0];
+
+    for (let i = 0; i < 30; i++) {
+      const [scene, intensity, encId] = playlist[i % playlist.length];
+      if (scene === 'battle') sound.setBattleTheme(encId, intensity);
+      sound.setAmbience(scene);
+      await vi.advanceTimersByTimeAsync(0);
+      // 模拟上一首淡出完成并回调 onended
+      await vi.advanceTimersByTimeAsync(1100);
+      for (const n of audio.nodes) {
+        if (n.loop && n.stop.mock.calls.length > 0 && n.disconnect.mock.calls.length === 0) {
+          n.onended?.();
+        }
+      }
+      expect(sound.getBgmDecodedBytes()).toBeLessThanOrEqual(BGM_DECODE_BUDGET_BYTES);
+    }
+
+    const activeLoops = audio.nodes.filter(n => n.loop && n.start.mock.calls.length > 0 && n.disconnect.mock.calls.length === 0);
+    expect(activeLoops.length).toBe(1);
+    expect(sound.getBgmDecodedBytes()).toBeLessThanOrEqual(BGM_DECODE_BUDGET_BYTES);
+    expect(sound.getBgmCacheKeys().length).toBeLessThanOrEqual(2);
+    vi.unstubAllEnvs();
+  });
+
+  it('高负载与低生命滞回区间（<=25% 进入、>=35% 退出）及新增高潮音效均严格受控', async () => {
+    sound.setAmbience('battle');
+    await sound.unlock();
+
+    sound.setBattleDynamics({ highLoad: true, lowHpRatio: 0.30 });
+    expect(sound.getBattleDynamicsState()).toEqual({ highLoad: true, lowHp: false });
+
+    sound.setBattleDynamics({ lowHpRatio: 0.25 });
+    expect(sound.getBattleDynamicsState()).toEqual({ highLoad: true, lowHp: true });
+
+    // 滞回区 0.30 不退出低生命
+    sound.setBattleDynamics({ lowHpRatio: 0.30 });
+    expect(sound.getBattleDynamicsState()).toEqual({ highLoad: true, lowHp: true });
+
+    // 恢复至 >=35% 退出低生命
+    sound.setBattleDynamics({ lowHpRatio: 0.35 });
+    expect(sound.getBattleDynamicsState()).toEqual({ highLoad: true, lowHp: false });
+
+    // 推进节拍触发实时叠加层，并验证新增高潮音效不抛错且正常清理
+    vi.advanceTimersByTimeAsync(900);
+    for (const kind of ['heroPower', 'comboChain', 'loadDanger', 'loadRelease', 'lethalFinish', 'comebackTriumph'] as const) {
+      expect(() => sound.play(kind, { comboIndex: 5 })).not.toThrow();
+    }
+
+    sound.clearBattleDynamics();
+    expect(sound.getBattleDynamicsState()).toEqual({ highLoad: false, lowHp: false });
+  });
+
+  it('P1-06: 淡出未结束前连续切入第三首 48kHz PCM 曲目时延后解码，全程峰值严格不超过 48 MiB', async () => {
+    vi.stubEnv('MODE', 'production');
+    // 单首约 20.73 MiB（2 声道 × 2,717,000 采样 × 4 字节 = 21,736,000 B），三轨并存将达 62.18 MiB > 48 MiB
+    const pcmLength = 2_717_000;
+    const rawMap = new Map<string, ArrayBuffer>();
+    const request = vi.fn((url: string) => {
+      const encoded = new TextEncoder().encode(url).buffer;
+      rawMap.set(url, encoded);
+      return Promise.resolve({ ok: true, arrayBuffer: vi.fn(async () => encoded) });
+    });
+    const peaks: number[] = [];
+    const decode = vi.fn(async (data: ArrayBuffer) => {
+      const url = new TextDecoder().decode(data);
+      return { url, numberOfChannels: 2, length: url.includes('sfx_') ? 48_000 : pcmLength };
+    });
+    vi.stubGlobal('fetch', request);
+    Object.assign(window, { AudioContext: class extends Audio { decodeAudioData = decode; } });
+
+    sound.setAmbience('battle');
+    await sound.unlock();
+    await vi.advanceTimersByTimeAsync(0);
+    peaks.push(sound.getBgmDecodedBytes());
+    const audio = Audio.instances[0];
+    const loopNodes = () => audio.nodes.filter(n => n.loop && n.start.mock.calls.length);
+    const first = loopNodes()[0];
+    expect((first.buffer as { url?: string }).url).toBe('/audio/battle.m4a');
+
+    // 切入 boss_deadlock（此时 battle 正在 1s 淡出，尚未 onended）
+    sound.setBattleTheme('enc_boss_deadlock', 'boss');
+    await vi.advanceTimersByTimeAsync(0);
+    peaks.push(sound.getBgmDecodedBytes());
+    expect(loopNodes()).toHaveLength(2);
+    expect(sound.getBgmDecodedBytes()).toBeLessThanOrEqual(BGM_DECODE_BUDGET_BYTES);
+
+    // 淡出尚未完成前立即切入第三首 boss_deadlock_p2：仅预取压缩字节，不得解码第三份 20.73 MiB PCM
+    sound.setBattleTheme('enc_boss_deadlock', 'boss_phase2');
+    await vi.advanceTimersByTimeAsync(0);
+    peaks.push(sound.getBgmDecodedBytes());
+    expect(request).toHaveBeenCalledWith('/audio/boss_deadlock_p2.m4a', { priority: 'low' });
+    expect(sound.getBgmDecodedBytes()).toBeLessThanOrEqual(BGM_DECODE_BUDGET_BYTES);
+    expect(sound.getBgmCacheKeys()).not.toContain('/audio/boss_deadlock_p2.m4a');
+
+    // 模拟第一首淡出结束并释放 -> 立即淘汰 battle.m4a 后再从压缩缓存解码 boss_deadlock_p2 并无缝切入
+    await vi.advanceTimersByTimeAsync(1100);
+    first.onended?.();
+    await vi.advanceTimersByTimeAsync(0);
+    peaks.push(sound.getBgmDecodedBytes());
+    expect(sound.getBgmDecodedBytes()).toBeLessThanOrEqual(BGM_DECODE_BUDGET_BYTES);
+    expect(loopNodes()).toHaveLength(3);
+    expect((loopNodes()[2].buffer as { url?: string }).url).toBe('/audio/boss_deadlock_p2.m4a');
+    expect(Math.max(...peaks)).toBeLessThanOrEqual(BGM_DECODE_BUDGET_BYTES);
+    vi.unstubAllEnvs();
+  });
+
+  it('P2-05 & P2-06: 双向预热与播放共用单次 fetch，动态张力层跟随当前乐谱 BPM，lethalFinish 使用独立合成音效', async () => {
+    vi.stubEnv('MODE', 'production');
+    let resolveFetch!: (res: { ok: boolean; arrayBuffer: () => Promise<ArrayBuffer> }) => void;
+    const request = vi.fn((url: string) => {
+      if (url === '/audio/boss_chaos.m4a') {
+        return new Promise(resolve => { resolveFetch = resolve; });
+      }
+      const encoded = new TextEncoder().encode(url).buffer;
+      return Promise.resolve({ ok: true, arrayBuffer: vi.fn(async () => encoded) });
+    });
+    const decode = vi.fn(async (data: ArrayBuffer) => ({ url: new TextDecoder().decode(data), numberOfChannels: 2, length: 48_000 }));
+    vi.stubGlobal('fetch', request);
+    Object.assign(window, { AudioContext: class extends Audio { decodeAudioData = decode; } });
+
+    sound.setAmbience('battle');
+    await sound.unlock();
+    await vi.advanceTimersByTimeAsync(0);
+
+    // 先播放再预热同一音轨：fetch 必须严格仅调用一次
+    sound.setBattleTheme('enc_boss_abyss', 'boss');
+    sound.prefetchAmbience('battle', 'boss', undefined, 'enc_boss_abyss');
+    const chaosCalls = request.mock.calls.filter(([u]) => u === '/audio/boss_chaos.m4a');
+    expect(chaosCalls).toHaveLength(1);
+    resolveFetch({ ok: true, arrayBuffer: async () => new TextEncoder().encode('/audio/boss_chaos.m4a').buffer });
+    await vi.advanceTimersByTimeAsync(0);
+
+    // 动态张力层节拍对齐当前战斗录音 BPM（死锁 132 BPM ≈ 455ms；切尖峰 164 BPM ≈ 366ms）
+    sound.setBattleTheme('enc_boss_deadlock', 'boss');
+    await vi.advanceTimersByTimeAsync(0);
+    sound.setBattleDynamics({ highLoad: true, lowHpRatio: 0.8 });
+    const deadlockBeatMs = sound.getBattleDynamicsBeatMs();
+    expect(deadlockBeatMs).toBe(Math.round(60000 / 132));
+    sound.setBattleTheme('enc_5_spike', 'boss');
+    await vi.advanceTimersByTimeAsync(0);
+    const spikeBeatMs = sound.getBattleDynamicsBeatMs();
+    expect(spikeBeatMs).toBe(Math.round(60000 / 164));
+    expect(spikeBeatMs).toBeLessThan(deadlockBeatMs);
+
+    // lethalFinish 走独立合成声部，不与 victory 复用同一 sfx_finisher.m4a 采样
+    const audio = Audio.instances[0];
+    const offset = audio.nodes.length;
+    sound.play('lethalFinish');
+    const lethalNodes = audio.nodes.slice(offset);
+    expect(lethalNodes.some(n => n.kind === 'osc')).toBe(true);
+    expect(lethalNodes.some(n => (n.buffer as { url?: string } | undefined)?.url === '/audio/sfx_finisher.m4a')).toBe(false);
+    vi.unstubAllEnvs();
+  });
 });

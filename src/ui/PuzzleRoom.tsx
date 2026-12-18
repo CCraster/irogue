@@ -1,25 +1,35 @@
 import { useEffect, useState } from 'react';
-import { CARDS_BY_ID, getEnemyNextIntent, reduceBattle, type PlayerAction } from '../engine';
-import { createPuzzle, PUZZLES, puzzleActions } from '../engine/puzzles';
+import {
+  CARDS_BY_ID,
+  getCardCost,
+  getEnemyNextIntent,
+  getHeroPowerCost,
+  getRulesVersion,
+  hasSystemLoad,
+  LOAD_MAX,
+  reduceBattle,
+  type PlayerAction,
+  type Target,
+} from '../engine';
+import { checkPuzzleOutcome, createPuzzle, getPuzzleLegalMoves, PUZZLES } from '../engine/puzzles';
 import { sharedSound } from '../renderer/Sound';
 import { preloadScene } from './sceneAssets';
+import { formatCard, getHeroClassPresentation } from '../themes/formatCard';
 import type { ThemePack } from '../themes/types';
 import { BossCutscene, type BossCutsceneRequest } from './BossCutscene';
-import { HeartIcon, ArmorIcon, SwordIcon, HomeIcon, RefreshIcon, ChevronRightIcon, CheckIcon } from './Icons';
+import { HeartIcon, ArmorIcon, SwordIcon, HomeIcon, RefreshIcon, ChevronRightIcon, CheckIcon, BoltIcon, ShieldIcon } from './Icons';
 import './puzzles.css';
 
-const lessons = [
-  { name: '破锁', hint: '先让攻击最高的单位行动。它被冻住后，另外两位依然可以攻击。',
-    insight: '打破循环等待的关键是释放占用的资源。先用掉即将被冻结的攻击机会，就能避免整条链路停住。' },
-  { name: '双主', hint: '让一个单位先攻击，等两个嘲讽出现，再打出群体伤害。',
-    insight: '出现双主时，清理旧副本还要配合仲裁。先看清分裂产生的两个目标，再一次清除它们。' },
-  { name: '洪峰', hint: '转阶段会立即造成 2 点伤害。先打出手牌获得护甲，再进攻。',
-    insight: '容量要在洪峰到来前预留。先准备足够的缓冲，才能承受流量突增。' },
-  { name: '反制', hint: '先用只有 1 点生命的单位进攻，再用群体伤害清掉嘲讽，最后让其余两位进攻。',
-    insight: '当系统可能过载时，优先完成最容易中断的任务。保留后续处理能力，才能完成恢复。' },
-] as const;
-
 interface Props { theme: ThemePack; quality: 'high' | 'eco'; onClose: () => void }
+
+type ArmedSource =
+  | { kind: 'attack'; attackerUid: string; actions: Extract<PlayerAction, { type: 'ATTACK' }>[] }
+  | { kind: 'card'; cardUid: string; actions: Extract<PlayerAction, { type: 'PLAY_CARD' }>[] };
+
+function sameTarget(a?: Target, b?: Target): boolean {
+  if (!a || !b || a.kind !== b.kind) return false;
+  return a.kind === 'hero' ? b.kind === 'hero' && a.side === b.side : b.kind === 'unit' && a.uid === b.uid;
+}
 
 /** 仅保留本次练习进度，既不载入也不更新征程和学习存档。 */
 export default function PuzzleRoom({ theme, quality, onClose }: Props) {
@@ -32,13 +42,13 @@ export default function PuzzleRoom({ theme, quality, onClose }: Props) {
   return <main className="puzzle-room" style={{ backgroundImage: 'linear-gradient(#040912b8, #050a13ed), url(' + theme.scenes.boardDesktop + ')' }}>
     <header className="puzzle-nav" inert={!!cut}>
       <button onClick={onClose} aria-label="返回首页"><HomeIcon/></button>
-      <nav aria-label="选择排障残局">{lessons.map(({ name }, i) =>
-        <button key={name} aria-pressed={index === i} onClick={() => select(i)}>
-          {cleared.includes(i) ? <CheckIcon size={14}/> : <small>0{i + 1}</small>}{name}
+      <nav aria-label="选择排障残局">{PUZZLES.map((puzzle, i) =>
+        <button key={puzzle.id} aria-pressed={index === i} onClick={() => select(i)}>
+          {cleared.includes(i) ? <CheckIcon size={14}/> : <small>0{i + 1}</small>}{puzzle.name}
         </button>)}</nav>
       <button onClick={restart} aria-label="重试本关"><RefreshIcon/></button>
     </header>
-    <Practice key={attempt} cut={cut} setCut={setCut} index={index} theme={theme} quality={quality} onClose={onClose}
+    <Practice key={`${index}:${attempt}`} cut={cut} setCut={setCut} index={index} theme={theme} quality={quality} onClose={onClose}
       onWin={() => setCleared(old => old.includes(index) ? old : [...old, index])}
       onRetry={restart} onNext={() => select((index + 1) % PUZZLES.length)}/>
   </main>;
@@ -48,18 +58,26 @@ function Practice({ index, cut, setCut, theme, quality, onWin, onNext, onRetry, 
   cut: BossCutsceneRequest | null; setCut: (request: BossCutsceneRequest | null) => void;
   index: number; onWin: () => void; onNext: () => void; onRetry: () => void;
 }) {
-  const [state, setState] = useState(() => createPuzzle(PUZZLES[index]));
+  const puzzle = PUZZLES[index];
+  const [state, setState] = useState(() => createPuzzle(puzzle));
+  const [armed, setArmed] = useState<ArmedSource | null>(null);
   const [hint, setHint] = useState(false);
   const [effect, setEffect] = useState('');
+  const rv = getRulesVersion(state);
   const boss = theme.encounters[state.encounterId];
-  const lesson = lessons[index], { player, enemy } = state;
-  const { attacks, card } = puzzleActions(state);
-  const won = state.winner === 'player';
-  const done = state.phase === 'ended' || (!card && !attacks.some(Boolean));
+  const hero = getHeroClassPresentation(theme, state.playerClassId ?? 'concurrency', rv, state.playerLoadoutId);
+  const { player, enemy } = state;
+  const legalMoves = getPuzzleLegalMoves(puzzle, state);
+  const outcome = checkPuzzleOutcome(puzzle, state);
+  const won = outcome === 'win';
+  const done = outcome !== 'ongoing';
   const warning = getEnemyNextIntent(state);
   const guard = enemy.board.find(u => u.hasTaunt);
+  const powerAction = legalMoves.find((a): a is Extract<PlayerAction, { type: 'USE_HERO_POWER' }> => a.type === 'USE_HERO_POWER');
+  const endTurnAction = legalMoves.find((a): a is Extract<PlayerAction, { type: 'END_TURN' }> => a.type === 'END_TURN');
+
   useEffect(() => {
-    sharedSound.setBattleIntensity('boss');
+    sharedSound.setBattleTheme(state.encounterId, puzzle.category === 'boss' ? 'boss' : 'normal');
     sharedSound.setAmbience('battle');
     sharedSound.playVoice(state.encounterId, 'intro');
     const audio = sharedSound.getSettings();
@@ -69,17 +87,25 @@ function Practice({ index, cut, setCut, theme, quality, onWin, onNext, onRetry, 
     });
     return () => { stopPreload?.(); sharedSound.stopVoice(); sharedSound.setAmbience('home'); sharedSound.setBattleIntensity('normal'); };
   }, []);
+
   function move(action: PlayerAction) {
     if (cut || done) return;
+    setArmed(null);
     const result = reduceBattle(state, action);
     setState(result.state);
-    sharedSound.play(action.type === 'ATTACK' ? 'attack' : CARDS_BY_ID[player.hand[0].defId].type === 'unit' ? 'playUnit' : 'playSpell');
+    if (action.type === 'ATTACK') sharedSound.play('attack');
+    else if (action.type === 'USE_HERO_POWER') sharedSound.play('heroPower');
+    else if (action.type === 'END_TURN') sharedSound.play('endTurn');
+    else {
+      const card = player.hand.find(c => c.uid === action.cardUid);
+      sharedSound.play(card && CARDS_BY_ID[card.defId].type === 'unit' ? 'playUnit' : 'playSpell');
+    }
     const change = result.events.find(e => e.type === 'BOSS_PHASE_SHIFT');
     if (change?.phaseTwoStyle) {
-      sharedSound.setBattleIntensity('boss_phase2');
+      sharedSound.setBattleTheme(state.encounterId, 'boss_phase2');
       setCut({ encounterId: change.encounterId, phaseTwoStyle: change.phaseTwoStyle, adaptiveMode: change.adaptiveMode });
     }
-    if (result.state.winner === 'player') { onWin(); sharedSound.play('victory'); }
+    if (checkPuzzleOutcome(puzzle, result.state) === 'win') { onWin(); sharedSound.play('victory'); }
     const unitName = (uid: string) => {
       const found = [...state.player.board, ...state.enemy.board, ...result.state.player.board, ...result.state.enemy.board].find(u => u.uid === uid);
       return found ? (theme.cards[found.defId]?.name ?? '节点') : '节点';
@@ -91,60 +117,141 @@ function Practice({ index, cut, setCut, theme, quality, onWin, onNext, onRetry, 
         const who = e.target.kind === 'hero' ? (e.target.side === 'enemy' ? '首领' : '我方') : unitName(e.target.uid);
         return [who + '受到 ' + e.amount + ' 点伤害'];
       }
-      if (e.type === 'UNIT_DIED') return [(theme.cards[e.defId]?.name ?? '节点') + '被清除'];
+      if (e.type === 'LOAD_CHANGED') return [`负载 ${e.before} 至 ${e.after}`];
+      if (e.type === 'LOAD_CLASS_TRIGGERED') return ['触发高载职业收益'];
+      if (e.type === 'TRANSACTION_RESOLVED') return [e.outcome === 'commit' ? '事务提交成功' : '满载事务取消'];
+      if (e.type === 'LOAD_TRIPPED') return ['满载熔断'];
+      if (e.type === 'UNIT_DIED') return [(theme.cards[e.defId]?.name ?? '节点') + '阵亡'];
       return [];
     }).join(' · ') || '行动完成');
   }
+
+  const findArmedAction = (target: Target): PlayerAction | undefined => {
+    if (!armed) return undefined;
+    return armed.actions.find(a => sameTarget(a.target, target));
+  };
+
+  const enemyHeroAction = findArmedAction({ kind: 'hero', side: 'enemy' });
+  const hasEnemyHeroTarget = !!enemyHeroAction;
+
+  const triggerAttacker = (unitUid: string) => {
+    if (armed?.kind === 'attack' && armed.attackerUid === unitUid) { setArmed(null); return; }
+    const acts = legalMoves.filter((a): a is Extract<PlayerAction, { type: 'ATTACK' }> => a.type === 'ATTACK' && a.attackerUid === unitUid);
+    if (acts.length === 0) return;
+    if (acts.length === 1) { move(acts[0]); return; }
+    setArmed({ kind: 'attack', attackerUid: unitUid, actions: acts });
+  };
+
+  const triggerCard = (cardUid: string) => {
+    if (armed?.kind === 'card' && armed.cardUid === cardUid) { setArmed(null); return; }
+    const acts = legalMoves.filter((a): a is Extract<PlayerAction, { type: 'PLAY_CARD' }> => a.type === 'PLAY_CARD' && a.cardUid === cardUid);
+    if (acts.length === 0) return;
+    if (acts.length === 1) { move(acts[0]); return; }
+    setArmed({ kind: 'card', cardUid, actions: acts });
+  };
+
   return <>
     <section className="puzzle-stage" inert={!!cut}>
-      <article className="puzzle-opponent">
+      <article className={`puzzle-opponent${hasEnemyHeroTarget ? ' is-valid-target' : ''}`}
+        onClick={() => enemyHeroAction && move(enemyHeroAction)}>
         <img src={boss.bodyArtPath ?? boss.avatarPath} alt=""/>
-        <div><small>排障残局　/　一回合内击败首领</small>
+        <div><small>排障残局 0{index + 1} / 0{PUZZLES.length} · {puzzle.goalText}</small>
           <h1>{boss.name}</h1>
           <b><HeartIcon size={18}/>{enemy.hp}　<ArmorIcon size={18}/>{enemy.armor}</b>
           <p>{state.enemyPhaseTwoTriggered ? boss.phaseTwoQuote : boss.introQuote}</p>
+          {hasEnemyHeroTarget && <button type="button" className="puzzle-target-cta" onClick={e => { e.stopPropagation(); move(enemyHeroAction!); }}>指定目标 · 攻击首领</button>}
         </div>
       </article>
       {done ? <article className={'puzzle-result ' + (won ? 'won' : '')} role="status">
-        <h2>{won ? '排障成功' : state.winner === 'enemy' ? '防线失守' : '行动已用尽'}</h2>
+        <h2>{won ? '排障成功' : state.winner === 'enemy' ? '防线失守' : '未达成残局目标'}</h2>
         <small>{effect}</small>
-        <p>{won ? lesson.insight : lesson.hint}</p>
+        <p>{won ? puzzle.insight : puzzle.hint}</p>
         <div><button onClick={onRetry}>再试一次</button>
-          {won && <button className="primary" onClick={index < lessons.length - 1 ? onNext : onClose}>
-            {index < lessons.length - 1 ? '下一关' : '返回首页'}<ChevronRightIcon size={16}/></button>}
+          {won && <button className="primary" onClick={index < PUZZLES.length - 1 ? onNext : onClose}>
+            {index < PUZZLES.length - 1 ? '下一关' : '返回首页'}<ChevronRightIcon size={16}/></button>}
         </div>
       </article> : <>
+        {enemy.board.length > 0 && <div className="puzzle-enemy-board" aria-label="敌方场上节点">
+          {enemy.board.map(unit => {
+            const view = theme.cards[unit.defId];
+            const targetAct = findArmedAction({ kind: 'unit', uid: unit.uid });
+            return <button key={unit.uid} type="button" className={`puzzle-enemy-unit${targetAct ? ' is-valid-target' : ''}`}
+              disabled={!targetAct} onClick={() => targetAct && move(targetAct)}>
+              <strong>{view?.name ?? unit.defId}</strong>
+              <span><SwordIcon size={14}/>{unit.attack} <HeartIcon size={14}/>{unit.health}</span>
+              <small>
+                {unit.hasTaunt ? '嘲讽 ' : ''}{unit.hasShield ? '护盾 ' : ''}{unit.frozenTurns > 0 ? '冻结' : ''}
+                {targetAct ? ' · 点击选定' : ''}
+              </small>
+            </button>;
+          })}
+        </div>}
         <article className="puzzle-warning" aria-live="polite">
-          <b>{warning.kind === 'phase2' ? warning.label : guard ? '嘲讽拦截 · ' + enemy.board.length + ' 个守卫' : '二阶段 · 继续进攻'}</b>
-          <p>{warning.kind === 'phase2' ? warning.detail : guard
-            ? card ? '攻击会优先打向 2/2 嘲讽单位。用群体伤害清除守卫，再攻击首领。' : '群体伤害已用尽，守卫会拦截进攻。可重试本关，等守卫出现再出牌。' : effect || '继续进攻完成终结。'}</p>
-          {hint && <p className="puzzle-hint-box"><strong>解题提示：</strong>{lesson.hint}</p>}
+          <b>{armed ? '请选择合法目标（再次点击已选卡牌取消）' : warning.kind === 'phase2' ? warning.label : guard ? '嘲讽拦截 · ' + enemy.board.length + ' 个敌方节点' : puzzle.category === 'mechanic' ? `机制训练 · ${puzzle.name}` : '二阶段 · 继续进攻'}</b>
+          <p>{armed
+            ? '高亮卡片或首领为本次行动的合法目标，请自主决定先后与目标选择。'
+            : warning.kind === 'phase2'
+              ? warning.detail
+              : effect || puzzle.goalText}</p>
+          {hint && <p className="puzzle-hint-box"><strong>解题提示：</strong>{puzzle.hint}</p>}
         </article>
         <div className="puzzle-status">
-          <span><HeartIcon size={16}/>我方 {player.hp}<ArmorIcon size={16}/>{player.armor}</span>
+          {(() => {
+            const playerHeroAction = findArmedAction({ kind: 'hero', side: 'player' });
+            return playerHeroAction ? (
+              <button type="button" className="puzzle-hero-target is-valid-target" onClick={() => move(playerHeroAction)}>
+                <HeartIcon size={16}/>我方 {player.hp}<ArmorIcon size={16}/>{player.armor} · 选为目标
+              </button>
+            ) : (
+              <span><HeartIcon size={16}/>我方 {player.hp}<ArmorIcon size={16}/>{player.armor}</span>
+            );
+          })()}
           <span>算力 {player.energy}</span>
+          {hasSystemLoad(state) && state.load && <span className={`puzzle-load zone-${state.load.value >= LOAD_MAX ? 'full' : state.load.value >= 6 ? 'high' : 'stable'}`}><BoltIcon size={14}/>负载 {state.load.value}/{LOAD_MAX}</span>}
           <button aria-pressed={hint} onClick={() => setHint(!hint)}>{hint ? '收起提示' : '解题提示'}</button>
         </div>
         <div className="puzzle-moves">
           {player.board.map((unit, i) => {
-            const action = attacks[i], view = theme.cards[unit.defId];
-            return <button key={unit.uid} disabled={!action} onClick={() => action && move(action)}>
+            const acts = legalMoves.filter((a): a is Extract<PlayerAction, { type: 'ATTACK' }> => a.type === 'ATTACK' && a.attackerUid === unit.uid);
+            const targetAct = findArmedAction({ kind: 'unit', uid: unit.uid });
+            const isArmed = armed?.kind === 'attack' && armed.attackerUid === unit.uid;
+            const view = theme.cards[unit.defId];
+            return <button key={unit.uid} className={`${isArmed ? 'is-armed' : ''}${targetAct ? ' is-valid-target' : ''}`}
+              disabled={!targetAct && acts.length === 0}
+              onClick={() => targetAct ? move(targetAct) : triggerAttacker(unit.uid)}>
               <img src={view.artPath} alt=""/>
-              <small className="puzzle-card-name">第 {i + 1} 位 · {view.name}</small>
-              <span><SwordIcon size={16}/>{unit.attack} <HeartIcon size={16}/>{unit.health}</span>
-              <b>{unit.frozenTurns ? '已冻结' : !action ? '已行动' : guard ? '攻击守卫' : '攻击首领'}</b>
+              <small className="puzzle-card-name"><span className="puzzle-card-slot">第 {i + 1} 位 ·</span><span className="puzzle-card-title">{view.name}</span></small>
+              <span><SwordIcon size={16}/>{unit.attack} <HeartIcon size={16}/>{unit.health}{unit.hasShield && <ShieldIcon size={13}/>}</span>
+              <b>{targetAct ? '选为目标' : isArmed ? '选目标中' : unit.frozenTurns ? '已冻结' : acts.length === 0 ? '不可攻击' : acts.length > 1 ? '选择攻击目标' : acts[0].target.kind === 'hero' ? '攻击首领' : '攻击节点'}</b>
             </button>;
           })}
           {player.hand.map(item => {
-            const view = theme.cards[item.defId];
-            return <button className="puzzle-skill" key={item.uid} disabled={!card} onClick={() => card && move(card)}>
+            const acts = legalMoves.filter((a): a is Extract<PlayerAction, { type: 'PLAY_CARD' }> => a.type === 'PLAY_CARD' && a.cardUid === item.uid);
+            const isArmed = armed?.kind === 'card' && armed.cardUid === item.uid;
+            const view = formatCard(theme, item.defId, item.upgraded, rv, item.labMod);
+            const cost = getCardCost(state, 'player', item);
+            return <button className={`puzzle-skill${isArmed ? ' is-armed' : ''}`} key={item.uid} disabled={acts.length === 0}
+              onClick={() => triggerCard(item.uid)}>
               <img src={view.artPath} alt=""/>
-              <small className="puzzle-card-name">{view.name}</small>
-              <span>{view.shortEffect || view.rulesText}</span><b>打出手牌</b>
+              <small className="puzzle-card-name"><span className="puzzle-card-slot">{cost}费 ·</span><span className="puzzle-card-title">{view.name}</span></small>
+              <span>{view.shortEffect || view.rulesText}</span>
+              <b>{isArmed ? '选目标中' : acts.length > 1 ? '选目标打出' : '打出手牌'}</b>
             </button>;
           })}
         </div>
-        <small className="puzzle-foot">点击卡牌行动 · 随时重试 · 练习不影响征程</small>
+        {(powerAction || endTurnAction || puzzle.heroPowerReady) && <div className="puzzle-extra-actions">
+          {(powerAction || puzzle.heroPowerReady) && (
+            <button type="button" className="puzzle-power-btn" disabled={!powerAction} onClick={() => powerAction && move(powerAction)}>
+              <BoltIcon size={15}/> {hero.heroPowerName}（{getHeroPowerCost(state, 'player')}费{hasSystemLoad(state) ? ' · 负载-3' : ''}）
+            </button>
+          )}
+          {endTurnAction && (
+            <button type="button" className="primary puzzle-end-turn-btn" onClick={() => move(endTurnAction)}>
+              结束回合 · 触发事务结算
+            </button>
+          )}
+        </div>}
+        <small className="puzzle-foot">点击单位或手牌自主指定目标 · 随时重试 · 练习不影响征程</small>
       </>}
     </section>
     {cut && <BossCutscene theme={theme} quality={quality} request={cut} onComplete={() => setCut(null)}/>}

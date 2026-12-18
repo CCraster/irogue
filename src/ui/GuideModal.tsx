@@ -1,4 +1,17 @@
 import { useState } from 'react';
+import {
+  CURRENT_RULES_VERSION,
+  getAscensionRules,
+  getBattleBudgetReward,
+  getInitialLoadValue,
+  getMeltdownDamage,
+  hasSystemLoad,
+  hasWave1Rules,
+  PAID_REROLL_COST,
+  QUIZ_CORRECT_BUDGET,
+  type ChallengeModeId,
+  type RulesVersion,
+} from '../engine';
 import type { ThemePack } from '../themes/types';
 import { Modal } from './Modal';
 import {
@@ -59,8 +72,9 @@ function EmblemGlyph({ kind }: { kind: 'deathrattle' | 'aura' }) {
 }
 
 /** 实时可复用的玩法与状态图解内容，供独立弹窗与架构图鉴标签页共用。 */
-export function GuideContent({ theme, initialTab = 'basics' }: { theme: ThemePack; initialTab?: GuideTab }) {
+export function GuideContent({ theme, initialTab = 'basics', rulesVersion = CURRENT_RULES_VERSION, ascensionLevel = 0, challengeMode, onResetOnboarding }: { theme: ThemePack; initialTab?: GuideTab; rulesVersion?: RulesVersion; ascensionLevel?: number; challengeMode?: ChallengeModeId; onResetOnboarding?: () => void }) {
   const [tab, setTab] = useState<GuideTab>(initialTab);
+  const [replayed, setReplayed] = useState(false);
   const playableSample = pickCardArt(theme, ['unit_rush_1_1'], 'common');
   const comboSample = pickCardArt(theme, ['spell_dmg_1_2', 'unit_van_2_3'], 'common');
   const overloadSample = pickCardArt(theme, ['spell_spawn_two_3', 'spell_spawn_three_4'], 'rare');
@@ -80,6 +94,24 @@ export function GuideContent({ theme, initialTab = 'basics' }: { theme: ThemePac
     card: pickCardArt(theme, [], rarity),
   }));
 
+  const isV2 = hasWave1Rules({ rulesVersion });
+  const ascRules = getAscensionRules(ascensionLevel, rulesVersion);
+  const normalBudget = getBattleBudgetReward('battle', challengeMode);
+  const eliteBudget = getBattleBudgetReward('elite', challengeMode);
+  const battleNodeDesc = ascRules.battleHeal > 0
+    ? ascensionLevel >= 2
+      ? `标准遭遇战，当前压测 L${ascensionLevel} 下胜利恢复 ${ascRules.battleHeal} 点可用性并三选一流派卡包，稳步补强费用曲线。`
+      : `标准遭遇战，胜利恢复 ${ascRules.battleHeal} 点可用性（压测 L2 起降至 4 点）并三选一流派卡包，稳步补强费用曲线。`
+    : `标准遭遇战，胜利获得 ${normalBudget} 预算并三选一单卡补强（战后不再自动回血，续航依靠营地与构筑）。`;
+  const eliteNodeDesc = isV2
+    ? `高风险精英强敌，胜利获得 ${eliteBudget} 预算、双卡联动包，并在奖励池中保证提供核心「${theme.terminology.relicName}」候选，带来流派质变。`
+    : `高风险精英强敌，胜利除了卡包外必得一件「${theme.terminology.relicName}」，带来质变被动。`;
+  const campNodeDesc = challengeMode === 'zero_downtime'
+    ? '二选一整备（零停机禁回血）：升级一张核心卡牌，或精简一张拖节奏的基础牌。'
+    : `三选一整备：回复 ${ascRules.campHeal} 点可用性${ascensionLevel < 2 ? '（高阶略降）' : ''}、升级一张核心卡牌，或精简一张拖节奏的基础牌。`;
+  const quizRuleDesc = isV2
+    ? `已装配插件全程自动触发并在顶部脉冲提示；选牌默认附带 1 次免费重随（第 2 次消耗 ${PAID_REROLL_COST} 预算），战后 10 秒排障微挑战答对额外获得 +${QUIZ_CORRECT_BUDGET} 预算。`
+    : '已装配插件全程自动触发并在顶部脉冲提示；战后 10 秒排障微挑战答对额外回血并送 1 次免费重随。';
   return (
     <div className="guide-shell">
       <div className="segmented guide-tabs" role="tablist" aria-label="玩法与状态图解分页">
@@ -112,6 +144,25 @@ export function GuideContent({ theme, initialTab = 'basics' }: { theme: ThemePac
                 <li><b>04</b><span>点击结束回合</span></li>
               </ol>
             </section>
+
+            {hasSystemLoad({ rulesVersion }) && <section className="guide-block">
+              <div className="guide-block-head">
+                <h3>系统负载与满载熔断</h3>
+                <small>开战初始 {getInitialLoadValue(challengeMode)} 点（范围 0～10）；手打任意牌 +2，英雄技能 −3，未满载回合末 −1。</small>
+              </div>
+              <ol className="guide-rhythm" aria-label="系统负载区间">
+                <li><b>0～5</b><span>稳定区：自由部署与蓄力</span></li>
+                <li><b>6～9</b><span>高负载：每回合首次激活职业特性</span></li>
+                <li><b>10</b><span>满载：仍可继续行动或斩杀</span></li>
+                <li><b>熔断</b><span>满载结束回合受 {getMeltdownDamage(challengeMode)} 点伤并重置为 2</span></li>
+              </ol>
+              {onResetOnboarding && (
+                <div className="guide-onboarding-reset">
+                  <small>{replayed ? '已重置局内渐进式引导，下次遇到对应节点时将再次提示。' : '需要再次体验分步局内提示？'}</small>
+                  <button type="button" onClick={() => { onResetOnboarding(); setReplayed(true); }}>{replayed ? '已重置引导' : '重看局内引导'}</button>
+                </div>
+              )}
+            </section>}
 
             <section className="guide-block">
               <div className="guide-block-head">
@@ -416,25 +467,25 @@ export function GuideContent({ theme, initialTab = 'basics' }: { theme: ThemePac
           <div className="guide-section-stack">
             <section className="guide-block">
               <div className="guide-block-head">
-                <h3>十层星图五大节点</h3>
-                <small>沿亮起连线规划每幕路线，在战斗成长、营地整备与架构诊断间平衡血线。</small>
+                <h3>{isV2 ? '十层星图核心节点' : '十层星图五大节点'}</h3>
+                <small>{isV2 ? '沿亮起连线规划每幕路线，在战斗、市场补给、实验室定制、营地整备与诊断间权衡收益。' : '沿亮起连线规划每幕路线，在战斗成长、营地整备与架构诊断间平衡血线。'}</small>
               </div>
               <div className="guide-node-grid">
                 <article className="guide-node-item">
                   <span className="guide-node-badge type-battle"><BattleSwordsIcon size={18} /></span>
-                  <div><h4>{theme.terminology.mapNodeLabels.battle}</h4><p>标准遭遇战，胜利可恢复可用性并三选一流派卡包，稳步补强费用曲线。</p></div>
+                  <div><h4>{theme.terminology.mapNodeLabels.battle}</h4><p>{battleNodeDesc}</p></div>
                 </article>
                 <article className="guide-node-item">
                   <span className="guide-node-badge type-elite"><EliteSkullIcon size={18} /></span>
-                  <div><h4>{theme.terminology.mapNodeLabels.elite}</h4><p>高风险精英强敌，胜利除了卡包外必得一件「{theme.terminology.relicName}」，带来质变被动。</p></div>
+                  <div><h4>{theme.terminology.mapNodeLabels.elite}</h4><p>{eliteNodeDesc}</p></div>
                 </article>
                 <article className="guide-node-item">
                   <span className="guide-node-badge type-camp"><CampFireIcon size={18} /></span>
-                  <div><h4>{theme.terminology.mapNodeLabels.camp}</h4><p>三选一整备：回复可用性、升级一张核心卡牌，或精简一张拖节奏的基础牌。</p></div>
+                  <div><h4>{theme.terminology.mapNodeLabels.camp}</h4><p>{campNodeDesc}</p></div>
                 </article>
                 <article className="guide-node-item">
                   <span className="guide-node-badge type-event"><EventOrbIcon size={18} /></span>
-                  <div><h4>{theme.terminology.mapNodeLabels.event} / 告警诊断台</h4><p>在架构取舍中换取收益，或在「线上告警诊断台」结合监控信号定位根因，赢取下一战先手优势。</p></div>
+                  <div><h4>{theme.terminology.mapNodeLabels.event} / 告警诊断台</h4><p>{isV2 ? '在资源市场、架构实验室与决策事件间取舍，或在「线上告警诊断台」定位根因，赢取预算与先手优势。' : '在架构取舍中换取收益，或在「线上告警诊断台」结合监控信号定位根因，赢取下一战先手优势。'}</p></div>
                 </article>
                 <article className="guide-node-item">
                   <span className="guide-node-badge type-boss"><BossCrownIcon size={18} /></span>
@@ -459,7 +510,7 @@ export function GuideContent({ theme, initialTab = 'basics' }: { theme: ThemePac
                 </article>
                 <article className="guide-rule-card">
                   <h4><SparkleIcon size={15} />{theme.terminology.relicName}与战后微挑战</h4>
-                  <p>已装配插件全程自动触发并在顶部脉冲提示；战后 10 秒排障微挑战答对额外回血并送 1 次免费重随。</p>
+                  <p>{quizRuleDesc}</p>
                 </article>
                 <article className="guide-rule-card">
                   <h4><CompassIcon size={15} />压测等级（L0 - L5）</h4>
@@ -474,10 +525,10 @@ export function GuideContent({ theme, initialTab = 'basics' }: { theme: ThemePac
   );
 }
 
-export function GuideModal({ theme, initialTab = 'basics', onClose }: { theme: ThemePack; initialTab?: GuideTab; onClose: () => void }) {
+export function GuideModal({ theme, initialTab = 'basics', rulesVersion = CURRENT_RULES_VERSION, ascensionLevel = 0, challengeMode, onResetOnboarding, onClose }: { theme: ThemePack; initialTab?: GuideTab; rulesVersion?: RulesVersion; ascensionLevel?: number; challengeMode?: ChallengeModeId; onResetOnboarding?: () => void; onClose: () => void }) {
   return (
     <Modal wide className="guide-panel" title="玩法与状态图解" onClose={onClose}>
-      <GuideContent theme={theme} initialTab={initialTab} />
+      <GuideContent theme={theme} initialTab={initialTab} rulesVersion={rulesVersion} ascensionLevel={ascensionLevel} challengeMode={challengeMode} onResetOnboarding={onResetOnboarding} />
     </Modal>
   );
 }

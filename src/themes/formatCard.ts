@@ -1,5 +1,6 @@
-import { getEffectiveCardDef, getUpgradeSummary, type CardEffect, type Keyword } from '../engine';
-import type { ThemePack } from './types';
+import { getEffectiveCardDef, getUpgradeSummary, LOADOUTS_BY_ID, type CardEffect, type CardLabMod, type Keyword, type LoadoutId, type RulesVersion, type UpgradeMechanismChange } from '../engine';
+import type { HeroClassId } from '../engine/types';
+import type { EventPresentation, HeroClassPresentation, RelicPresentation, ThemePack } from './types';
 
 export type CardTriggerKind = 'play' | 'death' | 'combo' | 'overload' | 'passive';
 
@@ -84,17 +85,118 @@ export function parseCardRules(rulesText: string, defKeywords: readonly Keyword[
   return { keywords, clauses };
 }
 
-/** 从引擎的实际升级结果生成文案，所有卡面和详情共享同一份展示数据。 */
-export function formatCard(theme: ThemePack, defId: string, upgraded = false) {
-  const card = theme.cards[defId], def = getEffectiveCardDef(defId, upgraded);
-  const cleanRules = card?.rulesText ? stripCardStatsPrefix(card.rulesText) : '';
-  if (!upgraded) return { ...card, ...(card?.rulesText ? { rulesText: cleanRules } : {}), upgradeSummary: '' };
-  const { before, after, costDelta, attackDelta, healthDelta } = getUpgradeSummary(defId);
+/** 格式化单条实验室永久改造徽标，用于牌库、营地、市场、实验室与对局详情统一展示。 */
+export function formatLabModLabel(labMod?: CardLabMod): string {
+  if (!labMod) return '';
+  if (labMod.kind === 'cost_minus_1') return '极限优化 费用 -1';
+  return labMod.keyword === 'rush' ? '实验注入 突袭' : '实验注入 嘲讽';
+}
+
+/** 格式化单条结构化机制升级变化，供锻造预览、详情弹窗与对比展示复用。 */
+export function formatUpgradeMechanismChange(change: UpgradeMechanismChange): string {
+  switch (change.kind) {
+    case 'on_death_load_delta': return `宕机额外降低 ${Math.abs(change.delta)} 点负载`;
+    case 'on_death_summon_count': return `宕机召唤数由 ${change.before} 提高至 ${change.after}`;
+    case 'ally_threshold_reduced': return `友方触发门槛由 ${change.before} 名降至 ${change.after} 名`;
+    case 'entry_shield_on_deaths': return `本回合阵亡至少 ${change.minDeaths} 个友方时入场获得护盾`;
+    case 'first_shield_break_load_delta': return `己方回合首次破盾反击额外降低 ${Math.abs(change.delta)} 点负载`;
+    case 'high_load_taunt_hp': return `入场抽牌后若处于高负载，获得嘲讽与 +${change.healthBonus} 生命`;
+    case 'armor_half_aoe_ceil': return `护甲转群伤改为向上取整且保底由 ${change.minBefore} 提至 ${change.minAfter}`;
+    case 'on_play_freeze_highest': return '新增入场：冻结攻击最高的未冻结敌方节点';
+    case 'chain_max_hits': return `连锁命中上限由 ${change.before} 次提高至 ${change.after} 次`;
+    case 'armor_gain_and_kill_load': return `护甲 +${change.armorAfter - change.armorBefore} · 击杀目标降低 ${Math.abs(change.killLoadDelta)} 点负载`;
+    case 'frozen_hit_load_reduction': return `每命中 1 个原冻结目标额外降载 ${change.perFrozen}（至多 ${change.maxReduction}）`;
+    case 'idempotent_extra_load_delta': return `本次额外降低 ${Math.abs(change.delta)} 点负载`;
+    case 'tcc_upgraded_values': return `已提交群伤由 ${change.aoeBefore} 提至 ${change.aoeAfter} · 友方攻击加成由 +${change.buffAtkBefore} 提至 +${change.buffAtkAfter}`;
+    case 'cas_upgraded_values': return `未命中额外降载由 ${change.failLoadBefore} 提至 ${change.failLoadAfter} · 命中附加 +${change.successHpAfter} 生命`;
+    case 'fsm_completed_armor': return `进入完结态时额外获得 ${change.armorGain} 点护甲`;
+  }
+}
+
+/** 根据规则版本返回实际生效的插件展示文案，确保新旧存档规则说明一致。 */
+export function getRelicPresentation(theme: ThemePack, relicId: string, rulesVersion: RulesVersion = 0): RelicPresentation {
+  const base = theme.relics[relicId];
+  if (!base || rulesVersion < 2 || !base.v2RulesText) return base;
+  return { ...base, rulesText: base.v2RulesText };
+}
+
+/** 根据规则版本与开局配置返回实际生效的职业技能与定位说明。 */
+export function getHeroClassPresentation(
+  theme: ThemePack,
+  classId: HeroClassId,
+  rulesVersion: RulesVersion = 0,
+  loadoutId?: LoadoutId,
+): HeroClassPresentation {
+  const base = theme.heroClasses[classId];
+  if (!base || rulesVersion < 2) return base;
+  const resolved = {
+    ...base,
+    ...(base.v2HeroPowerDesc ? { heroPowerDesc: base.v2HeroPowerDesc } : {}),
+    ...(base.v2StrategyDescription ? { strategyDescription: base.v2StrategyDescription } : {}),
+  };
+  if (rulesVersion >= 3 && loadoutId && LOADOUTS_BY_ID[loadoutId]?.classId === classId && LOADOUTS_BY_ID[loadoutId].isAlternate) {
+    const lo = LOADOUTS_BY_ID[loadoutId];
+    return {
+      ...resolved,
+      starterRelicId: lo.starterRelicId,
+      heroPowerName: lo.heroPowerName,
+      heroPowerDesc: lo.heroPowerDesc,
+    };
+  }
+  return resolved;
+}
+
+/** 根据规则版本返回实际生效的事件展示配置，确保旧存档与新规则文案各自准确。 */
+export function getEventPresentation(theme: ThemePack, eventId: string, rulesVersion: RulesVersion = 0): EventPresentation {
+  const base = theme.events[eventId];
+  if (!base || rulesVersion < 2 || !base.v2) return base;
+  return {
+    ...base,
+    title: base.v2.title ?? base.title,
+    subtitle: base.v2.subtitle ?? base.subtitle,
+    description: base.v2.description,
+    diagnostic: base.v2.diagnostic ?? base.diagnostic,
+    options: base.v2.options,
+  };
+}
+
+/** 从引擎的实际升级结果与当前主题配置生成文案，所有卡面和详情共享同一份展示数据。 */
+export function formatCard(theme: ThemePack, defId: string, upgraded = false, rulesVersion: RulesVersion = 0, labMod?: CardLabMod) {
+  const card = theme.cards[defId], def = getEffectiveCardDef(defId, upgraded, rulesVersion, labMod);
+  const labSuffix = labMod ? ` · ${formatLabModLabel(labMod)}` : '';
+  if (rulesVersion >= 1 && card?.v1Copy) {
+    const v1 = upgraded ? card.v1Copy.upgraded : card.v1Copy.base;
+    return {
+      ...card,
+      rulesText: v1.rulesText,
+      shortEffect: v1.shortEffect + labSuffix,
+      upgradeSummary: v1.upgradeSummary ?? '',
+      labModLabel: formatLabModLabel(labMod),
+    };
+  }
+  if (rulesVersion >= 2 && upgraded && card?.v2UpgradeCopy) {
+    const v2 = card.v2UpgradeCopy;
+    const summary = getUpgradeSummary(defId, rulesVersion);
+    const structuredSummary = summary.mechanismChanges.map(formatUpgradeMechanismChange).join(' · ');
+    return {
+      ...card,
+      rulesText: v2.rulesText,
+      shortEffect: v2.shortEffect + labSuffix,
+      upgradeSummary: v2.upgradeSummary ?? structuredSummary,
+      labModLabel: formatLabModLabel(labMod),
+    };
+  }
+  const baseRules = rulesVersion >= 2 && card?.v2BaseCopy ? card.v2BaseCopy.rulesText : card?.rulesText;
+  const baseShort = rulesVersion >= 2 && card?.v2BaseCopy ? card.v2BaseCopy.shortEffect : card?.shortEffect;
+  const cleanRules = baseRules ? stripCardStatsPrefix(baseRules) : '';
+  if (!upgraded) return { ...card, ...(baseRules ? { rulesText: cleanRules } : {}), ...(baseShort !== undefined ? { shortEffect: baseShort + labSuffix } : {}), upgradeSummary: '', labModLabel: formatLabModLabel(labMod) };
+  const { before, after, costDelta, attackDelta, healthDelta, mechanismChanges } = getUpgradeSummary(defId, rulesVersion);
   const changes: string[] = [];
   if (costDelta) changes.push(`算力 ${costDelta}`);
-  if (def.type === 'unit') changes.push(`攻击 +${attackDelta}`, `生命 +${healthDelta}`);
+  if (def.type === 'unit' && (attackDelta || healthDelta)) changes.push(`攻击 +${attackDelta}`, `生命 +${healthDelta}`);
   else for (const [i, effect] of (after.onPlayEffects ?? []).entries()) {
-    const base = before.onPlayEffects![i];
+    const base = before.onPlayEffects?.[i];
+    if (!base) continue;
     if ((effect.type === 'damage' || effect.type === 'damage_all_enemies') && (base.type === 'damage' || base.type === 'damage_all_enemies') && effect.amount !== base.amount)
       changes.push(`伤害 +${effect.amount - base.amount}`);
     if (effect.type === 'gain_armor' && base.type === 'gain_armor' && effect.amount !== base.amount) changes.push(`护甲 +${effect.amount - base.amount}`);
@@ -114,8 +216,9 @@ export function formatCard(theme: ThemePack, defId: string, upgraded = false) {
     if (effect.type === 'discount_spells_this_turn' && base.type === 'discount_spells_this_turn' && (effect.drawIfSpellPlayed ?? 0) !== (base.drawIfSpellPlayed ?? 0))
       changes.push(`连招抽牌 +${(effect.drawIfSpellPlayed ?? 0) - (base.drawIfSpellPlayed ?? 0)}`);
   }
+  for (const m of mechanismChanges) changes.push(formatUpgradeMechanismChange(m));
   const upgradeSummary = changes.join(' · ');
-  if (def.type === 'unit') return { ...card, upgradeSummary, rulesText: cleanRules };
+  if (def.type === 'unit') return { ...card, ...(baseShort !== undefined ? { shortEffect: baseShort + labSuffix } : {}), upgradeSummary, rulesText: cleanRules, labModLabel: formatLabModLabel(labMod) };
   const target = def.targetSpec === 'enemy_character' ? '敌方角色'
     : def.targetSpec === 'enemy_unit' ? '敌方节点' : def.targetSpec === 'ally_unit' ? '友方节点'
     : def.targetSpec === 'any_unit' ? '场上节点' : '目标';
@@ -143,7 +246,10 @@ export function formatCard(theme: ThemePack, defId: string, upgraded = false) {
       case 'give_shield_all_allies': return '全体友方获得护盾';
       case 'freeze_unit': return '冻结目标至其下个回合结束';
       case 'freeze_random_enemy': return '冻结一个随机敌方节点';
+      case 'freeze_highest_enemy': return '冻结攻击最高的未冻结敌方节点';
       case 'freeze_all_enemies': return '冻结全体敌方至其下个回合结束';
+      case 'change_load': return effect.delta < 0 ? `降低 ${Math.abs(effect.delta)} 点负载` : `增加 ${effect.delta} 点负载`;
+      case 'high_load_taunt_hp': return `若处于高负载，获得嘲讽与 +${effect.healthBonus} 生命`;
       case 'destroy_unit': return '消灭一个敌方节点';
       case 'bounce_unit': return `${target}移回其拥有者手牌${effect.costModifier === 0 ? '' : '，基础费用 -1（最低 0）'}，手牌满则摧毁`;
       case 'on_kill_gain_energy': return `若消灭目标节点，本回合获得 ${effect.amount} 算力`;
@@ -163,6 +269,9 @@ export function formatCard(theme: ThemePack, defId: string, upgraded = false) {
       case 'cryo_shatter_all': return `已冻结敌方节点打 ${effect.frozenDamage} 并各回 ${effect.energyPerHit} 算力，其余陷入冻结`;
       case 'discount_spells_this_turn': return `本回合所有指令（含后抽）费用 -${effect.amount}（最低 0）${effect.drawIfSpellPlayed ? `，本回合此前已用指令则抽 ${effect.drawIfSpellPlayed} 张牌` : ''}`;
       case 'spell_chain_random_hits': return `按本回合已用指令数（${effect.minHits} 至 ${effect.maxHits} 次）随机打敌 ${effect.damagePerHit}`;
+      case 'idempotent_mark': return `${effect.loadReduction ? `降低 ${effect.loadReduction} 点负载，` : ''}本回合手打同名牌时，只有第一次产生基础负载`;
+      case 'tcc_transaction': return `建立待确认事务：回合末未满载全友方 +${effect.upgraded ? 2 : 1}/+1，满载改获 3 点护甲`;
+      case 'cas_verify': return `若目标当前攻击等于卡面基础攻击则获得 +${effect.successAtk}${effect.successHp ? `/+${effect.successHp}` : ' 攻击'}和护盾，否则 +${effect.failAtk} 攻击并降载 ${effect.failLoadReduction}`;
     }
   };
   const effects = (def.onPlayEffects ?? []).map(describe);
@@ -179,7 +288,7 @@ export function formatCard(theme: ThemePack, defId: string, upgraded = false) {
     const isTrigger = /^(?:入场|宕机|连击|过载\s*\d+)/.test(item);
     return `${acc}${isTrigger ? '。' : '；'}${item}`;
   }, '');
-  return { ...card, upgradeSummary, shortEffect, rulesText: `${joinedEffects}。` };
+  return { ...card, upgradeSummary, shortEffect: shortEffect + labSuffix, rulesText: `${joinedEffects}。`, labModLabel: formatLabModLabel(labMod) };
 }
 
 function compactSpellEffect(effect: CardEffect): string | undefined {

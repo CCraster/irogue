@@ -2,7 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import type { BattleState } from '../engine/types';
 import { contains, type Rect } from './Layout';
 import type { Effects } from './Effects';
-import { DEFAULT_VISUAL_THEME, getVisualTokens, type VisualThemeId } from '../themeTokens';
+import { VISUAL_TOKENS } from '../themeTokens';
 interface Gadget {
   root: Container; rotor: Container; wave: Container; pulse: Graphics; rim: Graphics; rect: Rect;
   speed: number; boost: number; mode: number;
@@ -38,10 +38,10 @@ export class Gadgets extends Container {
   private scopeModeCursors = [0, 0, 0];
   private steamAt = 0;
   constructor(rects: Rect[], private fx: Effects,
-    private onEasterEgg?: (text: string) => void, visualTheme: VisualThemeId = DEFAULT_VISUAL_THEME,
+    private onEasterEgg?: (text: string) => void,
     private onRiftSurge?: (intensity: number) => void) {
     super(); this.eventMode = 'none';
-    const palette = getVisualTokens(visualTheme).pixi;
+    const palette = VISUAL_TOKENS.pixi;
     rects.slice(0, 2).forEach((rect, index) => {
       const root = new Container(), rotor = new Container(), wave = new Container();
       root.position.set(rect.x + rect.width / 2, rect.y + rect.height / 2);

@@ -32,7 +32,7 @@ describe('预览定位与设置呈现契约', () => {
     expect(html).toContain('aria-label="战术参谋" aria-checked="true"');
     expect(html).toContain('角色语音音量'); expect(html).toContain('试听');
     expect(html).toContain('/icon-192.png'); expect(html).toContain('brand-emblem-wrap'); expect(html).not.toContain('theme-picker');
-    expect(html).toContain('界面风格'); expect(html).toContain('金青双极'); expect(html).toContain('电光赛博');
+    expect(html).not.toContain('界面风格'); expect(html).not.toContain('电光赛博');
     expect(html).toContain('音效音量'); expect(html).toContain('氛围音乐音量');
   });
 });

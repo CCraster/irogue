@@ -2,7 +2,7 @@ import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import type { HeroClassId, Side, SideState } from '../engine/types';
 import type { ThemePack } from '../themes/types';
 import { polygon } from './CardArt';
-import { DEFAULT_VISUAL_THEME, getVisualTokens, type VisualThemeId } from '../themeTokens';
+import { VISUAL_TOKENS } from '../themeTokens';
 import { label } from './CardSprite';
 
 export type HeroBreakoutTier = 'normal' | 'elite' | 'boss' | 'player';
@@ -107,14 +107,13 @@ export class HeroView extends Container {
     classId: HeroClassId = 'concurrency',
     phaseTwoThreshold?: number,
     powerCost = state.heroPowerCost,
-    visualTheme: VisualThemeId = DEFAULT_VISUAL_THEME,
     options: HeroViewOptions = {},
   ) {
     super();
     this.radius = radius;
     this.phaseTwo = phaseTwo;
     this.compact = !!options.compact;
-    const palette = getVisualTokens(visualTheme).pixi;
+    const palette = VISUAL_TOKENS.pixi;
     this.enemy = side === 'enemy';
     this.tier = options.tier ?? (this.enemy ? (phaseTwo || phaseTwoThreshold !== undefined ? 'boss' : 'normal') : 'player');
     this.breakoutStyle = options.breakoutStyle ?? (this.enemy ? 'glitch' : classId);

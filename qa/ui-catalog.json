@@ -223,16 +223,6 @@
       "crossLayer": "battle"
     },
     {
-      "id": "battle-full-cyan",
-      "title": "满态高压战斗（电光赛博主题）",
-      "group": "screen",
-      "groupLabel": "主流程页面",
-      "components": ["apps/irogue/src/ui/BattleHUD.tsx"],
-      "triggers": ["apps/irogue/src/themeTokens.ts", "apps/irogue/src/ui/BattleHUD.tsx"],
-      "viewports": ["safari-390x664", "land-844x390", "desktop-1280x800"],
-      "crossLayer": "battle"
-    },
-    {
       "id": "camp-main",
       "title": "调优营地主界面",
       "group": "screen",
@@ -260,12 +250,43 @@
       "viewports": "all"
     },
     {
+      "id": "market-main",
+      "title": "资源市场（预算货架与插件）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/MarketView.tsx"],
+      "triggers": ["apps/irogue/src/ui/MarketView.tsx", "apps/irogue/src/engine/economy.ts"],
+      "viewports": "all"
+    },
+    {
+      "id": "lab-main",
+      "title": "架构实验室（终局前永久改造）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/LabView.tsx"],
+      "triggers": ["apps/irogue/src/ui/LabView.tsx", "apps/irogue/src/engine/economy.ts"],
+      "viewports": "all"
+    },
+    {
       "id": "reward-draft",
       "title": "精英战后领奖（插件与三选一）",
       "group": "screen",
       "groupLabel": "主流程页面",
       "components": ["apps/irogue/src/ui/RewardOverlay.tsx"],
       "triggers": ["apps/irogue/src/ui/RewardOverlay.tsx"],
+      "viewports": "all"
+    },
+    {
+      "id": "reward-onboarding",
+      "title": "战后领奖与新手引导条（非 Debug 真实态）",
+      "group": "screen",
+      "groupLabel": "主流程页面",
+      "components": ["apps/irogue/src/ui/RewardOverlay.tsx"],
+      "triggers": [
+        "apps/irogue/src/ui/RewardOverlay.tsx",
+        "apps/irogue/src/ui/onboardingStore.ts",
+        "apps/irogue/src/App.tsx"
+      ],
       "viewports": "all"
     },
     {
@@ -303,15 +324,6 @@
       "components": ["apps/irogue/src/ui/SettingsModal.tsx", "apps/irogue/src/ui/ToggleSwitch.tsx"],
       "triggers": ["apps/irogue/src/ui/SettingsModal.tsx", "apps/irogue/src/ui/ToggleSwitch.tsx"],
       "viewports": "all"
-    },
-    {
-      "id": "modal-settings-cyan",
-      "title": "系统设置（电光赛博主题）",
-      "group": "modal",
-      "groupLabel": "高频弹窗",
-      "components": ["apps/irogue/src/ui/SettingsModal.tsx"],
-      "triggers": ["apps/irogue/src/ui/SettingsModal.tsx", "apps/irogue/src/ui/ToggleSwitch.tsx"],
-      "viewports": ["safari-390x664", "desktop-1280x800"]
     },
     {
       "id": "modal-codex",
@@ -392,6 +404,15 @@
       "groupLabel": "浮层与确认",
       "components": ["apps/irogue/src/ui/TacticalAdvisor.tsx"],
       "triggers": ["apps/irogue/src/ui/TacticalAdvisor.tsx", "apps/irogue/src/ui/advisor.css"],
+      "viewports": "all"
+    },
+    {
+      "id": "battle-load-popover",
+      "title": "战内系统负载说明弹层（高负载态）",
+      "group": "overlay",
+      "groupLabel": "浮层与确认",
+      "components": ["apps/irogue/src/ui/BattleHUD.tsx"],
+      "triggers": ["apps/irogue/src/ui/BattleHUD.tsx"],
       "viewports": "all"
     },
     {

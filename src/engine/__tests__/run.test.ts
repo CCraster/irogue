@@ -9,8 +9,8 @@ import { ENCOUNTERS_BY_ID } from '../encounters';
 import { reduceBattle } from '../reducer';
 import type { BattleStats, RunState } from '../types';
 import type { RunStorage } from '../run';
-// 旧八层存档继续沿原路径推进；新十层战役由 campaigns.test 与 balance.test 验证。
-const createNewRun = (seed: number, options = {}) => ({ ...createCampaignRun(seed, options), map: createRunMap(seed) });
+// 旧八层与 v1 规则存档继续沿原路径推进；新十层战役与 v2 经济由 campaigns.test、balance.test 与 map-economy-events-v2.test 验证。
+const createNewRun = (seed: number, options = {}) => ({ ...createCampaignRun(seed, { rulesVersion: 1, ...options }), map: createRunMap(seed) });
 const stats = (playerHp = 20): BattleStats => ({ playerHp, cardsPlayed: 5, turns: 8, encounteredCardIds: ['unit_rush_1_1'] });
 class MemoryStorage implements RunStorage {
   values = new Map<string, string>();
@@ -262,11 +262,17 @@ describe('expanded content pools', () => {
       const lethal = resolveEventChoice(input, 0); expect(lethal.status).toBe('defeat'); expect(isRunState(lethal)).toBe(true);
     }
   });
-  it('accepts all twenty-seven relics at the save boundary and rejects unknown or duplicate IDs', () => {
-    const run = createNewRun(42); run.relicIds = RELICS.map(relic => relic.id);
-    expect(run.relicIds).toHaveLength(27); expect(isRunState(run)).toBe(true);
+  it('accepts all thirty-six relics at the save boundary and rejects unknown, duplicate, or version-mismatched IDs', () => {
+    expect(RELICS).toHaveLength(36);
+    const nonStarterIds = RELICS.filter(relic => !relic.starterClass).map(relic => relic.id);
+    const run = createCampaignRun(42, { rulesVersion: 3 });
+    run.relicIds = ['relic_class_concurrency', ...nonStarterIds];
+    expect(run.relicIds).toHaveLength(31); expect(isRunState(run)).toBe(true);
     const storage = new MemoryStorage(); expect(saveRun(run, storage)).toBe(true); expect(loadRun(storage)).toEqual(run);
     expect(isRunState({ ...run, relicIds: [...run.relicIds, 'unknown'] })).toBe(false);
     expect(isRunState({ ...run, relicIds: [...run.relicIds, run.relicIds[0]] })).toBe(false);
+    // 规则 2 旧存档禁止携带规则 3 新增的专属开局插件
+    const v2Run = createCampaignRun(42, { rulesVersion: 2 });
+    expect(isRunState({ ...v2Run, relicIds: [...v2Run.relicIds, 'relic_loadout_recycle'] })).toBe(false);
   });
 });

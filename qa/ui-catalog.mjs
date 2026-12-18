@@ -232,6 +232,32 @@ function makeFullBattleSeed(runRaw, sessRaw) {
   return { runRaw: JSON.stringify(run), sessRaw: JSON.stringify(sess) };
 }
 
+/** 复用内置 esbuild 加载真实引擎 resolveBattleOutcome，生成非 Debug 合法战后领奖存档（确保房间新手引导真实触发）。 */
+function makeRewardOnboardingActiveRecord(runRaw) {
+  const esbuild = require('esbuild');
+  const bundled = esbuild.buildSync({
+    entryPoints: [path.join(APP_ROOT, 'src/engine/index.ts')],
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    write: false,
+  });
+  const mod = { exports: {} };
+  new Function('exports', 'require', 'module', bundled.outputFiles[0].text)(mod.exports, require, mod);
+  const run = JSON.parse(runRaw);
+  const rewardRun = mod.exports.resolveBattleOutcome(run, 'player', {
+    playerHp: Math.max(1, run.playerHp - 4),
+    turns: 4,
+    cardsPlayed: 8,
+    encounteredCardIds: run.encounteredCardIds,
+  });
+  return JSON.stringify({
+    version: 1,
+    run: rewardRun,
+    session: { screen: 'run', updatedAt: Date.now(), hintDismissed: true },
+  });
+}
+
 /** 复用单张无头 Chromium 画布页完成 PNG -> WebP(0.90) 压缩与逐像素 Diff + 差异热力图渲染（零外部依赖）。 */
 async function createImageProcessor(chromiumBrowser) {
   const ctx = await chromiumBrowser.newContext({ viewport: { width: 16, height: 16 } });
@@ -329,17 +355,18 @@ const REQUIRED_SELECTOR_BY_SCENE = {
   'home-fresh': '.home-actions .launch:not(:has(small))',
   'home-saved': '.home-actions .launch small',
   'map-main': '.map-screen .map-node.reachable',
-  'battle-full': '.app-shell[data-visual-theme="titanium-bronze"] .board-host canvas',
-  'battle-full-cyan': '.app-shell[data-visual-theme="cyber-cyan"] .board-host canvas',
+  'battle-full': '.app-shell .board-host canvas',
   'camp-main': '.camp-room .camp-choices',
   'camp-forge-result': '.forge-focus',
   'event-diagnostic': '.diagnostic-room',
+  'market-main': '.market-room .market-card-grid',
+  'lab-main': '.lab-room .lab-choices',
   'reward-draft': '.reward-stage .reward-grid .pack-card',
+  'reward-onboarding': '.reward-stage .room-onboarding-toast',
   'reward-victory': '.report-triumph-banner',
   'puzzle-room': '.puzzle-room .puzzle-moves',
   'modal-run-setup': '.setup-panel .setup-footer',
   'modal-settings': '.setting-info-popover',
-  'modal-settings-cyan': '[data-visual-theme="cyber-cyan"] .settings-panel',
   'modal-codex': '.codex-grid .codex-detail',
   'modal-codex-empty': '.codex-empty',
   'modal-gallery': '.gallery-panel .archive-grid',
@@ -354,6 +381,7 @@ const REQUIRED_SELECTOR_BY_SCENE = {
   'battle-opening-hand': '.battle-hint',
   'battle-enemy-turn': '.battle-status',
   'battle-advisor': '.advisor-panel',
+  'battle-load-popover': '.load-popover',
   'battle-combat-log': '.combat-log',
   'battle-relic-modal': '.relic-overview-list, .inspect-panel .rules-card[data-kind="relic"]',
   'modal-confirm-compact': '.modal-panel.compact',
@@ -430,42 +458,202 @@ async function runPageAudit(page, scene, vp, runtimeErrors) {
       .map(img => img.getAttribute('src') || 'img');
 
     const clippedModals = [];
-    for (const m of document.querySelectorAll('.modal-panel')) {
+    for (const m of document.querySelectorAll('.modal-panel, .battle-hint, .load-popover, .room-onboarding-toast')) {
       const st = getComputedStyle(m);
-      if (st.display === 'none' || st.visibility === 'hidden') continue;
+      if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) continue;
       const r = m.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
       if (r.left < -2 || r.top < -2 || r.right > vw + 2 || r.bottom > vh + 2) {
-        clippedModals.push(`${Math.round(r.left)},${Math.round(r.top)}..${Math.round(r.right)},${Math.round(r.bottom)} in ${vw}x${vh}`);
+        clippedModals.push(`${m.className.split(' ')[0] || 'panel'} ${Math.round(r.left)},${Math.round(r.top)}..${Math.round(r.right)},${Math.round(r.bottom)} in ${vw}x${vh}`);
+      }
+      if (m.matches('.battle-hint, .load-popover, .room-onboarding-toast') && m.scrollWidth > m.clientWidth + 3) {
+        clippedModals.push(`浮层内容横向溢出：${m.className.split(' ')[0]} (${m.scrollWidth}>${m.clientWidth})`);
       }
       // Check fixed modal action footers or half-clipped action buttons inside modal panel
-      for (const act of m.querySelectorAll('footer button, .install-guide-actions button, .confirm-actions button')) {
+      for (const act of m.querySelectorAll('footer button, .install-guide-actions button, .confirm-actions button, .battle-hint-close, .battle-hint-guide')) {
         const br = act.getBoundingClientRect();
         if (!br.width || !br.height) continue;
-        if (br.top < r.bottom && br.bottom > r.bottom - 2) {
+        if (br.top < r.bottom && br.bottom > r.bottom - 2 && !m.matches('.battle-hint, .room-onboarding-toast')) {
           clippedModals.push(`弹窗底部按钮被裁切：${act.textContent?.trim() || 'button'} (${Math.round(br.bottom)}>${Math.round(r.bottom)})`);
+        }
+        if (br.right > r.right + 2 || br.right > vw + 2) {
+          clippedModals.push(`浮层按钮越界：${act.textContent?.trim() || act.getAttribute('aria-label') || 'button'} (${Math.round(br.right)}>${Math.round(r.right)})`);
         }
       }
     }
 
     const crowdedBtns = [];
-    for (const btn of document.querySelectorAll('button')) {
+    const seenCrowded = new Set();
+    // 使用真实文本节点 Range 测量按钮与徽章字形边界，彻底排除 ::after 扫光伪元素假阳性，并覆盖按钮内子节点文字截断。
+    for (const btn of document.querySelectorAll('button, [role="tab"], .badge, .pill, .chip')) {
       const st = getComputedStyle(btn);
-      if (st.display === 'none' || st.visibility === 'hidden' || st.whiteSpace !== 'nowrap') continue;
+      if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) continue;
+      if (btn.closest('.sr-only, .keyboard-discard, [aria-hidden="true"], .debug-bar, .debug-drawer, .debug-perf-hud, .puzzle-nav')) continue;
       const r = btn.getBoundingClientRect();
       if (r.width < 12 || r.height < 12 || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) continue;
-      if (btn.scrollWidth > btn.clientWidth + 3) {
-        const label = btn.textContent?.trim().slice(0, 16) || btn.getAttribute('aria-label') || 'button';
-        if (label) crowdedBtns.push(`${label}(${btn.scrollWidth}>${btn.clientWidth})`);
+      const bL = r.left + (parseFloat(st.borderLeftWidth) || 0);
+      const bR = r.right - (parseFloat(st.borderRightWidth) || 0);
+      const bB = r.bottom - (parseFloat(st.borderBottomWidth) || 0);
+      const tw = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT);
+      let tn;
+      while ((tn = tw.nextNode())) {
+        const txt = (tn.nodeValue || '').replace(/\s+/g, ' ').trim();
+        if (!txt) continue;
+        const p = tn.parentElement;
+        if (!p) continue;
+        const pst = getComputedStyle(p);
+        if (pst.display === 'none' || pst.visibility === 'hidden' || parseFloat(pst.opacity) < 0.05) continue;
+        const rng = document.createRange();
+        rng.selectNodeContents(tn);
+        const rr = rng.getBoundingClientRect();
+        if (rr.width < 1 || rr.height < 1) continue;
+        const clipsX = (pst.overflowX === 'hidden' || pst.overflowX === 'clip') && pst.whiteSpace === 'nowrap' && p.scrollWidth > p.clientWidth + 2;
+        const availW = p.clientWidth - (parseFloat(pst.paddingLeft) || 0) - (parseFloat(pst.paddingRight) || 0);
+        const isEllipsis = clipsX && rr.width > availW - 1;
+        const overOwnX = rr.right > bR + 2.5 || rr.left < bL - 2.5;
+        const overOwnY = rr.bottom > bB + 2.5;
+        if (isEllipsis || overOwnX || overOwnY) {
+          const label = txt.slice(0, 18);
+          if (!seenCrowded.has(label)) {
+            seenCrowded.add(label);
+            crowdedBtns.push(`${label}(${Math.round(rr.width)}>${Math.round(r.width)})`);
+          }
+          break;
+        }
       }
     }
-    return { overflowX, brokenImgs, clippedModals, crowdedBtns };
+
+    const layoutAnomalies = [];
+    const isVis = el => {
+      if (!el) return false;
+      const st = getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 1 && r.height > 1;
+    };
+    // 1. 左对齐网格按钮继承居中定位导致文字悬空偏移
+    for (const btn of document.querySelectorAll('.loadout-choice, .challenge-options button, .settings-guide-btn')) {
+      if (!isVis(btn)) continue;
+      const st = getComputedStyle(btn);
+      const r = btn.getBoundingClientRect();
+      const kids = [...btn.children].filter(isVis);
+      if (st.textAlign === 'left' && st.justifyContent === 'center' && kids.length) {
+        const minL = Math.min(...kids.map(k => k.getBoundingClientRect().left));
+        const offset = Math.round(minL - (r.left + (parseFloat(st.borderLeftWidth) || 0) + (parseFloat(st.paddingLeft) || 0)));
+        if (offset > 8) layoutAnomalies.push(`左对齐按钮被居中偏移 +${offset}px：${btn.textContent?.trim().slice(0, 16)}`);
+      }
+    }
+    // 2. 出征配置模块粘连、页签贴边与每日种子半宽裁切
+    const arch = document.querySelector('.architects');
+    const loadout = document.querySelector('.loadout-picker');
+    if (isVis(arch) && isVis(loadout)) {
+      const gap = Math.round(loadout.getBoundingClientRect().top - arch.getBoundingClientRect().bottom);
+      if (gap < 4) layoutAnomalies.push(`流派栏与开局配置栏间距过小 (${gap}px)`);
+    }
+    const modeTabs = document.querySelector('.setup-mode-tabs');
+    const setupModal = modeTabs?.closest('.modal-panel');
+    if (isVis(modeTabs) && isVis(setupModal)) {
+      const lg = Math.round(modeTabs.getBoundingClientRect().left - setupModal.getBoundingClientRect().left);
+      if (lg <= 2) layoutAnomalies.push(`出征模式切换栏紧贴弹窗边框 (${lg}px)`);
+    }
+    const dailyCard = document.querySelector('.daily-challenge-card');
+    const setupScroll = dailyCard?.closest('.setup-scroll');
+    if (isVis(dailyCard) && isVis(setupScroll)) {
+      const ss = getComputedStyle(setupScroll);
+      const innerW = setupScroll.getBoundingClientRect().width - (parseFloat(ss.paddingLeft) || 0) - (parseFloat(ss.paddingRight) || 0);
+      const dw = dailyCard.getBoundingClientRect().width;
+      if (innerW > 420 && dw < innerW * 0.85) layoutAnomalies.push(`每日种子卡片未跨满宽 (${Math.round(dw)}/${Math.round(innerW)}px)`);
+    }
+    // 3. 领奖页顶部收益指引条在竖屏/桌面未占满 100% 容器宽
+    const guideBar = document.querySelector('.reward-stage .reward-guide-bar');
+    const rewardStage = guideBar?.closest('.reward-stage');
+    const isShortLandscape = vh <= 520 && vw > vh;
+    if (isVis(guideBar) && isVis(rewardStage) && !isShortLandscape) {
+      const rs = getComputedStyle(rewardStage);
+      const innerW = rewardStage.getBoundingClientRect().width - (parseFloat(rs.paddingLeft) || 0) - (parseFloat(rs.paddingRight) || 0);
+      const gw = guideBar.getBoundingClientRect().width;
+      if (innerW > 280 && gw < innerW * 0.92) layoutAnomalies.push(`领奖顶部指引条未撑满宽度 (${Math.round(gw)}/${Math.round(innerW)}px)`);
+    }
+    // 4. 卡牌稀有度宝石压住标题 & 玩法图解迷你卡名横向截断
+    for (const card of document.querySelectorAll('.game-card')) {
+      if (!isVis(card)) continue;
+      const gem = card.querySelector('.rarity-gem');
+      const h3 = card.querySelector('h3');
+      if (isVis(gem) && isVis(h3)) {
+        const gr = gem.getBoundingClientRect(), hr = h3.getBoundingClientRect();
+        if (Math.min(gr.bottom, hr.bottom) - Math.max(gr.top, hr.top) > 1) {
+          layoutAnomalies.push(`稀有度宝石与卡名重叠：${h3.textContent?.trim()}`);
+        }
+      }
+    }
+    for (const mn of document.querySelectorAll('.mini-name')) {
+      if (isVis(mn) && mn.scrollWidth > mn.clientWidth + 2) {
+        layoutAnomalies.push(`图解迷你卡名截断：${mn.textContent?.trim()}(${mn.scrollWidth}>${mn.clientWidth})`);
+      }
+    }
+    // 5. 排障残局底部随从卡数值条基线对齐
+    const puzzleStats = [...document.querySelectorAll('.puzzle-moves button:not(.puzzle-skill) > span')].filter(isVis);
+    if (puzzleStats.length >= 2) {
+      const tops = puzzleStats.map(s => s.getBoundingClientRect().top);
+      const diff = Math.round(Math.max(...tops) - Math.min(...tops));
+      if (diff > 5) layoutAnomalies.push(`残局随从卡数值条基线不齐 (差 ${diff}px)`);
+    }
+    // 6. 房间级新手引导条宽度饱满且零遮挡页面按钮，右上角工具栏不遮挡标题或卡牌
+    const roomToast = document.querySelector('.room-onboarding-toast');
+    if (isVis(roomToast)) {
+      const tr = roomToast.getBoundingClientRect();
+      const parentW = roomToast.parentElement ? roomToast.parentElement.getBoundingClientRect().width : vw;
+      if (parentW > 240 && tr.width < parentW * 0.85) {
+        layoutAnomalies.push(`房间新手引导条宽度异常收缩 (${Math.round(tr.width)}/${Math.round(parentW)}px)`);
+      }
+      for (const b of document.querySelectorAll('button')) {
+        if (!isVis(b) || roomToast.contains(b) || b.closest('.debug-bar, .debug-drawer, .room-toolbar')) continue;
+        const br = b.getBoundingClientRect();
+        const ox = Math.min(tr.right, br.right) - Math.max(tr.left, br.left);
+        const oy = Math.min(tr.bottom, br.bottom) - Math.max(tr.top, br.top);
+        if (ox > 6 && oy > 6) {
+          layoutAnomalies.push(`房间新手引导条遮挡按钮 "${(b.textContent || '').trim().slice(0, 16)}" (${Math.round(ox)}x${Math.round(oy)}px)`);
+          break;
+        }
+      }
+    }
+    // 7. 战内战术参谋或负载说明展开时不得与 .battle-hint 叠字重叠
+    const activeBattleHint = document.querySelector('.battle-hint');
+    if (isVis(activeBattleHint)) {
+      const hr = activeBattleHint.getBoundingClientRect();
+      for (const ov of document.querySelectorAll('.advisor-panel, .load-popover')) {
+        if (!isVis(ov)) continue;
+        const or = ov.getBoundingClientRect();
+        const ox = Math.min(hr.right, or.right) - Math.max(hr.left, or.left);
+        const oy = Math.min(hr.bottom, or.bottom) - Math.max(hr.top, or.top);
+        if (ox > 6 && oy > 6) {
+          layoutAnomalies.push(`战内提示条与 ${ov.className.split(' ')[0]} 叠层重叠 (${Math.round(ox)}x${Math.round(oy)}px)`);
+        }
+      }
+    }
+    const roomToolbar = document.querySelector('.room-toolbar');
+    if (isVis(roomToolbar)) {
+      const tr = roomToolbar.getBoundingClientRect();
+      for (const target of document.querySelectorAll('.room-screen h1, .room-screen h2, .room-screen .game-card')) {
+        if (!isVis(target)) continue;
+        const br = target.getBoundingClientRect();
+        const ox = Math.min(tr.right, br.right) - Math.max(tr.left, br.left);
+        const oy = Math.min(tr.bottom, br.bottom) - Math.max(tr.top, br.top);
+        if (ox > 4 && oy > 4) {
+          layoutAnomalies.push(`.room-toolbar 遮挡页面内容 "${(target.textContent || '').trim().slice(0, 16)}" (${Math.round(ox)}x${Math.round(oy)}px)`);
+          break;
+        }
+      }
+    }
+
+    return { overflowX, brokenImgs, clippedModals, crowdedBtns, layoutAnomalies };
   });
 
   if (base.overflowX > 2) issues.push({ severity: 'P1', msg: `页面横向溢出 +${base.overflowX}px` });
   if (base.brokenImgs.length) issues.push({ severity: 'P0', msg: `存在破损图片：${base.brokenImgs.slice(0, 3).join(', ')}` });
   for (const cm of base.clippedModals) issues.push({ severity: 'P1', msg: `弹窗越界裁切：${cm}` });
   for (const cb of base.crowdedBtns.slice(0, 3)) issues.push({ severity: 'P1', msg: `单行按钮文字溢出：${cb}` });
+  for (const la of base.layoutAnomalies.slice(0, 5)) issues.push({ severity: 'P1', msg: `布局回归异常：${la}` });
 
   if (scene.crossLayer === 'loading') {
     const la = await page.evaluate(() => {
@@ -618,9 +806,9 @@ function makeCtxOpts(vp) {
     : { viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.deviceScaleFactor };
 }
 
-function settingsJson(visualTheme = 'titanium-bronze', alwaysBoot = false, autoResume = true) {
+function settingsJson(alwaysBoot = false, autoResume = true) {
   return JSON.stringify({
-    visualTheme, autoResume, alwaysShowBootSplash: alwaysBoot,
+    autoResume, alwaysShowBootSplash: alwaysBoot,
     voiceEnabled: false, sfxEnabled: false, bgmEnabled: false, tacticalAdvisorEnabled: true,
   });
 }
@@ -663,7 +851,7 @@ async function closeTopModal(page) {
 }
 
 /** 采集单个视口所需的全部目标场景（按上下文分组复用，提速 3-4 倍且隔离副作用）。 */
-async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, browser, imgProc, outDir, baselineDir }) {
+async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, rewardOnboardingActive, browser, imgProc, outDir, baselineDir }) {
   const want = new Set(targetScenes.map(s => s.id));
   const sceneById = Object.fromEntries(targetScenes.map(s => [s.id, s]));
   const results = [];
@@ -744,14 +932,14 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
   if (want.has('boot-splash')) {
     await withPage(({ s, h }) => { localStorage.setItem('irogue.settings.v3', s); localStorage.setItem('irogue.mobileInstallHint.v1', h); },
       url, async (page, errs) => { await sleep(350); await shoot('boot-splash', page, errs, false); },
-      { keepBootSplash: true, initArg: { s: settingsJson('titanium-bronze', true, false), h: DISMISSED_HINT } });
+      { keepBootSplash: true, initArg: { s: settingsJson(true, false), h: DISMISSED_HINT } });
   }
   if (want.has('loading-curtain')) {
     await withPage(({ s, h, r, se }) => {
       localStorage.setItem('irogue.settings.v3', s); localStorage.setItem('irogue.mobileInstallHint.v1', h);
       localStorage.setItem('irogue.run.v3', r); localStorage.setItem('irogue.session.v1', se);
     }, url, async (page, errs) => { await sleep(1100); await shoot('loading-curtain', page, errs, false); },
-    { routeBoardDelay: true, initArg: { s: settingsJson('titanium-bronze', false, true), h: DISMISSED_HINT, r: fullSeed.runRaw, se: fullSeed.sessRaw } });
+    { routeBoardDelay: true, initArg: { s: settingsJson(false, true), h: DISMISSED_HINT, r: fullSeed.runRaw, se: fullSeed.sessRaw } });
   }
   if (want.has('page-404')) {
     const u404 = new URL('404.html', url).toString();
@@ -766,7 +954,7 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
           await sleep(400);
         }
         await shoot('modal-install-guide', page, errs);
-      }, { initArg: { s: settingsJson('titanium-bronze', false, false) } });
+      }, { initArg: { s: settingsJson(false, false) } });
   }
   if (want.has('modal-legacy-domain')) {
     const migrateUrl = new URL(url);
@@ -775,7 +963,7 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
       migrateUrl.toString(), async (page, errs) => {
         await sleep(500);
         await shoot('modal-legacy-domain', page, errs);
-      }, { initArg: { s: settingsJson('titanium-bronze', false, false), h: DISMISSED_HINT } });
+      }, { initArg: { s: settingsJson(false, false), h: DISMISSED_HINT } });
   }
 
   // 组 2：首页无存档 + 全部首页直达高频弹窗与残局
@@ -843,18 +1031,7 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
           await sleep(650);
           await shoot('puzzle-room', page, errs);
         }
-      }, { initArg: { s: settingsJson('titanium-bronze', false, false), h: DISMISSED_HINT } });
-  }
-
-  // 组 3：电光赛博主题设置页
-  if (want.has('modal-settings-cyan')) {
-    await withPage(({ s, h }) => { localStorage.setItem('irogue.settings.v3', s); localStorage.setItem('irogue.mobileInstallHint.v1', h); },
-      url, async (page, errs) => {
-        await sleep(500);
-        await page.locator('button[aria-label="系统设置"]').first().click({ timeout: 4000 });
-        await sleep(450);
-        await shoot('modal-settings-cyan', page, errs);
-      }, { initArg: { s: settingsJson('cyber-cyan', false, false), h: DISMISSED_HINT } });
+      }, { initArg: { s: settingsJson(false, false), h: DISMISSED_HINT } });
   }
 
   // 组 4：首页有存档 + 星图（抓一张节点 battle 之前的合法星图 run 快照）
@@ -866,7 +1043,9 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
       await sleep(550);
       if (want.has('home-saved')) await shoot('home-saved', page, errs);
       if (want.has('map-main')) {
-        await page.locator('button.primary.launch', { hasText: '继续征程' }).first().click({ timeout: 10000 });
+        const resumeBtn = page.locator('button.primary.launch', { hasText: '继续征程' }).first();
+        if (vp.mobile) await resumeBtn.tap({ timeout: 10000 });
+        else await resumeBtn.click({ timeout: 10000 });
         await sleep(550);
         // 鼠标单击直接开战。手机用真实轻触，桌面用悬停，分别验证预览。
         const node = page.locator('.map-node.reachable').first();
@@ -876,7 +1055,7 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
         await sleep(300);
         await shoot('map-main', page, errs);
       }
-    }, { initArg: { s: settingsJson('titanium-bronze', false, false), h: DISMISSED_HINT, r: baseSeed.mapRunRaw } });
+    }, { initArg: { s: settingsJson(false, false), h: DISMISSED_HINT, r: baseSeed.mapRunRaw } });
   }
 
   // 组 5：起手换牌
@@ -892,7 +1071,7 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
       else await firstCard.click({ timeout: 10000 });
       await sleep(450);
       await shoot('battle-mulligan', page, errs);
-    }, { initArg: { s: settingsJson('titanium-bronze', false, true), h: DISMISSED_HINT, r: baseSeed.runRaw, se: baseSeed.openingSession } });
+    }, { initArg: { s: settingsJson(false, true), h: DISMISSED_HINT, r: baseSeed.runRaw, se: baseSeed.openingSession } });
   }
 
   // 组 5B：开局常规 4 张手牌（含新手提示条，专门检验单卡正常比例与提示条落位）
@@ -907,11 +1086,25 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
       await page.locator('.battle-hint').waitFor({ state: 'visible', timeout: 15000 });
       await sleep(450);
       await shoot('battle-opening-hand', page, errs);
-    }, { initArg: { s: settingsJson('titanium-bronze', false, true), h: DISMISSED_HINT, r: baseSeed.runRaw, se: JSON.stringify(openSess) } });
+    }, { initArg: { s: settingsJson(false, true), h: DISMISSED_HINT, r: baseSeed.runRaw, se: JSON.stringify(openSess) } });
   }
 
-  // 组 6：满态高压战局 + 战内浮层与弹窗（轻预览 / 参谋 / 战况记录 / 插件聚合 / 牌库 / 卡牌详情 / 敌方回合结算态）
-  const battleGroup = ['battle-full', 'battle-preview', 'battle-advisor', 'battle-combat-log', 'battle-relic-modal', 'modal-deck', 'modal-card-inspect', 'battle-enemy-turn'];
+  // 组 5C：非 Debug 真实战后领奖 + 房间新手引导条（防 ?debug=1 隐藏新手引导造成回归盲区）
+  if (want.has('reward-onboarding')) {
+    await withPage(({ s, h, act }) => {
+      localStorage.setItem('irogue.settings.v3', s);
+      localStorage.setItem('irogue.mobileInstallHint.v1', h);
+      localStorage.removeItem('irogue.onboarding.v1');
+      localStorage.setItem('irogue.active.v1', act);
+    }, url, async (page, errs) => {
+      await page.locator('.reward-stage .room-onboarding-toast').waitFor({ state: 'visible', timeout: 10000 });
+      await sleep(450);
+      await shoot('reward-onboarding', page, errs);
+    }, { initArg: { s: settingsJson(false, true), h: DISMISSED_HINT, act: rewardOnboardingActive } });
+  }
+
+  // 组 6：满态高压战局 + 战内浮层与弹窗（轻预览 / 参谋 / 负载说明 / 战况记录 / 插件聚合 / 牌库 / 卡牌详情 / 敌方回合结算态）
+  const battleGroup = ['battle-full', 'battle-preview', 'battle-advisor', 'battle-load-popover', 'battle-combat-log', 'battle-relic-modal', 'modal-deck', 'modal-card-inspect', 'battle-enemy-turn'];
   if (battleGroup.some(id => want.has(id))) {
     await withPage(({ s, h, r, se }) => {
       localStorage.setItem('irogue.settings.v3', s); localStorage.setItem('irogue.mobileInstallHint.v1', h);
@@ -929,6 +1122,15 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
         await shoot('battle-advisor', page, errs);
         await badge.click({ timeout: 8000 });
         await page.locator('.advisor-panel').waitFor({ state: 'hidden', timeout: 4000 });
+      }
+      if (want.has('battle-load-popover')) {
+        const cap = page.locator('.load-capsule:visible').first();
+        await cap.click({ timeout: 5000 });
+        await page.locator('.load-popover').waitFor({ state: 'visible', timeout: 4000 });
+        await sleep(300);
+        await shoot('battle-load-popover', page, errs);
+        await page.locator('.load-popover-close').click({ timeout: 2500 }).catch(() => {});
+        await page.locator('.load-popover').waitFor({ state: 'hidden', timeout: 4000 }).catch(() => {});
       }
       if (want.has('battle-preview')) {
         const l = computeLayout(vp.width, vp.height, 8);
@@ -984,22 +1186,11 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
         await sleep(220);
         await shoot('battle-enemy-turn', page, errs, false);
       }
-    }, { initArg: { s: settingsJson('titanium-bronze', false, true), h: DISMISSED_HINT, r: fullSeed.runRaw, se: fullSeed.sessRaw } });
-  }
-
-  // 组 7：满态高压战局 · 电光赛博主题
-  if (want.has('battle-full-cyan')) {
-    await withPage(({ s, h, r, se }) => {
-      localStorage.setItem('irogue.settings.v3', s); localStorage.setItem('irogue.mobileInstallHint.v1', h);
-      localStorage.setItem('irogue.run.v3', r); localStorage.setItem('irogue.session.v1', se);
-    }, url, async (page, errs) => {
-      await sleep(1700);
-      await shoot('battle-full-cyan', page, errs);
-    }, { initArg: { s: settingsJson('cyber-cyan', false, true), h: DISMISSED_HINT, r: fullSeed.runRaw, se: fullSeed.sessRaw } });
+    }, { initArg: { s: settingsJson(false, true), h: DISMISSED_HINT, r: fullSeed.runRaw, se: fullSeed.sessRaw } });
   }
 
   // 组 8：?debug=1 直达全套非战斗/过场/确认弹窗/调试浮窗
-  const debugGroup = ['camp-main', 'modal-confirm-compact', 'camp-forge-result', 'event-diagnostic', 'reward-draft', 'reward-victory', 'vs-boss', 'boss-cutscene', 'debug-panel-perf'];
+  const debugGroup = ['camp-main', 'modal-confirm-compact', 'camp-forge-result', 'event-diagnostic', 'market-main', 'lab-main', 'reward-draft', 'reward-victory', 'vs-boss', 'boss-cutscene', 'debug-panel-perf'];
   if (debugGroup.some(id => want.has(id))) {
     const debugUrl = url + (url.includes('?') ? '&' : '?') + 'debug=1';
     await withPage(({ s, h }) => { localStorage.setItem('irogue.settings.v3', s); localStorage.setItem('irogue.mobileInstallHint.v1', h); },
@@ -1045,6 +1236,18 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
           await sleep(550);
           await shoot('event-diagnostic', page, errs, true, true);
         }
+        if (want.has('market-main')) {
+          await openDebugTab(page, '场景与遥测');
+          await page.locator('.debug-buttons button', { hasText: /^资源市场$/ }).click({ timeout: 3000 });
+          await sleep(550);
+          await shoot('market-main', page, errs, true, true);
+        }
+        if (want.has('lab-main')) {
+          await openDebugTab(page, '场景与遥测');
+          await page.locator('.debug-buttons button', { hasText: /^架构实验室$/ }).click({ timeout: 3000 });
+          await sleep(550);
+          await shoot('lab-main', page, errs, true, true);
+        }
         if (want.has('reward-draft')) {
           await openDebugTab(page, '场景与遥测');
           await page.locator('.debug-buttons button', { hasText: /^领奖$/ }).click({ timeout: 3000 });
@@ -1084,7 +1287,7 @@ async function captureViewport({ vp, targetScenes, url, baseSeed, fullSeed, brow
           }
           await shoot('debug-panel-perf', page, errs);
         }
-      }, { initArg: { s: settingsJson('titanium-bronze', false, false), h: DISMISSED_HINT } });
+      }, { initArg: { s: settingsJson(false, false), h: DISMISSED_HINT } });
   }
 
   return results;
@@ -1105,7 +1308,6 @@ async function cmdRun(opts) {
 
   const { chromium, webkit } = loadPlaywright();
   const cb = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE || undefined, args: [] });
-  const wb = vps.some(v => v.engine === 'webkit') ? await webkit.launch({ headless: true }) : cb;
   const imgProc = await createImageProcessor(cb);
 
   // 生成一次基础存档与满态存档
@@ -1113,7 +1315,7 @@ async function cmdRun(opts) {
   const sp = await seedCtx.newPage();
   await sp.addInitScript(({ s, h }) => {
     localStorage.setItem('irogue.settings.v3', s); localStorage.setItem('irogue.mobileInstallHint.v1', h);
-  }, { s: settingsJson('titanium-bronze', false, false), h: DISMISSED_HINT });
+  }, { s: settingsJson(false, false), h: DISMISSED_HINT });
   await sp.goto(opts.url, { waitUntil: 'domcontentloaded' });
   await sp.locator('.boot-skip').click({ timeout: 1200 }).catch(() => {});
   await sleep(350);
@@ -1140,6 +1342,7 @@ async function cmdRun(opts) {
   };
   await seedCtx.close();
   const fullSeed = makeFullBattleSeed(baseSeed.runRaw, baseSeed.sessRaw);
+  const rewardOnboardingActive = makeRewardOnboardingActiveRecord(baseSeed.runRaw);
 
   const t0 = Date.now();
   const allShots = [];
@@ -1149,18 +1352,22 @@ async function cmdRun(opts) {
       const vp = queue.shift();
       const vpScenes = scenes.filter(s => s.viewports === 'all' || s.viewports.includes(vp.id));
       console.log(`[ui-catalog] 开始采集 ${vp.id}（${vpScenes.length} 个场景）...`);
-      const browser = vp.engine === 'webkit' ? wb : cb;
-      const rows = await captureViewport({ vp, targetScenes: vpScenes, url: opts.url, baseSeed, fullSeed, browser, imgProc, outDir: opts.out, baselineDir: opts.baseline });
-      const issN = rows.reduce((s, r) => s + r.issues.length, 0);
-      const chgN = rows.filter(r => r.status === 'changed').length;
-      console.log(`[ui-catalog] 完成 ${vp.id}：${rows.length} 张｜告警 ${issN}｜变更 ${chgN}`);
-      allShots.push(...rows);
+      // 为每个 WebKit 视口独立启动并回收进程，避免长程 WebGL 场景复用同一 GPU 进程触发软渲染卡死。
+      const browser = vp.engine === 'webkit' ? await webkit.launch({ headless: true }) : cb;
+      try {
+        const rows = await captureViewport({ vp, targetScenes: vpScenes, url: opts.url, baseSeed, fullSeed, rewardOnboardingActive, browser, imgProc, outDir: opts.out, baselineDir: opts.baseline });
+        const issN = rows.reduce((s, r) => s + r.issues.length, 0);
+        const chgN = rows.filter(r => r.status === 'changed').length;
+        console.log(`[ui-catalog] 完成 ${vp.id}：${rows.length} 张｜告警 ${issN}｜变更 ${chgN}`);
+        allShots.push(...rows);
+      } finally {
+        if (browser !== cb) await browser.close();
+      }
     }
   });
   await Promise.all(workers);
 
   await imgProc.close();
-  if (wb !== cb) await wb.close();
   await cb.close();
 
   // 若为增量模式，将未重跑的基线图也并入画廊视图（标注为未变更复用）
@@ -1235,6 +1442,12 @@ function cmdPromote(opts) {
   for (const s of cleanShots) mergedByKey.set(`${s.sceneId}__${s.viewport}`, s);
   const validSceneIds = new Set(CATALOG.scenes.map(s => s.id));
   const mergedShots = [...mergedByKey.values()].filter(s => validSceneIds.has(s.sceneId));
+  const validShotFiles = new Set(mergedShots.map(s => `${s.sceneId}__${s.viewport}.webp`));
+  // 清理基准目录中已废弃场景的残留 WebP 截图，避免旧截图随下一次晋升进入远端基准。
+  const baseShotsDir = path.join(opts.baseline, 'shots');
+  for (const fname of fs.readdirSync(baseShotsDir)) {
+    if (fname.endsWith('.webp') && !validShotFiles.has(fname)) fs.rmSync(path.join(baseShotsDir, fname), { force: true });
+  }
   const baseMeta = { ...runMeta, mode: 'baseline', shots: mergedShots };
   fs.writeFileSync(prevManifestPath, JSON.stringify(baseMeta, null, 2) + '\n');
   fs.writeFileSync(path.join(opts.baseline, 'index.html'), renderGalleryHtml(baseMeta));
@@ -1261,7 +1474,12 @@ function cmdPromote(opts) {
     const remoteUrl = git(['remote', 'get-url', 'origin'], REPO_ROOT);
     const authorName = git(['config', 'user.name'], REPO_ROOT, true) || 'Craster';
     const authorEmail = git(['config', 'user.email'], REPO_ROOT, true) || 'CCraster@users.noreply.github.com';
-    fs.cpSync(path.join(opts.baseline, 'shots'), path.join(tmpRepo, 'shots'), { recursive: true });
+    fs.mkdirSync(path.join(tmpRepo, 'shots'), { recursive: true });
+    for (const fname of validShotFiles) {
+      const srcShot = path.join(baseShotsDir, fname);
+      if (!fs.existsSync(srcShot)) throw new Error(`基准清单引用的截图缺失：${fname}`);
+      fs.copyFileSync(srcShot, path.join(tmpRepo, 'shots', fname));
+    }
     fs.copyFileSync(path.join(opts.baseline, 'manifest.json'), path.join(tmpRepo, 'manifest.json'));
     fs.copyFileSync(path.join(opts.baseline, 'index.html'), path.join(tmpRepo, 'index.html'));
     git(['init', '-b', branch], tmpRepo);

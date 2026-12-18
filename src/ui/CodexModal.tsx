@@ -4,11 +4,11 @@ import type { ThemePack } from '../themes/types';
 import type { LearningProgress } from '../themes/learningStore';
 import { summary, type MarkKnowledge } from './state';
 import { KnowledgeDetail, LearningActions } from './CardInspectModal';
-import { CAMPAIGNS, type CampaignId } from '../engine';
+import { CAMPAIGNS, CURRENT_RULES_VERSION, type CampaignId, type ChallengeModeId, type RulesVersion } from '../engine';
 import { Modal } from './Modal';
 import { GuideContent } from './GuideModal';
 const labels = { unseen: '未发现', seen: '已发现', review: '待复习', mastered: '已掌握' };
-export function CodexModal({ theme: base, progress, onMark, onClose }: { theme: ThemePack; progress: LearningProgress; onMark: MarkKnowledge; onClose: () => void }) {
+export function CodexModal({ theme: base, progress, rulesVersion = CURRENT_RULES_VERSION, ascensionLevel = 0, challengeMode, onMark, onClose }: { theme: ThemePack; progress: LearningProgress; rulesVersion?: RulesVersion; ascensionLevel?: number; challengeMode?: ChallengeModeId; onMark: MarkKnowledge; onClose: () => void }) {
   const theme = getThemePack(base.id);
   const [mode, setMode] = useState<'knowledge' | 'campaigns' | 'pairs' | 'guide'>('knowledge');
   const [filter, setFilter] = useState('all'), [query, setQuery] = useState(''), [domain, setDomain] = useState('all');
@@ -49,7 +49,7 @@ export function CodexModal({ theme: base, progress, onMark, onClose }: { theme: 
       </div>}
       {mode !== 'guide' && mode !== 'pairs' && <div className="codex-status-row"><div className="segmented filter-status" role="group" aria-label="学习状态">{[['all', '全部'], ['review', '待复习'], ['mastered', '已掌握'], ['unseen', '未发现']].map(([key, label]) => <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}</div></div>}
     </div>
-    {mode === 'guide' ? <div className="codex-guide-host"><GuideContent theme={theme}/></div>
+    {mode === 'guide' ? <div className="codex-guide-host"><GuideContent theme={theme} rulesVersion={rulesVersion} ascensionLevel={ascensionLevel} challengeMode={challengeMode}/></div>
       : mode === 'pairs' ? <div className="confused-grid">{theme.confusedPairs.map(pair => <article key={pair.id}><h2>{pair.title}</h2><strong>{pair.oneLineDiff}</strong>{pair.items.map(item => <p key={item.term}><b>{item.term}</b> · {item.meaning}</p>)}<div className="learning-actions">{pair.relatedKnowledgeIds.map(id => <button key={id} onClick={() => selectRelated(id)}>{theme.knowledgeEntries[id]?.title}</button>)}</div></article>)}</div>
         : <div className={`codex-grid${entries.length ? '' : ' is-empty'}`}>{entries.length ? <>
           <nav ref={listRef} className="entry-list" aria-label="知识词条">{entries.map(e => <button key={e.id} aria-pressed={entry?.id === e.id} onClick={() => setSelected(e.id)}><small>{labels[progress[e.id] ?? 'unseen']} · {e.badge}</small><b>{e.title}</b><span>{Object.values(theme.cards).filter(c => c.knowledgeId === e.id).map(c => c.name).join(' / ') || '英雄 / 插件 / 事故复盘'}</span></button>)}</nav>

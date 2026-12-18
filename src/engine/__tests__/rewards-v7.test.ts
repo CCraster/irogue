@@ -10,7 +10,7 @@ function win(run: RunState, playerHp = 10) {
   return resolveBattleOutcome(run, 'player', { playerHp, turns: 6, cardsPlayed: 4, encounteredCardIds: [] });
 }
 function first(seed = 7, campaignId: CampaignId = 'campaign_genesis', hp = 10) {
-  const run = createNewRun(seed, { campaignId, debug: true });
+  const run = createNewRun(seed, { campaignId, debug: true, rulesVersion: 1 });
   return win(chooseMapNode(run, run.map.startNodeId), hp);
 }
 function reload(run: RunState) {
@@ -20,7 +20,7 @@ function reload(run: RunState) {
 }
 /** 沿实际连线推进，覆盖不同种子下两侧的普通战和精英战。 */
 function enter(seed: number, campaignId: CampaignId, layer: number, type: MapNode['type']) {
-  let run = createNewRun(seed, { campaignId, debug: true });
+  let run = createNewRun(seed, { campaignId, debug: true, rulesVersion: 1 });
   const target = run.map.nodes.find(n => n.layer === layer && n.type === type)!;
   const path = [target];
   while (path[0].layer > 1) path.unshift(run.map.nodes.find(n => n.nextIds.includes(path[0].id))!);

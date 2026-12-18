@@ -3,12 +3,16 @@ import { Application, Assets, Container, Graphics, Texture, type Ticker } from '
 import { getEnemyNextIntent } from '../engine/ai';
 import { ENCOUNTERS_BY_ID } from '../engine/encounters';
 import { CARDS_BY_ID, getEffectiveCardDef } from '../engine/cards';
-import { battlePreview } from './BattlePreview';
+import { RELICS_BY_ID } from '../engine/relics';
+import { BOSS_VARIANTS_BY_ID } from '../engine/challenges';
+import { getHeroClassPresentation } from '../themes/formatCard';
+import { battlePreview, formatEndTurnButton, previewHandOrPowerLoad, type LoadPreviewInfo } from './BattlePreview';
 import { acceptsVoice, voiceLine } from './VoicePlayer';
-import { MAX_HAND_SIZE, getCardCost, getHeroPowerCost, getLegalActions, getValidTargets } from '../engine/reducer';
-import type { ActionPreview, BattleState, BoardUnit, GameEvent, HeroClassId, PlayerAction, Side, Target } from '../engine/types';
+import { MAX_HAND_SIZE, getCardCost, getCardOverdraftAmount, getHeroPowerCost, getLegalActions, getValidTargets, previewEndTurnLoadOutcome, type EndTurnLoadPreview } from '../engine/reducer';
+import { getLockedEnergyThisTurn, getRulesVersion, hasSystemLoad } from '../engine/rules';
+import type { ActionPreview, BattleState, BoardUnit, CardLabMod, GameEvent, HeroClassId, PlayerAction, Side, Target } from '../engine/types';
 import type { ThemePack } from '../themes/types';
-import { DEFAULT_VISUAL_THEME, getVisualTokens, type VisualThemeId } from '../themeTokens';
+import { VISUAL_TOKENS } from '../themeTokens';
 import { CardArt, polygon } from './CardArt';
 import { accentFor, CardSprite, label } from './CardSprite';
 import { DragController, type BoardCallbacks as BaseBoardCallbacks, type HoverCardPreview, type Hit, type PreviewMode } from './DragController';
@@ -23,10 +27,10 @@ import { drawTargetAim, insertionSlot, dockedHandPosition } from './Aim';
 import { applyViewEvent } from './ViewState';
 import { createShuffleBag, createTapTracker, detectBattleSituation, drawFromShuffleBag, SITUATIONAL_QUIPS, pickHeroTapQuip, readableMessageMs, type ShuffleBagState, type TapEmotionTracker } from './HeroQuips';
 
-const defaultPalette = getVisualTokens(DEFAULT_VISUAL_THEME).pixi;
+const defaultPalette = VISUAL_TOKENS.pixi;
 
 export type AnchoredCardPreview =
-  | (HoverCardPreview & { source: 'hand' | 'unit'; cardUid?: string; canTargetCast?: boolean; phaseHint?: string; safeTop?: number; safeBottom?: number; unitWidth: number; pinned?: boolean; scrubbing?: boolean; aiming?: boolean })
+  | (HoverCardPreview & { source: 'hand' | 'unit'; cardUid?: string; labMod?: CardLabMod; overdraftAmount?: number; canTargetCast?: boolean; phaseHint?: string; safeTop?: number; safeBottom?: number; unitWidth: number; pinned?: boolean; scrubbing?: boolean; aiming?: boolean })
   | { kind: 'boss_skill'; source: 'power' | 'intent' | 'hero'; encounterId: string; cooldownLeft: number; phaseTwo: boolean; x: number; y: number; unitWidth: number; safeTop?: number; safeBottom?: number; pinned?: boolean; scrubbing?: boolean }
   | { kind: 'player_skill'; source: 'power' | 'hero'; classId: HeroClassId; cost: number; usable: boolean; reason?: string; x: number; y: number; unitWidth: number; safeTop?: number; safeBottom?: number; pinned?: boolean; scrubbing?: boolean };
 export interface BossPhaseShiftInfo {
@@ -39,8 +43,44 @@ export type BoardCallbacks = Omit<BaseBoardCallbacks, 'onHoverPreview'> & {
   onReveal?: (card: { defId: string; uid: string; cost: number; upgraded?: boolean }) => void;
   onAimStart?: () => void;
   onHoverPreview?: (preview: AnchoredCardPreview | null) => void;
+  onLoadPreview?: (preview: LoadPreviewInfo | null) => void;
   onBossPhaseShift?: (info: BossPhaseShiftInfo) => Promise<void> | void;
 };
+export interface ControlsRenderSnapshot {
+  ready: boolean;
+  hasOtherAction: boolean;
+  endLoad: EndTurnLoadPreview | null;
+  endButton: ReturnType<typeof formatEndTurnButton>;
+  cacheKey: string;
+}
+
+/** 统一计算结束回合按钮的最终预判展示与重绘缓存键，保证任何影响回合末结果的状态变化都能触发刷新。 */
+export function computeControlsRenderSnapshot(
+  state: BattleState,
+  layout: Pick<BoardLayout, 'controls'>,
+  legal: readonly PlayerAction[],
+): ControlsRenderSnapshot {
+  const ready = legal.some(a => a.type === 'END_TURN');
+  const hasOtherAction = legal.some(a => a.type !== 'END_TURN');
+  const endLoad = ready && hasSystemLoad(state) ? previewEndTurnLoadOutcome(state) : null;
+  const endButton = formatEndTurnButton(state, ready, endLoad);
+  const cacheKey = JSON.stringify([
+    state.player.hand.length,
+    state.player.energy,
+    state.player.maxEnergy,
+    getLockedEnergyThisTurn(state, 'player'),
+    state.phase,
+    state.winner,
+    state.activeSide,
+    ready,
+    hasOtherAction,
+    endButton.label,
+    endButton.tone,
+    layout.controls,
+  ]);
+  return { ready, hasOtherAction, endLoad, endButton, cacheKey };
+}
+
 function hitTargetKey(hit?: Hit): string | undefined {
   if (!hit) return undefined;
   if (hit.kind === 'hand') return `hand:${hit.uid}`;
@@ -66,7 +106,7 @@ function stateIntensity(state: BattleState): BattleIntensity {
   const enc = ENCOUNTERS_BY_ID[state.encounterId];
   return enc?.tier === 'boss' || enc?.hasPhaseTwo ? 'boss' : 'normal';
 }
-export interface VisualOptions { screenShake?: boolean; speedMultiplier?: number; quality?: 'high' | 'eco'; visualTheme?: VisualThemeId }
+export interface VisualOptions { screenShake?: boolean; speedMultiplier?: number; quality?: 'high' | 'eco' }
 export { DEBUG_FX_KINDS, type DebugFxKind } from './debugFx';
 export interface BoardAppOptions { visual?: VisualOptions; callbacks?: BoardCallbacks; muted?: boolean; sound?: SoundEngine;
   /** 仅独立测试音频引擎可随棋盘释放；全局 sharedSound 始终由应用持有。 */
@@ -90,9 +130,8 @@ export class BoardApp {
   private gadgetsLayer = new Container();
   private controlsGlow?: Graphics;
   private energyTray?: ReturnType<typeof computeEnergyTrayGeometry>;
-  private visual: Required<VisualOptions> = { screenShake: true, speedMultiplier: 1, quality: 'high', visualTheme: DEFAULT_VISUAL_THEME };
-  private renderedVisualTheme?: VisualThemeId;
-  private get palette() { return getVisualTokens(this.visual.visualTheme).pixi; }
+  private visual: Required<VisualOptions> = { screenShake: true, speedMultiplier: 1, quality: 'high' };
+  private get palette() { return VISUAL_TOKENS.pixi; }
   private contextLost = false;
   private recoveryState?: BattleState;
   private previewKey?: string;
@@ -273,6 +312,7 @@ export class BoardApp {
       activeParticles: this.effects?.particles.activeCount() ?? 0, safeInsets: { ...this.safeInsets } };
   }
   private debugCardIndex = { epic: 0, legendary: 0 };
+  private coreRelicHighlightsThisBattle = 0;
   /** 调试调用独立于战斗状态，空场、初始化前与销毁后均可安全调用。 */
   triggerDebugFx(kind: DebugFxKind): void {
     const fx = this.effects; if (!fx || this.disposed || this.contextLost) return;
@@ -327,7 +367,17 @@ export class BoardApp {
     }
   }
   setCallbacks(callbacks: BoardCallbacks): void { this.callbacks = callbacks; }
-  setBattleIntensity(level: BattleIntensity): void { this.sound.setBattleIntensity(level); }
+  setBattleIntensity(level: BattleIntensity): void { this.sound.setBattleTheme(this.encounterId, level); }
+  private syncAudioDynamics(fullLoadSting = false, loadOverride?: number): void {
+    const state = this.state;
+    if (!state || state.phase !== 'playing') {
+      this.sound.clearBattleDynamics();
+      return;
+    }
+    const highLoad = hasSystemLoad(state) && (loadOverride ?? state.load?.value ?? 0) >= 6;
+    const lowHpRatio = state.player.hp / Math.max(1, state.player.maxHp);
+    this.sound.setBattleDynamics({ highLoad, lowHpRatio, fullLoadSting });
+  }
   getActivePreview(): AnchoredCardPreview | null { return this.activePreview ? structuredClone(this.activePreview) : null; }
   clearPinnedPreview(): void {
     if (this.activePreview?.pinned) {
@@ -427,24 +477,22 @@ export class BoardApp {
     if (this.state.activeSide !== 'player') return unavailable('敌方回合中', SYSTEM_PROMPTS.wait_turn);
     if (this.state.player.heroPowerUsedThisTurn) return unavailable('本回合已使用', SYSTEM_PROMPTS.power_used);
     if (this.state.player.energy < cost) return unavailable(`算力不足（需 ${cost} 算力）`, SYSTEM_PROMPTS.no_energy);
-    if (this.state.player.board.length >= 5 && (this.state.playerClassId ?? 'concurrency') === 'concurrency') {
-      return unavailable('战场槽位已满', SYSTEM_PROMPTS.board_full);
+    if (this.state.player.board.length >= 5
+      && (this.state.playerClassId ?? 'concurrency') === 'concurrency'
+      && (!this.state.playerLoadoutId || this.state.playerLoadoutId === 'concurrency_default')) {
+      return unavailable(hasSystemLoad(this.state) ? '战场槽位已满（高负载 ≥ 6 时可降载强化）' : '战场槽位已满', SYSTEM_PROMPTS.board_full);
     }
     return unavailable('当前暂不可用', SYSTEM_PROMPTS.invalid_action);
   }
   setMuted(muted: boolean): void { this.sound.setMuted(muted); }
   setAudioSettings(opts: Partial<AudioSettings>): void { this.sound.setSettings(opts); }
   setVisualOptions(opts: VisualOptions): void {
-    const oldQuality = this.visual.quality, oldTheme = this.visual.visualTheme;
+    const oldQuality = this.visual.quality;
     if (typeof opts.screenShake === 'boolean') this.visual.screenShake = opts.screenShake;
     if (opts.speedMultiplier !== undefined && Number.isFinite(opts.speedMultiplier)) this.visual.speedMultiplier = Math.max(.25, Math.min(3, opts.speedMultiplier));
     if (opts.quality === 'high' || opts.quality === 'eco') this.visual.quality = opts.quality;
-    if (opts.visualTheme === 'titanium-bronze' || opts.visualTheme === 'cyber-cyan') this.visual.visualTheme = opts.visualTheme;
     this.effects?.setVisualOptions(this.visual);
-    if (this.initialized && !this.contextLost) {
-      if (oldQuality !== this.visual.quality) this.resize();
-      else if (oldTheme !== this.visual.visualTheme) { this.drawBackground(); this.renderState(); }
-    }
+    if (this.initialized && !this.contextLost && oldQuality !== this.visual.quality) this.resize();
   }
   /** 画布与详情弹窗共享情绪追踪，按点击频率递进并结合当前战局时机输出台词。 */
   tapHero(side: Side): string {
@@ -542,6 +590,7 @@ export class BoardApp {
     this.drag?.setLocked(true); this.effects?.cancel();
     const themeChanged = this.theme !== theme;
     if (this.encounterId !== encounterId) {
+      this.coreRelicHighlightsThisBattle = 0;
       this.nextIdleAt = this.clock + 2600; this.idleCursor = 0;
       this.nextBossQuipAt = this.clock + 18000;
       this.enemyIdleBag = createShuffleBag();
@@ -577,13 +626,13 @@ export class BoardApp {
   private drawBackground(): void {
     if (!this.effects) return;
     this.scene?.destroy(); this.gadgets?.destroy({ children: true });
-    this.scene = new BoardScene(this.app.renderer, this.layout, this.theme, this.visual.quality, this.visual.visualTheme); this.background.addChild(this.scene);
+    this.scene = new BoardScene(this.app.renderer, this.layout, this.theme, this.visual.quality); this.background.addChild(this.scene);
     this.effects.setLayout(this.layout);
     const relicY = this.layout.portrait
       ? Math.round((this.layout.enemyHero.y + this.layout.heroRadius + 24 + this.layout.enemySlots[0].y - this.layout.unitHeight / 2) / 2)
       : this.layout.compactLandscape ? this.layout.hud.height + 22 : this.layout.hud.height + 68;
     this.effects.setRelicPosition({ x: this.layout.center.x, y: relicY });
-    this.gadgets = new Gadgets(this.layout.gadgets, this.effects, text => this.callbacks.onEasterEgg?.(text), this.visual.visualTheme, intensity => this.scene?.pulseRiftSurge(intensity)); this.gadgetsLayer.addChild(this.gadgets); this.gadgets.syncBattleState(this.state);
+    this.gadgets = new Gadgets(this.layout.gadgets, this.effects, text => this.callbacks.onEasterEgg?.(text), intensity => this.scene?.pulseRiftSurge(intensity)); this.gadgetsLayer.addChild(this.gadgets); this.gadgets.syncBattleState(this.state);
   }
   private clear(container: Container): void { for (const child of container.removeChildren()) child.destroy({ children: true }); }
   private renderState(animateUnits = false): void {
@@ -591,13 +640,14 @@ export class BoardApp {
     this.publishPreview(null); this.previewKey = undefined;
     this.resetUnitIdle();
     this.hovered = undefined; this.armed = undefined; this.dragged = undefined; this.aimBadge.visible = false; this.combatPreviewKey = undefined; this.validTargets = []; this.aim.clear(); this.hint.visible = false;
-    if (this.renderedTheme !== this.theme || this.renderedVisualTheme !== this.visual.visualTheme) {
+    if (this.renderedTheme !== this.theme) {
       this.clear(this.cardsLayer); this.clear(this.heroesLayer);
       this.units.clear(); this.unitTargets.clear(); this.heroes.clear(); this.hands = []; this.viewKeys.clear();
-      this.releaseAvatars(); this.renderedTheme = this.theme; this.renderedVisualTheme = this.visual.visualTheme;
+      this.releaseAvatars(); this.renderedTheme = this.theme;
     }
     // 配乐跟随已结算的战斗阶段，播放飞牌等中间帧时保持二阶段曲目。
     this.setBattleIntensity(stateIntensity(this.recoveryState ?? this.state));
+    this.syncAudioDynamics(false);
     this.gadgets?.syncBattleState(this.state);
     if (this.lastBoss !== this.encounterId) {
       this.lastBoss = this.encounterId; this.sound.setAmbience('battle');
@@ -617,7 +667,7 @@ export class BoardApp {
         const key = `unit:${unit.uid}`;
         const pos = positions[index] ?? slots[Math.min(index, slots.length - 1)];
         const canAttack = this.legal.some(a => a.type === 'ATTACK' && a.attackerUid === unit.uid);
-        const signature = `${this.visual.visualTheme}:${l.unitWidth}:${l.unitHeight}:${canAttack}:${JSON.stringify(unit)}`;
+        const signature = `${l.unitWidth}:${l.unitHeight}:${canAttack}:${JSON.stringify(unit)}`;
         let sprite = this.units.get(unit.uid);
         const prevPos = sprite ? { x: sprite.x, y: sprite.y } : undefined;
         if (!sprite || this.viewKeys.get(key) !== signature) {
@@ -653,15 +703,18 @@ export class BoardApp {
         ? (state.playerClassId ?? 'concurrency')
         : (encPresentation?.breakoutStyle ?? 'glitch');
       const compactHero = l.portrait || l.compactLandscape;
-      const signature = `${this.encounterId}:${l.heroRadius}:${compactHero}:${tier}:${own.hp}:${own.maxHp}:${own.armor}:${powerCost}:${phaseTwoThreshold}:${own.heroPowerCooldownLeft}:${state.playerClassId}:${state.enemyPhaseTwoTriggered}:${powerReady}`;
+      const playerHeroPresentation = side === 'player'
+        ? getHeroClassPresentation(theme, state.playerClassId ?? 'concurrency', getRulesVersion(state), state.playerLoadoutId)
+        : undefined;
+      const signature = `${this.encounterId}:${l.heroRadius}:${compactHero}:${tier}:${own.hp}:${own.maxHp}:${own.armor}:${powerCost}:${phaseTwoThreshold}:${own.heroPowerCooldownLeft}:${state.playerClassId}:${state.playerLoadoutId ?? ''}:${state.enemyPhaseTwoTriggered}:${powerReady}`;
       let hero = this.heroes.get(side);
       if (!hero || this.viewKeys.get(key) !== signature) {
         hero?.destroy({ children: true });
         hero = new HeroView(
           side, own,
-          side === 'player' ? { ...theme, hero: theme.heroClasses[state.playerClassId ?? 'concurrency'] } : theme,
+          playerHeroPresentation ? { ...theme, hero: playerHeroPresentation } : theme,
           l.heroRadius, side === 'enemy' && state.enemyPhaseTwoTriggered, powerReady, state.playerClassId,
-          side === 'enemy' ? phaseTwoThreshold : undefined, powerCost, this.visual.visualTheme,
+          side === 'enemy' ? phaseTwoThreshold : undefined, powerCost,
           { tier, breakoutStyle, compact: compactHero },
         );
         this.heroes.set(side, hero); this.heroesLayer.addChild(hero); this.viewKeys.set(key, signature);
@@ -675,19 +728,22 @@ export class BoardApp {
       hero.power.position.set(side === 'player' ? l.heroPower.x - position.x : l.heroRadius + 40, 0);
       retained.add(key);
     }
+    const rv = getRulesVersion(state);
     state.player.hand.forEach((card, i) => {
       const pose = l.hand[i]; if (!pose) return;
       const key = `hand:${card.uid}`, cost = getCardCost(state, 'player', card);
-      const def = getEffectiveCardDef(card.defId, card.upgraded);
+      const overdraftAmount = getCardOverdraftAmount(state, 'player', card);
+      const def = getEffectiveCardDef(card.defId, card.upgraded, rv, card.labMod);
       const canPlay = this.legal.some(a => a.type === 'PLAY_CARD' && a.cardUid === card.uid);
       // 仅在当前算力/规则允许出牌且条件已触发时点亮连击炽琥珀金外光，不可出牌绝不误亮。
       const comboActive = canPlay && !!(def.onPlayEffects?.some(e => e.type.startsWith('combo_')) && state.player.cardsPlayedThisTurn > 0 ||
         def.shieldIfSolo && state.player.board.length === 0 || def.costReductionPerAllyUnit && state.player.board.length > 0);
-      const signature = `${this.visual.visualTheme}:${card.defId}:${card.upgraded}:${l.handWidth}:${l.handHeight}:${cost}:${canPlay}:${comboActive}`;
+      const labSig = card.labMod ? (card.labMod.kind === 'keyword' ? card.labMod.keyword : 'c1') : '';
+      const signature = `${rv}:${card.defId}:${card.upgraded}:${labSig}:${overdraftAmount}:${l.handWidth}:${l.handHeight}:${cost}:${canPlay}:${comboActive}`;
       let sprite = oldHands.find(h => h.uid === card.uid)?.sprite;
       if (!sprite || this.viewKeys.get(key) !== signature) {
         sprite?.destroy({ children: true });
-        sprite = new CardSprite({ def: getEffectiveCardDef(card.defId, card.upgraded), upgraded: card.upgraded, theme, visualTheme: this.visual.visualTheme, art: this.art!, mode: 'hand', width: l.handWidth, height: l.handHeight, cost, canPlay, comboActive });
+        sprite = new CardSprite({ def, upgraded: card.upgraded, labMod: card.labMod, overdraftAmount, rulesVersion: rv, theme, art: this.art!, mode: 'hand', width: l.handWidth, height: l.handHeight, cost, canPlay, comboActive });
         this.viewKeys.set(key, signature);
       }
       sprite.setHovered(false);
@@ -700,8 +756,12 @@ export class BoardApp {
     for (const old of oldHands) if (!retained.has(`hand:${old.uid}`)) old.sprite.destroy({ children: true });
     retained.add('controls');
     for (const key of this.viewKeys.keys()) if (!retained.has(key)) this.viewKeys.delete(key);
-    const controlKey = JSON.stringify([state.player.hand.length, state.player.energy, state.player.maxEnergy, state.player.lockedEnergyThisTurn, state.phase, state.winner, state.activeSide, this.legal.some(a => a.type !== 'END_TURN'), l.controls]);
-    if (this.viewKeys.get('controls') !== controlKey) { this.clear(this.controls); this.drawControls(); this.viewKeys.set('controls', controlKey); }
+    const controlsSnap = computeControlsRenderSnapshot(state, l, this.legal);
+    if (this.viewKeys.get('controls') !== controlsSnap.cacheKey) {
+      this.clear(this.controls);
+      this.drawControls(controlsSnap);
+      this.viewKeys.set('controls', controlsSnap.cacheKey);
+    }
   }
   private drawPilesAndIntent(): void {
     this.clear(this.pilesLayer); this.clear(this.intentLayer);
@@ -732,7 +792,8 @@ export class BoardApp {
     this.intentLayer.addChild(g, text);
   }
   private makeUnitView(unit: BoardUnit, point: Point): CardSprite {
-    const sprite = new CardSprite({ def: getEffectiveCardDef(unit.defId, unit.upgraded), upgraded: unit.upgraded, theme: this.theme!, visualTheme: this.visual.visualTheme, art: this.art!, mode: 'board',
+    const rv = getRulesVersion(this.state);
+    const sprite = new CardSprite({ def: getEffectiveCardDef(unit.defId, unit.upgraded, rv, unit.labMod), upgraded: unit.upgraded, labMod: unit.labMod, rulesVersion: rv, theme: this.theme!, art: this.art!, mode: 'board',
       width: this.layout.unitWidth, height: this.layout.unitHeight, unit,
       canAttack: this.legal.some(a => a.type === 'ATTACK' && a.attackerUid === unit.uid) });
     sprite.position.copyFrom(point); this.cardsLayer.addChild(sprite); return sprite;
@@ -771,23 +832,34 @@ export class BoardApp {
     for (const texture of new Set(this.loaded.values())) texture.source.unload();
     this.loaded.clear(); this.loading.clear(); this.failed.clear();
   }
-  private drawControls(): void {
+  private drawControls(snap: ControlsRenderSnapshot): void {
     if (!this.state) return;
-    const c = this.layout.controls, own = this.state.player, ready = this.legal.some(a => a.type === 'END_TURN'), palette = this.palette;
-    const rim = ready ? palette.controlsBtnRim : palette.trackStroke;
+    const c = this.layout.controls, own = this.state.player, ready = snap.ready, palette = this.palette;
+    const endBtn = snap.endButton;
+    // 同步当前实际绘制在 Canvas 上的结束按钮文案与警示级别，供自动化验收直接核验。
+    if (this.app.canvas?.dataset) {
+      this.app.canvas.dataset.endTurnLabel = endBtn.label;
+      this.app.canvas.dataset.endTurnTone = endBtn.tone;
+    }
+    const meltdownDanger = endBtn.tone === 'danger';
+    const meltdownWarn = endBtn.tone === 'warn';
+    const endVictory = endBtn.tone === 'victory';
+    const rim = meltdownDanger ? palette.riftAlert : endVictory ? palette.riftCyan : meltdownWarn ? palette.atkBorder : ready ? palette.controlsBtnRim : palette.trackStroke;
+    const btnFill = meltdownDanger ? 0x3b1220 : endVictory ? 0x10363c : meltdownWarn ? 0x2e2310 : ready ? palette.controlsBtnReady : palette.rarity.common.dark;
     const g = new Graphics().roundRect(c.x, c.y + 3, c.width, c.height, 10).fill(palette.boardFallback)
       .roundRect(c.x, c.y, c.width, c.height, 10).fill({ color: palette.controlsBg, alpha: .96 })
-      .stroke({ color: palette.controlsBorder, width: 1.5 })
+      .stroke({ color: meltdownDanger ? palette.riftAlert : endVictory ? palette.riftCyan : palette.controlsBorder, width: 1.5 })
       .roundRect(c.x + 3, c.y + 4, c.width - 6, 37, 8).fill(palette.boardFallback);
     g.poly([c.x + 9, c.y + 5, c.x + c.width - 9, c.y + 5, c.x + c.width - 4, c.y + 11,
       c.x + c.width - 4, c.y + 32, c.x + c.width - 10, c.y + 38, c.x + 9, c.y + 38, c.x + 4, c.y + 32, c.x + 4, c.y + 11])
-      .fill(ready ? palette.controlsBtnReady : palette.rarity.common.dark).stroke({ color: rim, width: 1.4 });
+      .fill(btnFill).stroke({ color: rim, width: 1.4 });
     g.poly([c.x + 6, c.y + 11, c.x + 11, c.y + 6, c.x + c.width - 10, c.y + 6, c.x + c.width - 5, c.y + 11,
       c.x + c.width - 5, c.y + 18, c.x + 6, c.y + 24]).fill({ color: rim, alpha: .12 });
     g.moveTo(c.x + 10, c.y + 36).lineTo(c.x + c.width - 10, c.y + 36).stroke({ color: palette.boardFallback, width: 2, alpha: .6 });
     g.moveTo(c.x + 12, c.y + 7).lineTo(c.x + c.width - 12, c.y + 7).stroke({ color: ready ? palette.controlsText : rim, alpha: .75, width: 1 });
-    const text = label(this.state.phase === 'ended' ? this.state.winner === 'player' ? '战斗胜利' : '战斗结束' : ready ? '结束回合' : '敌方行动', 13, ready ? palette.controlsText : 0x8296b5);
+    const text = label(endBtn.label, endBtn.tone !== 'normal' ? 12 : 13, meltdownDanger ? 0xffd2dc : endVictory ? 0xb5fff9 : ready ? palette.controlsText : 0x8296b5);
     text.anchor.set(.5); text.position.set(c.x + c.width / 2, c.y + 22);
+    if (text.width > c.width - 16) text.scale.set((c.width - 16) / text.width);
     const tray = this.energyTray = computeEnergyTrayGeometry(c);
     const total = label(own.energy + '/' + own.maxEnergy, tray.number.size, palette.costRim);
     total.style.fontFamily = 'monospace';
@@ -802,8 +874,9 @@ export class BoardApp {
       this.controls.addChild(warning);
     }
     const r = tray.radius;
+    const lockedCount = getLockedEnergyThisTurn(this.state, 'player');
     for (const [i, { x, y }] of tray.crystals.entries()) {
-      const locked = i >= own.maxEnergy - own.lockedEnergyThisTurn && i < own.maxEnergy;
+      const locked = i >= own.maxEnergy - lockedCount && i < own.maxEnergy;
       const active = i < own.energy, tint = locked ? palette.rarity.epic.light : active ? palette.costRim : palette.trackStroke;
       g.poly(polygon(x, y, r, 6)).fill(locked ? palette.rarity.epic.metal : active ? palette.costMid : palette.slotFill).stroke({ color: tint, width: 1.2 });
       g.poly([x, y - r + 1, x + r * .65, y - r * .3, x, y + 1, x - r * .65, y - r * .3]).fill({ color: active ? palette.costFacetLight : tint, alpha: .55 });
@@ -811,7 +884,7 @@ export class BoardApp {
       if (locked) g.moveTo(x - 2, y - r + 2).lineTo(x + 2, y - 1).lineTo(x - 2, y + 2).lineTo(x + 1, y + r - 1).stroke({ color: palette.hpText, width: 1 });
     }
     this.controlsGlow = new Graphics().roundRect(c.x + 2, c.y + 3, c.width - 4, 37, 8).stroke({ color: palette.controlsBtnRim, width: 3 });
-    this.controlsGlow.visible = ready && !this.legal.some(a => a.type !== 'END_TURN');
+    this.controlsGlow.visible = ready && !snap.hasOtherAction;
     this.crystalPreview = new Graphics();
     this.controls.addChild(g, this.controlsGlow, text, total, this.crystalPreview);
     this.previewEnergy();
@@ -827,6 +900,23 @@ export class BoardApp {
       const { x, y } = tray.crystals[i];
       g.poly(polygon(x, y, tray.radius, 6)).fill(this.palette.costRim).stroke({ color: 0xffffff, width: 1.5 });
     }
+    this.emitLoadPreview(hit);
+  }
+  private emitLoadPreview(hit?: Hit) {
+    const state = this.state;
+    if (!state || !hasSystemLoad(state) || !state.load || state.phase !== 'playing' || state.activeSide !== 'player') {
+      this.callbacks.onLoadPreview?.(null);
+      return;
+    }
+    if (hit?.kind === 'power' && hit.side === 'player' && this.playerPowerInfo().usable) {
+      this.callbacks.onLoadPreview?.(previewHandOrPowerLoad(state, this.legal, { kind: 'power' }));
+      return;
+    }
+    if (hit?.kind === 'hand' && hit.draggable) {
+      this.callbacks.onLoadPreview?.(previewHandOrPowerLoad(state, this.legal, { kind: 'hand', cardUid: hit.uid }));
+      return;
+    }
+    this.callbacks.onLoadPreview?.(null);
   }
   private pointerPoint(event: MouseEvent): Point {
     const rect = this.app.canvas.getBoundingClientRect();
@@ -958,7 +1048,10 @@ export class BoardApp {
     const bounds = this.app.canvas.getBoundingClientRect();
     if (pos) {
       if (mode.pinned && hit.kind === 'unit' && !this.armed) this.sound.haptic('light');
-      const def = CARDS_BY_ID[hit.defId];
+      const rv = getRulesVersion(this.state);
+      const labMod = card?.labMod ?? unit?.labMod;
+      const overdraftAmount = card && this.state ? getCardOverdraftAmount(this.state, 'player', card) : 0;
+      const def = getEffectiveCardDef(hit.defId, !!(card?.upgraded ?? unit?.upgraded), rv, labMod);
       const playableHand = hit.kind === 'hand' && this.legal.some(a => a.type === 'PLAY_CARD' && a.cardUid === hit.uid);
       const canTargetCast = playableHand && def.targetSpec !== 'none' && !!this.state
         && getValidTargets(this.state, { type: 'PLAY_CARD', cardUid: hit.uid }).length > 0 && !this.armed;
@@ -973,8 +1066,10 @@ export class BoardApp {
         ? ('target' in candidate && candidate.target ? '命中首领' : '打出该牌') + '将转阶段 · ' + outcome.phase : undefined;
       this.publishPreview({ ...mode, kind: 'card', phaseHint, source: hit.kind, aiming: !!this.armed, unitWidth: this.layout.unitWidth * this.layout.scale,
         ...(hit.kind === 'hand' ? { cardUid: hit.uid, canTargetCast } : {}),
+        ...(labMod ? { labMod } : {}),
+        ...(overdraftAmount > 0 ? { overdraftAmount } : {}),
         safeTop: this.safeInsets.top, safeBottom: this.safeInsets.bottom, defId: hit.defId, upgraded: !!(card?.upgraded ?? unit?.upgraded),
-        cost: card && this.state ? getCardCost(this.state, 'player', card) : getEffectiveCardDef(hit.defId, unit?.upgraded).cost,
+        cost: card && this.state ? getCardCost(this.state, 'player', card) : getEffectiveCardDef(hit.defId, unit?.upgraded, rv, labMod).cost,
         ...(unit ? { unit: structuredClone(unit) } : {}), x: bounds.left + pos.x * this.layout.scale, y: bounds.top + pos.y * this.layout.scale }, tk);
     }
   }
@@ -1072,6 +1167,9 @@ export class BoardApp {
     if (!this.state || !this.legal.some(a => sameAction(action, a))) return;
     this.combatPreviewKey = key;
     const preview = this.planned = battlePreview(this.state, action);
+    if (preview.loadPreview !== undefined) {
+      this.callbacks.onLoadPreview?.(preview.loadPreview);
+    }
     this.aimBadgeText.text = preview.text || '效果生效';
     this.aimBadgeText.scale.set(1);
     this.aimBadgeText.scale.set(Math.min(1, (this.layout.width - 44) / Math.max(1, this.aimBadgeText.width)));
@@ -1650,6 +1748,19 @@ export class BoardApp {
           fx.highlightCard(event.defId, cast ? { x: cast.x, y: cast.y } : this.layout.center, rarity === 'legendary');
         }
         fx.cardPitch = this.state?.[event.side].cardsPlayedThisTurn ?? 0;
+        const handCount = fx.cardPitch + 1;
+        if (event.side === 'player') {
+          if (handCount === 4) {
+            this.sound.play('comboChain', { comboIndex: 4 });
+            fx.relicPulse('四连加速 · 势能飙升');
+          } else if (handCount >= 5) {
+            this.sound.play('comboChain', { comboIndex: handCount });
+            fx.relicPulse(`连击爆发 ×${handCount}`);
+            if (this.visual.quality !== 'eco' && !this.reducedMotion?.matches) {
+              fx.wave(this.layout.center, palette.atkBorder, 104);
+            }
+          }
+        }
         this.gadgets?.pulseActivity(1, def.type === 'spell' ? palette.riftViolet : palette.riftCyan);
         // 史诗和传说有独立登场节奏，避免五费以上的通用重击覆盖轻震。
         if (def.type === 'spell' && def.cost >= 5 && rarity !== 'legendary' && rarity !== 'epic') fx.coreHighlight(this.layout.center);
@@ -1666,6 +1777,21 @@ export class BoardApp {
       case 'RELIC_TRIGGERED':
         fx.relicPulse(`${this.theme?.relics[event.relicId]?.name ?? event.relicId} · 触发`);
         if (event.relicId === 'relic_cheat_death') this.heroes.get('player')?.triggerSkillBreakout('resilience', true);
+        if (RELICS_BY_ID[event.relicId]?.tier === 'core' && this.coreRelicHighlightsThisBattle < 2) {
+          this.coreRelicHighlightsThisBattle += 1;
+          if (this.visual.quality !== 'eco' && !this.reducedMotion?.matches) {
+            const anchor = event.relicId === 'relic_hot_cold_migration' && this.state?.enemy.board.some(u => u.health > 0 && u.frozenTurns === 0)
+              ? { x: this.layout.center.x, y: this.layout.enemySlots[0].y }
+              : (event.relicId === 'relic_occ_amplifier' || event.relicId === 'relic_active_active_cluster') && this.state?.player.board.length
+                ? { x: this.layout.center.x, y: this.layout.playerSlots[0].y }
+                : event.relicId === 'relic_gc_collector'
+                  ? { x: this.layout.handZone.x + this.layout.handZone.width / 2, y: this.layout.handZone.y + this.layout.handZone.height / 2 }
+                  : this.layout.playerHero;
+            // 核心插件首二次触发使用 <= 300ms 轻反馈，避免遮挡战斗节奏。
+            fx.wave(anchor, palette.riftCyan, 74, false, false, true, 260);
+            fx.particles.emit(anchor, palette.costRim, 10, 'rise');
+          }
+        }
         this.callbacks.onRelicTriggered?.(event.relicId);
         break;
       case 'ENEMY_CARD_REMOVED': {
@@ -1696,7 +1822,7 @@ export class BoardApp {
         // 落地演出与实体使用同一 UID 的最终位置，插在首尾或中间都能正确对齐。
         const rarity = this.theme?.cards[event.unit.defId]?.rarity;
         if (rarity === 'legendary' || rarity === 'epic') fx.highlightCard(event.unit.defId, point, rarity === 'legendary');
-        const heavy = rarity !== 'epic' && getEffectiveCardDef(event.unit.defId, event.unit.upgraded).cost >= 5;
+        const heavy = rarity !== 'epic' && getEffectiveCardDef(event.unit.defId, event.unit.upgraded, getRulesVersion(this.state)).cost >= 5;
         fx.summon(point, event.unit.hasTaunt, view, heavy, rarity === 'legendary');
         break;
       }
@@ -1772,7 +1898,7 @@ export class BoardApp {
             else this.heroSkillQuote(line);
           }
         }
-        this.sound.play('playUnit');
+        this.sound.play('heroPower');
         fx.wave(event.side === 'player' ? this.layout.heroPower : this.layout.enemyHero, event.side === 'enemy' ? palette.riftAlert : palette.riftCyan, 84);
         break;
       }
@@ -1790,10 +1916,84 @@ export class BoardApp {
         fx.boss(this.layout.enemyHero, this.layout.center, this.layout.width, this.layout.height);
         break;
       }
-      case 'BATTLE_ENDED':
+      case 'LOAD_CHANGED': {
+        const tint = event.after >= 10 ? palette.riftAlert : event.after >= 6 ? palette.atkBorder : palette.riftCyan;
+        this.gadgets?.pulseActivity(event.after >= 10 ? 1.8 : 1, tint);
+        if (event.after >= 10 && event.before < 10) {
+          this.syncAudioDynamics(true, event.after);
+        } else if (event.before >= 10 && event.after < 10 && event.reason !== 'meltdown_reset') {
+          this.sound.play('loadRelease');
+          fx.relicPulse('满载泄压 · 安全降载');
+          if (this.visual.quality !== 'eco' && !this.reducedMotion?.matches) {
+            fx.wave(this.layout.playerHero, palette.riftCyan, 92);
+          }
+          this.syncAudioDynamics(false, event.after);
+        } else if ((event.before < 6) !== (event.after < 6)) {
+          this.syncAudioDynamics(false, event.after);
+        }
+        break;
+      }
+      case 'BOSS_VARIANT_TRIGGERED': {
+        const badge = BOSS_VARIANTS_BY_ID[event.variantId]?.badge ?? event.variantId;
+        fx.relicPulse(badge);
+        this.sound.play('gadgetZap');
+        if (this.visual.quality !== 'eco' && !this.reducedMotion?.matches) {
+          fx.wave(this.layout.enemyHero, palette.riftAlert, 86);
+        }
+        break;
+      }
+      case 'LOAD_CLASS_TRIGGERED': {
+        const traitName = this.theme?.heroClasses[event.classId]?.loadTrait.name ?? '高负载特性';
+        fx.relicPulse(`${traitName} · 高负载触发`);
+        this.sound.play('gadgetZap');
+        this.heroes.get('player')?.triggerSkillBreakout(event.classId);
+        break;
+      }
+      case 'LOAD_TRIPPED': {
+        fx.shake(6);
+        fx.relicPulse(`系统满载 · 熔断 −${event.damage}`);
+        this.sound.play('heroHit');
+        break;
+      }
+      case 'TRANSACTION_RESOLVED': {
+        fx.relicPulse(event.outcome === 'commit' ? 'TCC 事务确认 · 全队强化' : 'TCC 事务取消 · 护甲 +3');
+        break;
+      }
+      case 'UNIT_STATE_CHANGED': {
+        const pos = this.units.get(event.unitUid)?.position;
+        if (event.to === 'ready') {
+          if (pos) fx.wave(pos, palette.riftCyan, 58);
+          fx.relicPulse('状态机 · 进入就绪并获盾');
+          this.sound.play('armorGain');
+        } else if (event.to === 'completed') {
+          if (pos) fx.wave(pos, palette.atkBorder, 72);
+          fx.relicPulse('状态机 · 完成降载 −3');
+          this.sound.play('triad');
+        }
+        break;
+      }
+      case 'BATTLE_ENDED': {
         this.pendingReply = undefined;
-        if (event.winner === 'player') this.heroes.get('player')?.triggerSkillBreakout(this.state?.playerClassId ?? 'concurrency', true);
-        this.gadgets?.pulseActivity(2, palette.riftAlert); fx.finisher(event.winner === 'player' ? this.layout.enemyHero : this.layout.playerHero, event.winner === 'player'); this.sound.play(event.winner === 'player' ? 'victory' : 'defeat'); void fx.banner(event.winner === 'player' ? '战斗胜利' : '战斗结束', this.layout.center, Math.min(400, this.layout.width - 24), event.winner !== 'player'); break;
+        this.sound.clearBattleDynamics();
+        const isPlayerWin = event.winner === 'player';
+        const isComeback = isPlayerWin && !!(
+          this.state?.liveStats?.dippedBelowQuarterHp
+          || (this.state && this.state.player.hp <= Math.floor(this.state.player.maxHp * 0.25))
+        );
+        if (isPlayerWin) {
+          this.heroes.get('player')?.triggerSkillBreakout(this.state?.playerClassId ?? 'concurrency', true);
+          this.sound.play('lethalFinish');
+          if (isComeback) {
+            this.sound.play('comebackTriumph');
+            fx.relicPulse('低血逆转 · 绝地清零');
+          }
+        }
+        this.gadgets?.pulseActivity(2, palette.riftAlert);
+        fx.finisher(isPlayerWin ? this.layout.enemyHero : this.layout.playerHero, isPlayerWin);
+        this.sound.play(isPlayerWin ? 'victory' : 'defeat');
+        void fx.banner(isPlayerWin ? '战斗胜利' : '战斗结束', this.layout.center, Math.min(400, this.layout.width - 24), !isPlayerWin);
+        break;
+      }
     }
     if (apply) applyViewEvent(this.state!, event);
   }
@@ -1841,6 +2041,18 @@ export class BoardApp {
       case 'TURN_START': this.callbacks.onCombatLog?.({ side: event.side, text: `第 ${event.turn} 回合` }); break;
       case 'FATIGUE_DAMAGE': this.callbacks.onCombatLog?.({ side: event.side, text: `牌库耗尽受到 ${event.amount} 点疲劳伤害` }); break;
       case 'ENEMY_CARD_REMOVED': this.callbacks.onCombatLog?.({ side: 'player', defId: event.defId, text: `先手优势：敌方 ${name(event.defId)} 已被移除` }); break;
+      case 'LOAD_CLASS_TRIGGERED': this.callbacks.onCombatLog?.({ side: 'player', text: `高负载触发：${this.theme?.heroClasses[event.classId]?.loadTrait.name ?? '高负载特性'}` }); break;
+      case 'LOAD_TRIPPED': this.callbacks.onCombatLog?.({ side: 'player', text: `系统满载熔断：承受 ${event.damage} 点伤害，负载重置为 ${event.loadAfter}` }); break;
+      case 'TRANSACTION_RESOLVED': this.callbacks.onCombatLog?.({ side: 'player', defId: 'spell_tcc_combo_5', text: event.outcome === 'commit' ? 'TCC 事务确认：全体友方获得强化' : 'TCC 事务取消：转为获得 3 点护甲' }); break;
+      case 'UNIT_STATE_CHANGED': this.callbacks.onCombatLog?.({ side: 'player', defId: event.defId, text: event.to === 'ready' ? '状态机引擎进入就绪并获得护盾' : '状态机引擎进入完成状态并降载 3 点' }); break;
+      case 'CARD_GENERATED': this.callbacks.onCombatLog?.({ side: event.side, defId: event.defId, text: event.failed === 'hand_full' ? `手牌已满，未能回收复制 ${name(event.defId)}` : `核心插件回收复制 0 费 ${name(event.defId)} 至手牌` }); break;
+      case 'SPELL_REPLAYED': this.callbacks.onCombatLog?.({ side: event.side, defId: event.defId, text: `事件溯源重放 ${name(event.defId)}` }); break;
+      case 'OVERDRAFT_USED': this.callbacks.onCombatLog?.({ side: event.side, text: `过载调度器透支 ${event.amount} 算力（下回合锁定 ${event.amount} 算力，负载 +${event.extraLoad}）` }); break;
+      case 'BOSS_VARIANT_TRIGGERED': {
+        const badge = BOSS_VARIANTS_BY_ID[event.variantId]?.badge ?? event.variantId;
+        this.callbacks.onCombatLog?.({ side: 'enemy', text: `首领变体触发：${badge}` });
+        break;
+      }
       case 'BATTLE_ENDED': this.callbacks.onCombatLog?.({ side: event.winner, text: '获得战斗胜利' }); break;
     }
   }
@@ -1857,6 +2069,7 @@ export class BoardApp {
   destroy(): void {
     if (this.disposed) return;
     this.synced = false;
+    this.sound.clearBattleDynamics();
     this.cancelBanter();
     this.publishPreview(null);
     this.disposed = true; this.revision++;

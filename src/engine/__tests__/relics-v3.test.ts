@@ -11,7 +11,7 @@ describe('four additional relics', () => {
   it.each([
     ['relic_cdc_sync_heal', 'turn_start'], ['relic_ab_experiment_discount', 'battle_start'],
     ['relic_dynamic_pacing_atk', 'turn_start'], ['relic_bff_hydration_shield', 'battle_start'],
-  ])('registers %s for %s', (id, trigger) => expect(RELICS_BY_ID[id]).toEqual({ id, trigger }));
+  ])('registers %s for %s', (id, trigger) => expect(RELICS_BY_ID[id]).toMatchObject({ id, trigger, tier: 'normal' }));
   it('heals at the first and every player turn start, capped at maximum', () => {
     const id = 'relic_cdc_sync_heal'; const first = createBattle(ENCOUNTERS[0], { relicIds: [id], playerHp: 29 });
     expect(first.state.player.hp).toBe(30); expect(first.events).toContainEqual({ type: 'RELIC_TRIGGERED', relicId: id });

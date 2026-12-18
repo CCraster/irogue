@@ -1,6 +1,7 @@
 import { createV4RunMap } from '../engine/legacy';
 import {
   ALL_KEYWORDS,
+  BOSS_VARIANTS,
   CAMPAIGNS,
   CARDS_BY_ID,
   ENCOUNTERS,
@@ -12,6 +13,12 @@ import {
   chooseMapNode,
   createNewRun,
   getEffectiveCardDef,
+  getEventDef,
+  getReleaseDrillTempChoices,
+  getRulesVersion,
+  hasSystemLoad,
+  leaveLab,
+  leaveMarket,
   pickRewardRelic,
   resolveBattleOutcome,
   resolveEventChoice,
@@ -31,9 +38,8 @@ import {
 import { DEBUG_FX_KINDS, type DebugFxKind } from '../renderer/debugFx';
 import voiceManifest from '../renderer/voice-manifest.json';
 import type { ThemePack } from '../themes/types';
-import { VISUAL_THEMES, type VisualThemeId } from '../themeTokens';
 
-export type DebugScene = 'home' | 'map' | 'battle1' | 'battle4' | 'battle6' | 'battle8' | 'camp' | 'event' | 'reward' | 'victory';
+export type DebugScene = 'home' | 'map' | 'battle1' | 'battle4' | 'battle6' | 'battle8' | 'camp' | 'event' | 'market' | 'lab' | 'reward' | 'victory';
 export interface DebugSceneState { run: RunState | null; battle?: BattleState; screen: 'home' | 'run' }
 export interface DebugContextOptions {
   classId?: HeroClassId;
@@ -90,7 +96,6 @@ export const DEBUG_FX_LABELS: Readonly<Record<DebugFxKind, string>> = {
   gadgetScope: '示波器彩蛋',
 };
 
-export const DEBUG_VISUAL_THEME_IDS = Object.keys(VISUAL_THEMES) as VisualThemeId[];
 // Debug 模块按需加载。分组只建立一次，定时刷新的音频面板只渲染当前角色的选项。
 const cueTitles: Record<string, string> = {
   intro: '登场', select: '出征', skill: '技能', lowHp: '残血', heavyHit: '重击', phase2: '二阶段',
@@ -162,10 +167,23 @@ function advanceRunToNode(runInput: RunState, targetId: string): RunState {
       }
     } else if (run.status === 'camp') {
       run = applyCampHeal(run);
+    } else if (run.status === 'market') {
+      run = leaveMarket(run);
+    } else if (run.status === 'lab') {
+      run = leaveLab(run);
     } else if (run.status === 'event') {
       const eventId = run.map.nodes.find(n => n.id === id)!.eventId!;
-      const safe = EVENTS_BY_ID[eventId].options.findIndex(o => o.effects.every(e => e.type !== 'lose_hp' && e.type !== 'remove_card'));
-      run = resolveEventChoice(run, safe < 0 ? 0 : safe);
+      const def = getEventDef(eventId, getRulesVersion(run));
+      const safe = def.options.findIndex(o => o.effects.every(e =>
+        e.type !== 'lose_hp' && e.type !== 'remove_card' && e.type !== 'remove_chosen_card' &&
+        e.type !== 'spend_budget' && e.type !== 'upgrade_chosen_card' && e.type !== 'choose_temp_upgraded_card' &&
+        !(e.type === 'add_timed_effect' && e.requiresTargetCard)));
+      if (safe >= 0) {
+        run = resolveEventChoice(run, safe);
+      } else {
+        const tempChoice = getReleaseDrillTempChoices(run, id)[0];
+        run = resolveEventChoice(run, 0, run.deck[0]?.uid, tempChoice);
+      }
     }
   }
   return run;
@@ -245,12 +263,21 @@ export function createDebugScene(scene: DebugScene, options: DebugContextOptions
   });
   const targetNode = scene === 'camp'
     ? run.map.nodes.find(n => n.type === 'camp')!
-    : scene === 'event'
-      ? run.map.nodes.find(n => n.type === 'event' && n.eventId && EVENTS_BY_ID[n.eventId].kind !== 'diagnostic')!
-      : scene === 'victory'
-        ? run.map.nodes.find(n => n.type === 'boss')!
-        : run.map.nodes.find(n => n.id === run.map.startNodeId)!;
+    : scene === 'market'
+      ? run.map.nodes.find(n => n.type === 'market')!
+      : scene === 'lab'
+        ? run.map.nodes.find(n => n.type === 'lab')!
+        : scene === 'event'
+          ? run.map.nodes.find(n => n.type === 'event' && n.eventId && EVENTS_BY_ID[n.eventId].kind !== 'diagnostic')!
+          : scene === 'victory'
+            ? run.map.nodes.find(n => n.type === 'boss')!
+            : run.map.nodes.find(n => n.id === run.map.startNodeId)!;
   run = advanceRunToNode(run, targetNode.id);
+  if (scene === 'market' || scene === 'lab') {
+    run.budget = Math.max(run.budget ?? 0, 16);
+    if (run.marketState) run.marketState.entryBudget = run.budget;
+    return { run, screen: 'run' };
+  }
   if (scene === 'camp' || scene === 'event') return { run, screen: 'run' };
   const started = startCurrentBattle(run);
   return {
@@ -288,7 +315,7 @@ function makeDebugUnit(
   owner: Side,
   overrides: Partial<BoardUnit> = {},
 ): BoardUnit {
-  const def = getEffectiveCardDef(defId, overrides.upgraded);
+  const def = getEffectiveCardDef(defId, overrides.upgraded, getRulesVersion(battle));
   const attack = overrides.attack ?? def.attack ?? 2;
   const health = overrides.health ?? def.health ?? 3;
   const maxHealth = overrides.maxHealth ?? Math.max(health, def.health ?? health);
@@ -303,6 +330,7 @@ function makeDebugUnit(
     health,
     maxHealth,
     ...(def.passiveTrigger && { passiveTrigger: def.passiveTrigger }),
+    ...(def.fsmEngine && hasSystemLoad(battle) ? { fsmState: overrides.fsmState ?? 'idle' } : {}),
     keywords: [...def.keywords],
     hasShield: overrides.hasShield ?? def.keywords.includes('shield'),
     hasTaunt: overrides.hasTaunt ?? def.keywords.includes('taunt'),
@@ -511,6 +539,144 @@ export const DEBUG_BATTLE_PRESETS: readonly DebugBattlePreset[] = [
         makeDebugUnit(battle, 'unit_rush_draw_2_2_1', 'player', { hasRush: true, attacksRemaining: 1 }),
       ];
       return state;
+    },
+  },
+  {
+    id: 'load_rework_lab',
+    label: '系统负载：高载与四卡演示',
+    description: '负载 6/10、已就绪状态机、同攻/增益双目标 CAS、幂等印记与 TCC 三重奏可复现场景',
+    coveredKeywords: ['shield', 'freeze'],
+    coveredStates: ['buffedAttack'],
+    build(options = {}) {
+      const state = createDebugEncounter('enc_4_avalanche', options);
+      const battle = state.battle!;
+      battle.turn = 5;
+      battle.player.energy = 10;
+      battle.player.maxEnergy = 10;
+      battle.player.cardsPlayedThisTurn = 1;
+      battle.player.cardsPlayedThisBattle = Math.max(battle.player.cardsPlayedThisBattle, 4);
+      battle.player.heroPowerUsedThisTurn = false;
+      battle.player.heroPowerCooldownLeft = 0;
+      if (battle.load) {
+        battle.load.value = 6;
+        battle.load.classBonusUsed = false;
+        battle.load.playedDefIds = ['unit_rush_1_1'];
+        battle.load.idempotentActive = false;
+        battle.load.pendingTransactions = [];
+      }
+      battle.player.hand = [
+        makeDebugHandCard(battle, 'spell_idempotent_3', true),
+        makeDebugHandCard(battle, 'spell_tcc_combo_5'),
+        makeDebugHandCard(battle, 'spell_cas_buff_1'),
+        makeDebugHandCard(battle, 'spell_cas_buff_1', true),
+        makeDebugHandCard(battle, 'unit_fsm_dispatcher_5_4_5'),
+        makeDebugHandCard(battle, 'unit_rush_1_1'),
+      ];
+      battle.player.board = [
+        makeDebugUnit(battle, 'unit_van_2_3', 'player', { attacksRemaining: 1 }),
+        makeDebugUnit(battle, 'unit_van_2_3', 'player', { attack: 4, attacksRemaining: 1 }),
+        makeDebugUnit(battle, 'unit_fsm_dispatcher_5_4_5', 'player', { fsmState: 'ready', hasShield: true, attacksRemaining: 1 }),
+      ];
+      battle.enemy.board = [
+        makeDebugUnit(battle, 'enemy_full_scan_2_1_4', 'enemy', { hasTaunt: true, frozenTurns: 1, attacksRemaining: 0 }),
+        makeDebugUnit(battle, 'enemy_mem_leak_3_2_4', 'enemy'),
+      ];
+      return state;
+    },
+  },
+  {
+    id: 'load_meltdown_10',
+    label: '系统负载：满载 10 熔断预警',
+    description: '负载 10/10 满载态、待确认 TCC 事务与护甲抵扣熔断预览验证',
+    coveredKeywords: ['shield'],
+    coveredStates: ['lowHp'],
+    build(options = {}) {
+      const state = createDebugEncounter('enc_5_spike', options);
+      const battle = state.battle!;
+      battle.turn = 6;
+      battle.player.hp = 6;
+      battle.player.armor = 1;
+      battle.player.energy = 6;
+      battle.player.maxEnergy = 8;
+      battle.player.cardsPlayedThisTurn = 2;
+      battle.player.cardsPlayedThisBattle = Math.max(battle.player.cardsPlayedThisBattle, 6);
+      battle.player.spellsPlayedThisTurn = 1;
+      battle.player.discardPile = [{ uid: `entity_${battle.nextUid++}`, defId: 'spell_tcc_combo_5', ...(getRulesVersion(battle) >= 2 ? { playedTurn: 6 } : {}) }];
+      battle.player.heroPowerUsedThisTurn = false;
+      battle.player.heroPowerCooldownLeft = 0;
+      if (battle.load) {
+        battle.load.value = 10;
+        battle.load.classBonusUsed = false;
+        battle.load.playedDefIds = ['spell_tcc_combo_5'];
+        battle.load.pendingTransactions = [{ upgraded: false }];
+      }
+      battle.player.hand = [
+        makeDebugHandCard(battle, 'spell_cas_buff_1', true),
+        makeDebugHandCard(battle, 'spell_idempotent_3', true),
+        makeDebugHandCard(battle, 'unit_rush_1_1'),
+      ];
+      battle.player.board = [
+        makeDebugUnit(battle, 'unit_van_2_3', 'player', { attack: 4, attacksRemaining: 1 }),
+        makeDebugUnit(battle, 'unit_shield_2_2', 'player', { hasShield: true, attacksRemaining: 1 }),
+      ];
+      battle.enemy.board = [
+        makeDebugUnit(battle, 'enemy_mem_leak_3_2_4', 'enemy'),
+      ];
+      return state;
+    },
+  },
+  {
+    id: 'wave2_variant_challenge',
+    label: 'Wave 2：配置二 · 首领变体 · 极限压测',
+    description: '并发回收配置 + 洪峰持续变体 + 极限压测（初始负载 5 / 熔断 5）全量高光复现场景',
+    coveredKeywords: ['onDeath', 'rush', 'shield'],
+    coveredStates: ['comboReady', 'bossPhaseTwo'],
+    build(options = {}) {
+      const base = createDebugEncounter('enc_5_spike', { ...options, phaseTwo: true });
+      const run = createNewRun(20261218, {
+        campaignId: 'campaign_incident',
+        classId: options.classId ?? 'concurrency',
+        loadoutId: options.classId === 'resilience'
+          ? 'resilience_counter'
+          : options.classId === 'ops'
+            ? 'ops_script'
+            : 'concurrency_recycle',
+        bossVariantId: BOSS_VARIANTS.find(v => v.encounterId === 'enc_5_spike')?.id,
+        challengeMode: 'extreme_load',
+        ascensionLevel: options.ascensionLevel ?? 0,
+        debug: true,
+      });
+      const bossNode = run.map.nodes.find(n => n.type === 'boss')!;
+      const reached = advanceRunToNode(run, bossNode.id);
+      const started = startCurrentBattle(reached);
+      const battle = started.state;
+      battle.mulliganDone = true;
+      battle.turn = 6;
+      battle.player.energy = 8;
+      battle.player.maxEnergy = 9;
+      battle.player.cardsPlayedThisTurn = 3;
+      battle.player.cardsPlayedThisBattle = Math.max(battle.player.cardsPlayedThisBattle, 8);
+      battle.enemy.hp = Math.max(1, Math.min(battle.enemy.hp, battle.enemyPhaseTwoHpThreshold ?? 18));
+      battle.enemyPhaseTwoTriggered = true;
+      if (battle.load) {
+        battle.load.value = 8;
+        battle.load.classBonusUsed = false;
+      }
+      battle.player.hand = [
+        makeDebugHandCard(battle, 'unit_race_detector_2_2_2'),
+        makeDebugHandCard(battle, 'unit_rush_1_1'),
+        makeDebugHandCard(battle, 'spell_dmg_1_2'),
+        makeDebugHandCard(battle, 'unit_rush_draw_2_2_1'),
+        makeDebugHandCard(battle, 'spell_cas_buff_1'),
+      ];
+      battle.player.board = [
+        makeDebugUnit(battle, 'unit_rush_draw_2_2_1', 'player', { attacksRemaining: 1 }),
+        makeDebugUnit(battle, 'unit_race_detector_2_2_2', 'player', { hasShield: true, attacksRemaining: 1 }),
+      ];
+      battle.enemy.board = base.battle?.enemy.board ?? [
+        makeDebugUnit(battle, 'enemy_mem_leak_3_2_4', 'enemy'),
+      ];
+      return { run: started.run, battle, screen: 'run' };
     },
   },
 ];

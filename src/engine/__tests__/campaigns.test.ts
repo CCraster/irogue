@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { CAMPAIGNS, type CampaignId } from '../campaigns';
 import { CARDS_BY_ID } from '../cards';
 import { createRunMap } from '../map';
-import { EVENTS_BY_ID } from '../events';
+import { EVENTS_BY_ID, getEventDef, getReleaseDrillTempChoices } from '../events';
+import { leaveLab, leaveMarket } from '../economy';
+import { RELICS_BY_ID } from '../relics';
+import { getRulesVersion } from '../rules';
 import { ENCOUNTERS_BY_ID } from '../encounters';
 import { createBattle, createSeededRng } from '../reducer';
 import { createV4RunMap } from '../legacy';
@@ -11,10 +14,26 @@ import type { RunState } from '../types';
 import { isBattleState } from '../snapshot';
 import { addUnit, fixture, play } from './helpers';
 const win = (run: RunState) => {
-  let next = resolveBattleOutcome(run, 'player', { playerHp: 24, turns: 6, cardsPlayed: 4, encounteredCardIds: [] });
+  const started = startCurrentBattle(run).run;
+  let next = resolveBattleOutcome(started, 'player', { playerHp: 24, turns: 6, cardsPlayed: 4, encounteredCardIds: [] });
   if (next.status === 'reward') { next = skipReward(next); if (next.rewardOffer) next = pickRewardRelic(next, next.rewardOffer.relicIds[0]); }
   return next;
 };
+function resolveAnyEvent(run: RunState): RunState {
+  const node = run.map.nodes.find(n => n.id === run.currentNodeId)!;
+  const def = getEventDef(node.eventId!, getRulesVersion(run));
+  const idx = Math.max(0, def.options.findIndex(o => o.isOptimalDiagnosis));
+  const opt = def.options[idx];
+  let selectedCardUid: string | undefined;
+  let selectedTempDefId: string | undefined;
+  for (const e of opt.effects) {
+    if (e.type === 'remove_chosen_card') selectedCardUid = run.deck.find(c => c.temporaryBattlesLeft === undefined)?.uid;
+    else if (e.type === 'upgrade_chosen_card') selectedCardUid = run.deck.find(c => !c.upgraded && c.temporaryBattlesLeft === undefined && (e.filter !== 'unit' || CARDS_BY_ID[c.defId].type === 'unit'))?.uid;
+    else if (e.type === 'add_timed_effect' && e.requiresTargetCard) selectedCardUid = run.deck[0]?.uid;
+    else if (e.type === 'choose_temp_upgraded_card') selectedTempDefId = getReleaseDrillTempChoices(run, node.id)[0];
+  }
+  return resolveEventChoice(run, idx, selectedCardUid, selectedTempDefId);
+}
 function enterDiagnostic(campaignId: CampaignId, eventId: string) {
   let run = createNewRun(7, { campaignId, debug: true });
   const target = run.map.nodes.find(n => n.eventId === eventId)!;
@@ -27,7 +46,9 @@ function enterDiagnostic(campaignId: CampaignId, eventId: string) {
     if (id === target.id) return run;
     if (run.status === 'in_battle') run = win(run);
     else if (run.status === 'camp') run = applyCampHeal(run);
-    else if (run.status === 'event') run = resolveEventChoice(run, 0);
+    else if (run.status === 'market') run = leaveMarket(run);
+    else if (run.status === 'lab') run = leaveLab(run);
+    else if (run.status === 'event') run = resolveAnyEvent(run);
   }
   throw new Error('Unreachable diagnostic');
 }
@@ -99,7 +120,9 @@ describe('campaign contract', () => {
         const node = run.map.nodes.find(n => ids.includes(n.id) && n.encounterId) ?? run.map.nodes.find(n => n.id === ids[0])!;
         run = chooseMapNode(run, node.id);
         if (run.status === 'camp') run = applyCampHeal(run);
-        else if (run.status === 'event') run = resolveEventChoice(run, 0);
+        else if (run.status === 'market') run = leaveMarket(run);
+        else if (run.status === 'lab') run = leaveLab(run);
+        else if (run.status === 'event') run = resolveAnyEvent(run);
       }
       const snapshot = structuredClone(run), modifiers = run.nextBattleModifiers ?? [], result = startCurrentBattle(run);
       expect(run).toEqual(snapshot); expect(result.run.nextBattleModifiers).toBeUndefined(); expect(isRunState(result.run)).toBe(true);
@@ -122,7 +145,7 @@ describe('campaign contract', () => {
     expect(isRunState({ ...input, nextBattleModifiers: [{ kind: 'weaken_enemy_hp', amount: 999, sourceEventId: eventId }] })).toBe(false);
   });
   it.each([5, 6] as const)('restores map v%i rewards and never stacks normal bonuses on an elite deck', version => {
-    let run = createNewRun(41, { campaignId: 'campaign_abyss', debug: true });
+    let run = createNewRun(41, { campaignId: 'campaign_abyss', debug: true, rulesVersion: 1 });
     run.map = createRunMap(run.seed, run.campaignId, version);
     const entered = chooseMapNode(run, run.map.startNodeId);
     const pending = resolveBattleOutcome(entered, 'player', { playerHp: 24, turns: 6, cardsPlayed: 4, encounteredCardIds: [] });
@@ -143,7 +166,7 @@ describe('campaign contract', () => {
     expect(isRunState(forged)).toBe(false);
   });
   it('migrates the shipped v0.4 map and pending rewards under the new key', () => {
-    const fresh = createNewRun(1); fresh.map = createV4RunMap(1);
+    const fresh = createNewRun(1, { rulesVersion: 0 }); fresh.map = createV4RunMap(1);
     const entered = chooseMapNode(fresh, fresh.map.startNodeId);
     const rewarded = resolveBattleOutcome(entered, 'player', { playerHp: 20, turns: 8, cardsPlayed: 4, encounteredCardIds: [] });
     const raw = JSON.parse(JSON.stringify(rewarded)); delete raw.campaignId; delete raw.map.campaignId; delete raw.map.layoutVersion;
@@ -214,25 +237,23 @@ it.each(CAMPAIGNS.flatMap(c => Array.from({ length: 6 }, (_, level) => ({ campai
       const started = startCurrentBattle(run); run = started.run;
       expect(isBattleState(started.state)).toBe(true);
       const node = run.map.nodes.find(n => n.id === run.currentNodeId)!;
-      const campaign = CAMPAIGNS.find(c => c.id === campaignId)!;
       const reward = resolveBattleOutcome(run, 'player', { playerHp: 24, turns: 5, cardsPlayed: 2, encounteredCardIds: [] });
       if (reward.rewardOffer) {
-        const max = node.act === 1 ? 3 : node.act >= 3 || node.type === 'elite' ? 7 : 5;
-        const small = campaign.cardPoolIds.filter(id => CARDS_BY_ID[id].archetype !== 'starter' &&
-          CARDS_BY_ID[id].cost >= (node.act === 1 ? 1 : 2) && CARDS_BY_ID[id].cost <= max).length < 10;
+        const max = node.type === 'elite' || node.layer >= 7 ? 7 : node.layer >= 4 ? 5 : 3;
         for (const id of reward.rewardOffer.cardPacks.flatMap(p => p.cardIds)) {
           expect(CARDS_BY_ID[id].archetype).not.toBe('starter');
-          expect(campaign.cardPoolIds.includes(id) || small && CARDS_BY_ID[id].cost <= Math.max(max, 4) ||
-            node.act >= 3 && CARDS_BY_ID[id].cost >= 6).toBe(true);
+          expect(CARDS_BY_ID[id].cost).toBeLessThanOrEqual(max);
         }
-        expect(reward.rewardOffer.relicIds.every(id => campaign.relicPoolIds.includes(id))).toBe(true);
+        expect(reward.rewardOffer.relicIds.every(id => !!RELICS_BY_ID[id] && !RELICS_BY_ID[id].starterClass)).toBe(true);
       }
       if (node.type === 'boss') expect(started.state.enemyPhaseTwoHpThreshold ?? ENCOUNTERS_BY_ID[started.state.encounterId].phaseTwoHpThreshold).toBe(Math.ceil(started.state.enemy.maxHp * (level === 5 ? 0.6 : 0.5)));
-      run = win(run);
+      run = reward;
+      if (run.status === 'reward') { run = skipReward(run); if (run.rewardOffer) run = pickRewardRelic(run, run.rewardOffer.relicIds[0]); }
     } else if (run.status === 'event') {
-      const e = EVENTS_BY_ID[run.map.nodes.find(n => n.id === run.currentNodeId)!.eventId!];
-      run = resolveEventChoice(run, Math.max(0, e.options.findIndex(o => o.isOptimalDiagnosis)));
+      run = resolveAnyEvent(run);
     } else if (run.status === 'camp') run = applyCampHeal(run);
+    else if (run.status === 'market') run = leaveMarket(run);
+    else if (run.status === 'lab') run = leaveLab(run);
     expect(isRunState(JSON.parse(JSON.stringify(run)))).toBe(true);
   }
   expect(run.status).toBe('victory'); expect(run.totalBattleTurns).toBeGreaterThan(0);

@@ -19,7 +19,7 @@ export interface LegacyDomainModalProps {
   onRedirect?: (url: string) => void;
 }
 
-/** 旧版 pages.dev 域名入口迁移提示弹窗，兼容钛金青铜与赛博青蓝两套视觉主题。 */
+/** 旧版 pages.dev 域名入口迁移提示弹窗。 */
 export function LegacyDomainModal({
   targetUrl = `${LEGACY_REDIRECT_TARGET}/`,
   seconds = LEGACY_REDIRECT_SECONDS,

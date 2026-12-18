@@ -1,9 +1,9 @@
-import { formatCard } from '../themes/formatCard';
+import { formatCard, getHeroClassPresentation } from '../themes/formatCard';
 import { useEffect, useState } from 'react';
 import type { SafeInsets } from '../renderer/Layout';
 import type { AnchoredCardPreview as HoverCardPreview } from '../renderer/BoardApp';
 import type { ThemePack } from '../themes/types';
-import { ENCOUNTERS_BY_ID, getEffectiveCardDef } from '../engine';
+import { BOSS_VARIANTS_BY_ID, CURRENT_RULES_VERSION, ENCOUNTERS_BY_ID, getEffectiveCardDef, hasSystemLoad, type BossVariantId, type LoadoutId, type RulesVersion } from '../engine';
 import type { EnemyIntent } from '../engine/ai';
 import { GameCard } from './GameCard';
 import { CardRulesText } from './CardRulesText';
@@ -19,8 +19,9 @@ function readViewport() {
     top: parseFloat(css?.paddingTop ?? '') || 0, bottom: parseFloat(css?.paddingBottom ?? '') || 0,
     left: parseFloat(css?.paddingLeft ?? '') || 0, right: parseFloat(css?.paddingRight ?? '') || 0 };
 }
-export function HoverCardOverlay({ preview, theme, safeInsets, enemyIntent, onInspect, onUseHeroPower, onArmTargetCard, onEnter, onLeave }: {
-  preview: HoverCardPreview | null; theme: ThemePack; safeInsets?: SafeInsets; enemyIntent?: EnemyIntent;
+export function HoverCardOverlay({ preview, theme, safeInsets, enemyIntent, rulesVersion = CURRENT_RULES_VERSION, loadoutId, bossVariantId, onInspect, onUseHeroPower, onArmTargetCard, onEnter, onLeave }: {
+  preview: HoverCardPreview | null; theme: ThemePack; safeInsets?: SafeInsets; enemyIntent?: EnemyIntent; rulesVersion?: RulesVersion;
+  loadoutId?: LoadoutId; bossVariantId?: BossVariantId;
   onInspect?: () => void; onClose?: () => void; onUseHeroPower?: () => void; onArmTargetCard?: (cardUid: string) => void; onEnter?: () => void; onLeave?: () => void;
 }) {
   const [viewport, setViewport] = useState(readViewport);
@@ -62,7 +63,7 @@ export function HoverCardOverlay({ preview, theme, safeInsets, enemyIntent, onIn
   const style = { left, top, width, maxHeight: bottomEdge - top };
 
   if (isPlayerSkill) {
-    const heroClass = theme.heroClasses[preview.classId] ?? theme.heroClasses.concurrency;
+    const heroClass = getHeroClassPresentation(theme, preview.classId, rulesVersion, loadoutId) ?? getHeroClassPresentation(theme, 'concurrency', rulesVersion);
     const isOrb = preview.source === 'power';
     const statusText = preview.usable
       ? `${preview.cost} 算力 · 技能就绪`
@@ -77,9 +78,13 @@ export function HoverCardOverlay({ preview, theme, safeInsets, enemyIntent, onIn
       </div>
       <div className="boss-skill-body">
         <div className="boss-skill-block player-skill-block">
-          <span className="boss-skill-kicker">英雄技能 · {heroClass.heroPowerName}</span>
-          <p>{preview.cost < 2 ? heroClass.heroPowerDesc.replace(/^2\s*算力[:：]\s*/, `当前 ${preview.cost} 算力（首用减免）：`) : heroClass.heroPowerDesc}</p>
+          <span className="boss-skill-kicker">英雄技能 · {heroClass.heroPowerName}{hasSystemLoad({ rulesVersion }) ? ' · 负载 -3' : ''}</span>
+          <p>{preview.cost < 2 ? heroClass.heroPowerDesc.replace(/^2\s*算力[:：]\s*/, `当前 ${preview.cost} 算力（首用减免）：`) : heroClass.heroPowerDesc}{hasSystemLoad({ rulesVersion }) && preview.classId === 'concurrency' && (!loadoutId || loadoutId === 'concurrency_default') ? ' 满场且负载 ≥ 6 时改为使最左侧友方 +1 攻击。' : ''}</p>
         </div>
+        {hasSystemLoad({ rulesVersion }) && <div className="boss-skill-block">
+          <span className="boss-skill-kicker">高负载特性 · {heroClass.loadTrait.name}</span>
+          <p>{heroClass.loadTrait.shortDesc}</p>
+        </div>}
         {heroClass.tagline && <div className="boss-skill-block">
           <span className="boss-skill-kicker">流派定位</span>
           <p>{heroClass.tagline}</p>
@@ -112,6 +117,10 @@ export function HoverCardOverlay({ preview, theme, safeInsets, enemyIntent, onIn
           <span className="boss-skill-kicker">{skillLabel} · {encounter.heroPowerName}</span>
           <p>{encounter.heroPowerDesc}</p>
         </div>
+        {bossVariantId && BOSS_VARIANTS_BY_ID[bossVariantId] && <div className="boss-skill-block">
+          <span className="boss-skill-kicker">{BOSS_VARIANTS_BY_ID[bossVariantId].badge}</span>
+          <p>{BOSS_VARIANTS_BY_ID[bossVariantId].detail}</p>
+        </div>}
         {enemyIntent && <div className="boss-skill-block intent">
           <span className="boss-skill-kicker">{enemyIntent.kind === 'phase2' ? '当前预警' : '下回合威胁'} · {enemyIntent.label}</span>
           <p>{enemyIntent.detail}</p>
@@ -131,12 +140,17 @@ export function HoverCardOverlay({ preview, theme, safeInsets, enemyIntent, onIn
       <button className="primary preview-inspect" onClick={onInspect}><span className="button-shine" aria-hidden="true"/>查看原理<ChevronRightIcon size={12}/></button>
     </aside>;
   }
-  const card = formatCard(theme, preview.defId, preview.upgraded), def = getEffectiveCardDef(preview.defId, preview.upgraded);
+  const card = formatCard(theme, preview.defId, preview.upgraded, rulesVersion, preview.labMod), def = getEffectiveCardDef(preview.defId, preview.upgraded, rulesVersion, preview.labMod);
   const aiming = !!preview.aiming;
+  const fsmLabel = preview.unit?.fsmState === 'idle' ? '状态机：待机（6～9 负载进入就绪）'
+    : preview.unit?.fsmState === 'ready' ? '状态机：就绪（满载自动降载 3）'
+      : preview.unit?.fsmState === 'completed' ? '状态机：已完成' : '';
   return <aside className={`hover-preview ${hand ? 'from-hand' : 'from-unit'} ${compact ? 'compact-preview' : ''} ${preview.scrubbing ? 'scrubbing' : ''} ${preview.pinned ? 'pinned' : ''} ${aiming ? 'aiming' : ''}`} style={style} onPointerEnter={onEnter} onPointerLeave={onLeave}>
     <div className="preview-card-content">
-      <GameCard theme={theme} defId={preview.defId} upgraded={preview.upgraded} cost={preview.cost} unit={preview.unit}/>
+      <GameCard theme={theme} defId={preview.defId} upgraded={preview.upgraded} labMod={preview.labMod} overdraftAmount={preview.overdraftAmount} cost={preview.cost} unit={preview.unit} rulesVersion={rulesVersion}/>
+      {preview.overdraftAmount && preview.overdraftAmount > 0 && !aiming && <strong className="preview-phase preview-overdraft">将透支 {preview.overdraftAmount} 算力（下回合锁定 {preview.overdraftAmount} 算力，负载 +2）</strong>}
       {preview.phaseHint && !aiming && <strong className="preview-phase">{preview.phaseHint}</strong>}
+      {fsmLabel && !aiming && <strong className="preview-phase">{fsmLabel}</strong>}
       <div className="hover-details"><CardRulesText theme={theme} rulesText={card.rulesText} keywords={def.keywords} compact showKeywordSummary/></div>
     </div>
     {showTargetCast ? <div className="preview-actions dual-actions">

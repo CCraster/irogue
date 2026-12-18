@@ -7,7 +7,7 @@ import type { BattleResult } from '../types';
 const triggered = (result: BattleResult, relicId: string) => expect(result.events).toContainEqual({ type: 'RELIC_TRIGGERED', relicId });
 
 describe('six additional relics', () => {
-  it('has twenty-seven distinct definitions', () => { expect(RELICS).toHaveLength(27); expect(new Set(RELICS.map(relic => relic.id)).size).toBe(27); });
+  it('has thirty-six distinct definitions', () => { expect(RELICS).toHaveLength(36); expect(new Set(RELICS.map(relic => relic.id)).size).toBe(36); });
   it('buffs summoned rush cards and tokens and excludes enemies and non-rush units', () => {
     const relic = 'relic_rush_atk_plus_1'; const state = fixture([relic]);
     const card = play(state, 'unit_rush_1_1'); expect(card.state.player.board[0].attack).toBe(3); triggered(card, relic);

@@ -11,6 +11,8 @@ export function applyViewEvent(state: BattleState, event: GameEvent): void {
     case 'TURN_START': {
       state.activeSide = event.side; state.turn = event.turn;
       const own = state[event.side]; own.energy = event.energy; own.maxEnergy = event.maxEnergy; own.lockedEnergyThisTurn = event.lockedEnergy;
+      // TURN_START 的 lockedEnergy 已汇总透支债务，动画视图副本同步清零独立字段避免重复计数，最终由 finalState 校准。
+      if (event.side === 'player' && state.coreRelic) state.coreRelic.overdraftLockedThisTurn = 0;
       own.cardsPlayedThisTurn = 0; own.heroPowerUsedThisTurn = false; own.heroPowerCooldownLeft = Math.max(0, own.heroPowerCooldownLeft - 1);
       for (const u of own.board) { u.summonedThisTurn = false; u.attacksRemaining = u.frozenTurns > 0 ? 0 : 1; }
       break;
@@ -42,6 +44,21 @@ export function applyViewEvent(state: BattleState, event: GameEvent): void {
     case 'HERO_POWER_USED': state[event.side].heroPowerUsedThisTurn = true; state[event.side].heroPowerUsedThisBattle = true; break;
     case 'FATIGUE_DAMAGE': state[event.side].hp = event.remainingHp; break;
     case 'BOSS_PHASE_SHIFT': state.enemyPhaseTwoTriggered = true; break;
+    case 'LOAD_CHANGED': if (state.load) state.load.value = event.after; break;
+    case 'LOAD_CLASS_TRIGGERED': if (state.load) state.load.classBonusUsed = true; break;
+    case 'LOAD_TRIPPED': if (state.load) state.load.value = event.loadAfter; break;
+    case 'TRANSACTION_RESOLVED': if (state.load) state.load.pendingTransactions.shift(); break;
+    case 'UNIT_STATE_CHANGED': {
+      const u = unit(event.unitUid);
+      if (u) {
+        u.fsmState = event.to;
+        if (event.to === 'ready') {
+          u.hasShield = true;
+          if (!u.keywords.includes('shield')) u.keywords.push('shield');
+        }
+      }
+      break;
+    }
     case 'BATTLE_ENDED': state.phase = 'ended'; state.winner = event.winner; break;
   }
 }

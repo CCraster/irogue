@@ -1,20 +1,41 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sharedSound } from '../renderer/Sound';
 import { GameCard } from './GameCard';
-import { CAMPAIGNS, analyzeDraftOption, getAscensionRules, type RunState } from '../engine';
+import {
+  analyzeDraftOption,
+  buildRunStoryRecap,
+  CAMPAIGNS,
+  CHALLENGE_MODES_BY_ID,
+  getAscensionRules,
+  getBattleBudgetReward,
+  getRulesVersion,
+  hasWave1Rules,
+  LOADOUTS_BY_ID,
+  PAID_REROLL_COST,
+  RELICS_BY_ID,
+  type RunState,
+} from '../engine';
+import { getEventPresentation, getHeroClassPresentation, getRelicPresentation } from '../themes/formatCard';
 import type { ThemePack } from '../themes/types';
 import type { LearningProgress } from '../themes/learningStore';
 import type { Inspection, MarkKnowledge } from './state';
 import { ManaCurveBar } from './ManaCurveBar';
 import { Modal } from './Modal';
 import { Scene } from './Scene';
-import { TrophyIcon, QuizIcon, RefreshIcon, SparkleIcon, CheckIcon, ChevronRightIcon, RelicIcon } from './Icons';
+import { TrophyIcon, QuizIcon, RefreshIcon, SparkleIcon, CheckIcon, ChevronRightIcon, RelicIcon, BudgetIcon } from './Icons';
 import { MicroButton } from './MicroButton';
 import { loadCampaignProgress, type CampaignProgress } from './campaignStore';
 import { loadClassRecords } from './ascensionStore';
 import { learningChanges, readRunLearning } from './runLearningStore';
 
-const LOOT_MEDAL_QUIPS = [
+const LOOT_MEDAL_QUIPS_V2 = [
+  '战利品箱已开启 · 挑一套最契合流派的卡包吧',
+  '漂亮收官 · 顺手瞄一眼卡组费用曲线再选牌',
+  '答对微挑战还能赚取预算，去市场或实验室继续强化',
+  '好牌组是打出来的，也是果断取舍挑出来的',
+  '服务稳如磐石 · 领完战利品继续下一层压测',
+] as const;
+const LOOT_MEDAL_QUIPS_LEGACY = [
   '战利品箱已开启 · 挑一套最契合流派的卡包吧',
   '漂亮收官 · 顺手瞄一眼卡组费用曲线再选牌',
   '答对微挑战还能白赚回血和 1 次免费重随',
@@ -55,8 +76,8 @@ function computeReportGrade(run: RunState): { rank: 'S' | 'A' | 'B' | 'C'; label
   return { rank: 'B', label: '极限压测生还者' };
 }
 
-export function RewardOverlay({ run, theme, progress, baseline, quality = 'high', onPack, onRelic, onSkip, onInspect, onMark, onCodex, onHome, onRestart, onReroll, onQuiz, abyssUnlocked = false, campaignProgress = loadCampaignProgress() }: {
-  campaignProgress?: CampaignProgress; abyssUnlocked?: boolean; quality?: 'high' | 'eco'; run: RunState; theme: ThemePack; progress: LearningProgress; baseline?: LearningProgress; onSkip: () => void; onPack: (i: number) => void; onRelic: (id: string) => void; onInspect: (t: Inspection) => void; onMark: MarkKnowledge; onCodex: () => void; onHome: () => void; onRestart: () => void; onReroll: () => void; onQuiz: (correct: boolean) => void;
+export function RewardOverlay({ run, theme, progress, baseline, quality = 'high', onboardingBanner, onPack, onRelic, onSkip, onInspect, onMark, onCodex, onHome, onRestart, onReroll, onQuiz, abyssUnlocked = false, campaignProgress = loadCampaignProgress() }: {
+  onboardingBanner?: ReactNode; campaignProgress?: CampaignProgress; abyssUnlocked?: boolean; quality?: 'high' | 'eco'; run: RunState; theme: ThemePack; progress: LearningProgress; baseline?: LearningProgress; onSkip: () => void; onPack: (i: number) => void; onRelic: (id: string) => void; onInspect: (t: Inspection) => void; onMark: MarkKnowledge; onCodex: () => void; onHome: () => void; onRestart: () => void; onReroll: () => void; onQuiz: (correct: boolean) => void;
 }) {
   const [opening, setOpening] = useState(0);
   const [medalSpark, setMedalSpark] = useState(0);
@@ -65,6 +86,7 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
   const [pickedPackIdx, setPickedPackIdx] = useState<number | null>(null);
   const [pickedRelicId, setPickedRelicId] = useState<string | null>(null);
   const [previewPackIdx, setPreviewPackIdx] = useState<number | null>(null);
+  const [copiedReport, setCopiedReport] = useState(false);
   const quizBody = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLElement>(null);
   const packSectionRef = useRef<HTMLDivElement>(null);
@@ -75,11 +97,21 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
   }, [run.currentNodeId, run.status]);
   useEffect(() => { setPreviewPackIdx(null); }, [run.rewardOffer?.rerollCount, run.rewardOffer?.cardPicked]);
 
+  const rv = getRulesVersion(run);
+  const isV2 = hasWave1Rules(run);
   const node = run.map.nodes.find(n => n.id === run.currentNodeId), encounter = theme.encounters[node?.encounterId ?? 'enc_1_script'];
-  const event = node?.eventId ? theme.events[node.eventId] : undefined;
+  const event = node?.eventId ? getEventPresentation(theme, node.eventId, rv) : undefined;
   const insight = event ? { title: event.title, summary: event.description, keyPoints: Object.values(event.options).map(o => o.insightHint), knowledgeId: event.knowledgeId } : encounter.postBattleInsight;
   const offer = run.rewardOffer, quiz = !event && node?.encounterId ? encounter.postBattleQuiz : null;
-  const hero = theme.heroClasses[run.classId ?? 'concurrency'], records = loadClassRecords(), initial = baseline ?? readRunLearning(run.seed);
+  const battleHeal = run.challengeMode === 'zero_downtime' ? 0 : getAscensionRules(run.ascensionLevel ?? 0, rv).battleHeal;
+  const battleBudgetGain = getBattleBudgetReward(node?.type ?? 'battle', run.challengeMode);
+  const v2RerollCount = offer?.rerollCount ?? 0;
+  const canPaidReroll = isV2 && !offer?.cardPicked && v2RerollCount === 1 && !offer?.paidRerollUsed && (run.budget ?? 0) >= PAID_REROLL_COST;
+  const canFreeReroll = !offer?.cardPicked && (isV2 ? v2RerollCount === 0 : (offer?.rerollsRemaining ?? 1) > 0);
+  const canRerollNow = isV2 ? (canFreeReroll || canPaidReroll) : canFreeReroll;
+  const hero = getHeroClassPresentation(theme, run.classId ?? 'concurrency', rv, run.loadoutId), records = loadClassRecords(), initial = baseline ?? readRunLearning(run.seed);
+  const loadoutDef = run.loadoutId ? LOADOUTS_BY_ID[run.loadoutId] : undefined;
+  const challengeDef = run.challengeMode ? CHALLENGE_MODES_BY_ID[run.challengeMode] : undefined;
   const changes = learningChanges(initial, progress, theme.knowledgeEntries);
   // 胜负声由棋盘负责。只有实际揭示一批新奖励时才开箱。
   const revealed = useRef('');
@@ -107,6 +139,33 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
     return () => clearTimeout(timer);
   }, [run.status, run.currentNodeId, offer?.cardPicked, offer?.rerollCount, legendaryIndex]);
   const campaign = theme.campaigns[run.campaignId], layers = Math.max(...run.map.nodes.map(n => n.layer));
+  const storyRecap = !offer ? buildRunStoryRecap(run, {
+    campaignName: campaign.name,
+    className: hero.name,
+    loadoutName: loadoutDef?.name,
+    challengeName: challengeDef?.name,
+    relicName: id => getRelicPresentation(theme, id, rv)?.name ?? theme.relics[id]?.name ?? id,
+  }) : null;
+  const copyStoryReport = () => {
+    if (!storyRecap) return;
+    const done = () => {
+      setCopiedReport(true);
+      setTimeout(() => setCopiedReport(false), 2200);
+    };
+    if (navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(storyRecap.copyText).then(done).catch(() => {
+        try {
+          const area = document.createElement('textarea');
+          area.value = storyRecap.copyText;
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          document.body.removeChild(area);
+          done();
+        } catch { /* ignore */ }
+      });
+    }
+  };
   const burst = () => { setOpening(v => v + 1); sharedSound.haptic('light'); };
   const hasRelicReward = !!offer && offer.relicIds.length > 0;
   const draftRewardName = offer?.draftMode === 'single'
@@ -141,7 +200,9 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
     if (choice && pendingCount === 1) jumpToPending();
   }, [offer?.cardPicked, offer?.relicPicked, run.currentNodeId, pendingCount]);
   const showQuizBody = quizOpen ?? !!offer?.quizAnswered;
-  const quizBenefit = offer?.cardPicked ? '答对恢复 5 点可用性' : '答对恢复 3 点可用性，免费重随 +1';
+  const quizBenefit = isV2
+    ? '答对获得 +1 预算（与领奖顺序无关）'
+    : offer?.cardPicked ? '答对恢复 5 点可用性' : '答对恢复 3 点可用性，免费重随 +1';
   useEffect(() => {
     // 只有主动展开后才跟随答题进度滚动，读档不抢焦点。
     if (quizOpen !== true) return;
@@ -160,14 +221,17 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
           <img className="spoils-portrait" src={hero.bodyArtPath ?? hero.avatarPath} alt=""/>
           <div className="pedestal-medal-wrap">
             <i className="pedestal-halo" aria-hidden="true"/>
-            <MicroButton className="victory-medal" aria-label="战报勋章" feedback={LOOT_MEDAL_QUIPS} persistKey="loot-medal" teaseFeedback={MEDAL_TEASE_QUIPS} frenzyFeedback={MEDAL_FRENZY_QUIPS} sound="upgrade" onClick={() => setMedalSpark(v => v + 1)}>
+            <MicroButton className="victory-medal" aria-label="战报勋章" feedback={isV2 ? LOOT_MEDAL_QUIPS_V2 : LOOT_MEDAL_QUIPS_LEGACY} persistKey="loot-medal" teaseFeedback={MEDAL_TEASE_QUIPS} frenzyFeedback={MEDAL_FRENZY_QUIPS} sound="upgrade" onClick={() => setMedalSpark(v => v + 1)}>
               {medalSpark > 0 && <span key={medalSpark} className="medal-starburst" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i} style={{ '--ray-angle': `${i * 45}deg` } as CSSProperties}/>)}</span>}
               <TrophyIcon size={42}/>
             </MicroButton>
           </div>
           <span className="eyebrow">STAGE CLEARED / CLAIM YOUR LOOT</span>
           <h1>突破 {encounter.stageLabel}</h1>
-          <p>{theme.terminology.hpName}恢复 +{getAscensionRules(run.ascensionLevel ?? 0).battleHeal}（当前 {run.playerHp}/{run.playerMaxHp}）</p>
+          <p className="loot-summary-line">
+            <span className="loot-summary-chunk">{battleHeal > 0 ? `${theme.terminology.hpName}恢复 +${battleHeal}（当前 ${run.playerHp}/${run.playerMaxHp}）` : `当前${theme.terminology.hpName} ${run.playerHp}/${run.playerMaxHp}`}</span>
+            {isV2 && <span className="loot-summary-chunk"><BudgetIcon size={13}/>预算 +{battleBudgetGain}（当前 {run.budget ?? 0}）</span>}
+          </p>
         </header>
       ) : (
         <header className={`reward-header report-triumph-banner ${run.status === 'victory' ? 'is-victory' : 'is-defeat'}`}>
@@ -185,9 +249,9 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
                 <TrophyIcon size={34}/>
               </MicroButton>
             )}
-            <span className="eyebrow">ARCHITECTURE FIELD REPORT</span>
+            <span className="eyebrow">ARCHITECTURE FIELD REPORT{run.dailyDate ? ` · DAILY ${run.dailyDate}` : ''}</span>
             <h1>架构实战战报</h1>
-            <p>{run.status === 'victory' ? `${layers} 层突破 · 闯关成功` : '战斗结束 · 重整再出发'} · {campaign.name} · {hero.name}</p>
+            <p>{run.status === 'victory' ? `${layers} 层突破 · 闯关成功` : '战斗结束 · 重整再出发'} · {campaign.name} · {hero.name}{loadoutDef ? `（${loadoutDef.name}）` : ''}{challengeDef ? ` · ${challengeDef.name}` : ''}</p>
             <p className="report-strategy">{hero.strategyDescription}</p>
           </div>
         </header>
@@ -204,6 +268,8 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
             : `任选领取顺序，完成 ${pendingCount} 项后自动返回星图。`}</p>
         </section>
 
+        {onboardingBanner}
+
         {/* P0-04：微挑战前置折叠条（位于选牌之前），先答题赚取免费重随再挑卡包 */}
         {quiz && run.status === 'reward' && (
           <section className={`post-battle-quiz quiz-collapsible ${showQuizBody ? 'is-open' : ''} ${offer.quizCorrect ? 'quiz-mastered' : ''}`}>
@@ -217,7 +283,9 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
                 <QuizIcon size={18}/>
                 <b>战后 10 秒架构排障微挑战</b>
                 <small>{offer.quizAnswered
-                  ? (offer.quizCorrect ? (rerollConvertedNotice ? '已掌握 · 已补偿恢复 +5 可用性' : '已掌握 · 可用性 +3 · 重随 +1') : '已完成复盘 · 奖励完整保留')
+                  ? (offer.quizCorrect
+                    ? (isV2 ? '已掌握 · 预算 +1' : rerollConvertedNotice ? '已掌握 · 已补偿恢复 +5 可用性' : '已掌握 · 可用性 +3 · 重随 +1')
+                    : '已完成复盘 · 奖励完整保留')
                   : `完全可选 · ${quizBenefit}`}</small>
               </span>
               <span className="quiz-toggle-cta">{showQuizBody ? '收起' : offer.quizAnswered ? '查看解析' : '展开答题'}<ChevronRightIcon size={14}/></span>
@@ -236,7 +304,7 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
                 {offer.quizAnswered && (
                   <div className="quiz-feedback" role="status">
                     {offer.quizCorrect
-                      ? <p className="quiz-stamp"><TrophyIcon size={18}/>{rerollConvertedNotice ? '已掌握 · 已领卡包自动补偿额外 +2 可用性（共 +5）' : '已掌握 · 可用性 +3 · 额外获赠 1 次免费重随'}</p>
+                      ? <p className="quiz-stamp"><TrophyIcon size={18}/>{isV2 ? '已掌握 · 获得 +1 预算' : rerollConvertedNotice ? '已掌握 · 已领卡包自动补偿额外 +2 可用性（共 +5）' : '已掌握 · 可用性 +3 · 额外获赠 1 次免费重随'}</p>
                       : <p>本次答案需要调整，奖励完整保留。</p>}
                     <p>{quiz.explanation}</p>
                     <button onClick={() => onInspect({ kind: 'knowledge', knowledgeId: quiz.knowledgeId })}>2 分钟吃透 · 查看深度原理</button>
@@ -261,11 +329,18 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
                       : '三选一'}
               </small>
             </h2>
-            <button disabled={offer.cardPicked || (offer.rerollsRemaining ?? 1) <= 0} onClick={() => { burst(); onReroll(); }}>
-              <RefreshIcon size={18}/>免费重随 ×{offer.rerollsRemaining ?? 1}
+            <button disabled={!canRerollNow} onClick={() => { burst(); onReroll(); }}>
+              <RefreshIcon size={18}/>
+              {isV2
+                ? (v2RerollCount === 0
+                  ? '免费重随 ×1'
+                  : v2RerollCount === 1
+                    ? (canPaidReroll ? `付费重随 · ${PAID_REROLL_COST} 预算` : `付费重随需 ${PAID_REROLL_COST} 预算`)
+                    : '重随已用尽')
+                : `免费重随 ×${offer.rerollsRemaining ?? 1}`}
             </button>
           </div>
-          {!offer.cardPicked && <ManaCurveBar cards={run.deck} previewCardIds={previewCardIds} compact/>}
+          {!offer.cardPicked && <ManaCurveBar cards={run.deck} previewCardIds={previewCardIds} rulesVersion={getRulesVersion(run)} compact/>}
           <div
             key={offer.rerollCount ?? 0}
             className={`reward-grid ${offer.draftMode === 'single' ? 'is-single-draft' : ''}`}
@@ -275,7 +350,7 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
               const isChosen = offer.cardPicked && pickedPackIdx === index;
               const isOther = offer.cardPicked && pickedPackIdx !== null && pickedPackIdx !== index;
               const isSingle = pack.cardIds.length === 1;
-              const insight = analyzeDraftOption(run.deck, pack.cardIds, pack.slotKind);
+              const insight = analyzeDraftOption(run.deck, pack.cardIds, pack.slotKind, getRulesVersion(run));
               const packLabel = isChosen
                 ? <><CheckIcon size={15}/>已收入卡组</>
                 : isOther
@@ -319,7 +394,7 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
                               已有 ×{owned}
                             </span>
                           )}
-                          <GameCard theme={theme} defId={id} />
+                          <GameCard theme={theme} defId={id} rulesVersion={getRulesVersion(run)} />
                         </button>
                       );
                     })}
@@ -348,11 +423,13 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
             const isOther = offer.relicPicked && pickedRelicId !== null && pickedRelicId !== id;
             const relicLabel = isChosen ? <><CheckIcon size={15}/>已装配</> : isOther ? '未选择' : offer.relicPicked ? '已完成装配' : relicCompletesAll ? `装配${theme.terminology.relicName} · 进入星图` : `装配${theme.terminology.relicName}`;
             const shortLabel = isChosen ? '已装配' : isOther ? '未选择' : offer.relicPicked ? '已装配' : relicCompletesAll ? '装配并出发' : '装配';
-            return <section className={`reward-card relic-reward ${isChosen ? 'chosen' : isOther ? 'unchosen' : ''}`} key={id}>
+            const isCore = RELICS_BY_ID[id]?.tier === 'core';
+            const relicInfo = getRelicPresentation(theme, id, rv);
+            return <section className={`reward-card relic-reward ${isCore ? 'is-core-relic' : ''} ${isChosen ? 'chosen' : isOther ? 'unchosen' : ''}`} key={id}>
               <button type="button" className="relic-title" onClick={() => onInspect({ kind: 'relic', relicId: id })}>
-                <RelicIcon size={15}/><strong>{theme.relics[id].name}</strong><span>详情<ChevronRightIcon size={12}/></span>
+                <RelicIcon size={15}/><strong>{relicInfo?.name ?? theme.relics[id].name}</strong>{isCore && <span className="core-relic-tag">核心</span>}<span>详情<ChevronRightIcon size={12}/></span>
               </button>
-              <p>{theme.relics[id].rulesText}</p>
+              <p>{relicInfo?.rulesText ?? theme.relics[id].rulesText}</p>
               <button className={!offer.relicPicked || isChosen ? 'primary' : ''} disabled={offer.relicPicked} aria-pressed={isChosen || undefined} onClick={() => { lastChoice.current = 'relic'; setPickedRelicId(id); burst(); onRelic(id); }} aria-label={typeof relicLabel === 'string' ? relicLabel : '已装配'}>
                 <span className="action-long">{relicLabel}</span><span className="action-short">{shortLabel}</span>
               </button>
@@ -361,6 +438,25 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
         </div>}
       </> : <>
         {abyssUnlocked && <aside className="campaign-unlock-banner"><TrophyIcon/>全链路架构师深渊已解锁 · 全卡池混合挑战已开启</aside>}
+        {storyRecap && (
+          <section className={`run-story-recap${storyRecap.comebackWin ? ' is-comeback' : ''}`} aria-label="本局构筑复盘">
+            <div className="story-recap-head">
+              <div>
+                <span className="eyebrow">BUILD STORY RECAP</span>
+                <h2>本局构筑复盘 · {storyRecap.archetype}</h2>
+              </div>
+              <div className="story-recap-actions">
+                {storyRecap.comebackWin && <span className="story-comeback-badge">绝境逆转</span>}
+                <button type="button" className="story-copy-btn" onClick={copyStoryReport}>
+                  {copiedReport ? <><CheckIcon size={14}/>已复制战报</> : '复制文字战报'}
+                </button>
+              </div>
+            </div>
+            <div className="story-recap-lines">
+              {storyRecap.lines.map((line, i) => <p key={i}>{line}</p>)}
+            </div>
+          </section>
+        )}
         <div className="report-stats report-plaques">{[
           ['亲历节点', `${run.visitedNodeIds.length}/${layers}`],
           ['本场出牌', run.lastBattleStats?.cardsPlayed ?? 0],
@@ -389,7 +485,7 @@ export function RewardOverlay({ run, theme, progress, baseline, quality = 'high'
           <h2>各职业历史最高压测通关等级</h2>
           {(['concurrency', 'resilience', 'ops'] as const).map(id => <p key={id}>
             <b>{theme.heroClasses[id].name}</b>
-            <span>{run.status === 'victory' && run.classId === id ? `L${Math.max(records[id] ?? 0, run.ascensionLevel ?? 0)}` : records[id] === undefined ? '尚未通关' : `L${records[id]}`}</span>
+            <span>{!run.dailyDate && !run.challengeMode && run.status === 'victory' && run.classId === id ? `L${Math.max(records[id] ?? 0, run.ascensionLevel ?? 0)}` : records[id] === undefined ? '尚未通关' : `L${records[id]}`}</span>
           </p>)}
         </section>
         <div className="collected-relics">{run.relicIds.map(id => <button key={id} onClick={() => onInspect({ kind: 'relic', relicId: id })}>

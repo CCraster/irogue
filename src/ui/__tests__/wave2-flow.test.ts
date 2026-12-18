@@ -69,19 +69,21 @@ describe('费用曲线、微挑战与事件自选删牌', () => {
   it.each([true, false])('微挑战答题 %s 的恢复、重随、解析与刷新展示一致', correct => {
     const run = createDebugScene('reward').run!;
     run.playerHp = 20;
+    const beforeBudget = run.budget ?? 0;
     const next = resolvePostBattleQuiz(run, correct);
-    expect(next.playerHp).toBe(correct ? 23 : 20);
-    expect(next.rewardOffer?.rerollsRemaining).toBe(correct ? 2 : 1);
+    expect(next.playerHp).toBe(20);
+    expect(next.budget).toBe(beforeBudget + (correct ? 1 : 0));
+    expect(next.rewardOffer?.rerollsRemaining).toBe(1);
     const html = markup(createElement(RewardOverlay, { run: next, theme, progress: {}, onSkip: noop, onPack: noop, onRelic: noop, onInspect: noop, onMark: noop, onCodex: noop, onHome: noop, onRestart: noop, onReroll: noop, onQuiz: noop }));
     expect(html).toContain('战后 10 秒架构排障微挑战'); expect(html).toContain('完全可选');
     expect(html).toContain(theme.encounters.enc_1_script.postBattleQuiz.explanation);
-    if (correct) expect(html).toContain('可用性 +3 · 额外获赠 1 次免费重随');
+    if (correct) expect(html).toContain('预算 +1');
     expect(html).toContain('卡组费用曲线');
     expect(() => resolvePostBattleQuiz(next, correct)).toThrow();
     const rerolled = rerollRewardPacks(next);
     expect(rerolled.rewardOffer?.quizAnswered).toBe(true);
     expect(rerolled.rewardOffer?.quizCorrect).toBe(correct);
-    expect(rerolled.rewardOffer?.rerollsRemaining).toBe(correct ? 1 : 0);
+    expect(rerolled.rewardOffer?.rerollsRemaining).toBe(0);
     expect(rerolled.rewardOffer?.cardPacks).not.toEqual(next.rewardOffer?.cardPacks);
   });
   it('缺少指定基础牌时使用自选 UID，最小牌库保留事件其他收益', () => {

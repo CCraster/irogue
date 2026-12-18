@@ -97,8 +97,23 @@ it('星图立即前瞻预热下一可达节点的 Boss 入场语音与战斗配�
   const stop = preloadScene({ ...defaults, scene: 'map', run });
   await vi.advanceTimersByTimeAsync(50);
   expect(prefetch.mock.calls.map(([id, cue]) => id + '/' + cue)).toContain(startNode.encounterId + '/intro');
-  expect(prefetchBgm).toHaveBeenCalledWith('battle', expect.any(String), expect.any(AbortSignal));
+  expect(prefetchBgm).toHaveBeenCalledWith('battle', 'normal', expect.any(AbortSignal), undefined);
   stop?.();
+});
+
+it('首页与出征配置页不触发任何战斗音乐预下载（首屏 0 新增战斗音轨预算）', async () => {
+  const prefetchBgm = vi.spyOn(sharedSound, 'prefetchAmbience').mockResolvedValue(undefined);
+  vi.spyOn(sharedSound, 'prefetchVoice').mockResolvedValue(undefined);
+  vi.spyOn(sharedSound, 'prefetchCoreSfx').mockResolvedValue(undefined);
+  const stopHome = preloadScene({ ...defaults, scene: 'home', run: null, battle: null });
+  await vi.advanceTimersByTimeAsync(1500);
+  expect(prefetchBgm.mock.calls.some(([ambience]) => ambience === 'battle')).toBe(false);
+  stopHome?.();
+  prefetchBgm.mockClear();
+  const stopSetup = preloadScene({ ...defaults, scene: 'setup', classId: 'concurrency', run: null, battle: null });
+  await vi.advanceTimersByTimeAsync(1500);
+  expect(prefetchBgm.mock.calls.some(([ambience]) => ambience === 'battle')).toBe(false);
+  stopSetup?.();
 });
 
 it('起手调度预热三张卡图，恢复已开战的牌局时由画布加载纹理', async () => {

@@ -100,12 +100,16 @@ describe('UI 回归基准画廊防漏守卫（ui-catalog.json）', () => {
     expect(missingDrivers, '发现已在 ui-catalog.json 登记但缺少 qa/ui-catalog.mjs 采集驱动的场景').toEqual([]);
   });
 
-  it('强制覆盖动态敌方结算态与常规开局手牌，且采集脚本启用全量浮层扫描与手牌纵横比不变式', () => {
+  it('强制覆盖动态敌方结算态、常规开局手牌与非 Debug 新手引导/负载弹层，且启用全量浮层扫描与字形级截断检测', () => {
     const byId = new Map(catalog.scenes.map(s => [s.id, s]));
     expect(byId.get('battle-opening-hand')?.crossLayer).toBe('battle');
     expect(byId.get('battle-enemy-turn')?.crossLayer).toBe('battle');
+    expect(byId.has('reward-onboarding')).toBe(true);
+    expect(byId.has('battle-load-popover')).toBe(true);
     expect(uiCatalogRunnerSource).toContain('handRatio < minHandRatio');
     expect(uiCatalogRunnerSource).toContain('dom:battleStatus');
     expect(uiCatalogRunnerSource).toContain('dom:auto(');
+    expect(uiCatalogRunnerSource).toContain('createTreeWalker(btn, NodeFilter.SHOW_TEXT)');
+    expect(uiCatalogRunnerSource).toContain('房间新手引导条');
   });
 });

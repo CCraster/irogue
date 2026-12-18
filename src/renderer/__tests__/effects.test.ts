@@ -98,14 +98,13 @@ describe('动画调度与粒子生命周期', () => {
     s.fx.reject(target); s.fx.flash({ flashLayer }); await advance(s.fx, 70); s.fx.cancel(); await Promise.resolve();
     expect(target.scale.x).toBe(1); expect(target.rotation).toBe(0); expect(flashLayer.alpha).toBe(0); s.destroy();
   });
-  it.each(['titanium-bronze', 'cyber-cyan'] as const)('%s 战场气泡的侧尾和下尾沿用主体的深底与 1px 圆角描边', visualTheme => {
+  it('战场气泡的侧尾和下尾沿用主体的深底与 1px 圆角描边', () => {
     const s = setup(), layout = computeLayout(1280, 800);
-    s.fx.setVisualOptions({ visualTheme });
     const stroke = vi.spyOn(Graphics.prototype, 'stroke'), fill = vi.spyOn(Graphics.prototype, 'fill');
     for (const above of [false, true]) {
       stroke.mockClear(); fill.mockClear();
       s.fx.showBossSpeech('选择目标', above ? layout.playerHero : layout.enemyHero, layout.width, 1800, above, layout);
-      const ink = above ? (visualTheme === 'titanium-bronze' ? 0x171822 : 0x081825) : 0x211021;
+      const ink = above ? 0x171822 : 0x211021;
       expect(fill.mock.calls[0][0]).toBe(ink);
       expect(stroke.mock.calls[0][0]).toMatchObject({ width: 1, join: 'round' });
     }

@@ -339,11 +339,12 @@ it('全站按钮清除直角折角残斑，图鉴空态跨全宽居中，卡牌�
   expect(components['../GameCard.tsx']).toContain('<CardShortEffect');
   expect(rules('.card-trigger-badge')).toContain('display:inline-flex');
   expect(css).toContain('.home-actions .secondary-actions.with-puzzles button::before');
-  // 4. 设置项 ⓘ 锚定悬浮气泡（Portal 零高度跳动）与三组切换器实时单行摘要
+  // 4. 设置项 ⓘ 锚定悬浮气泡（Portal 零高度跳动）与切换器实时单行摘要
   const settings = components['../SettingsModal.tsx'];
-  for (const key of ['screenShake', 'visualTheme', 'speedMultiplier', 'quality', 'autoResume', 'alwaysShowBootSplash']) {
+  for (const key of ['screenShake', 'speedMultiplier', 'quality', 'autoResume', 'alwaysShowBootSplash']) {
     expect(settings, key).toContain(`renderInfoButton('${key}')`);
   }
+  expect(settings).not.toContain('visualTheme');
   expect(settings).toContain('createPortal');
   expect(settings).toContain('setting-info-popover');
   expect(settings).toContain('setting-choice-hint');

@@ -2,10 +2,9 @@
 .setup-panel .setup-scroll {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-  gap: 18px 26px;
-  align-content: center;
-  align-content: safe center;
-  padding: 14px clamp(12px, 2vw, 26px);
+  gap: 16px 24px;
+  align-content: start;
+  padding: 12px clamp(12px, 2vw, 26px) 16px;
 }
 
 .setup-scroll h2 {
@@ -81,9 +80,24 @@
   color: var(--campaign-accent);
 }
 
+.chapter-picker {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ascension-control {
+  grid-column: 1;
+  grid-row: 2;
+}
+
 .architect-picker {
-  grid-row: 1 / 3;
   grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.challenge-picker {
+  grid-column: 1 / -1;
+  grid-row: 3;
 }
 
 .architects {
@@ -272,8 +286,12 @@
 @media (max-width: 680px), (max-width: 768px) and (min-height: 521px) {
   .setup-panel .setup-scroll {
     grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
-  .architect-picker {
+  .chapter-picker,
+  .architect-picker,
+  .challenge-picker,
+  .ascension-control {
     grid-area: auto;
   }
   .setup-footer .launch svg, .ascension-levels svg {
@@ -685,29 +703,74 @@
   font-size: clamp(18px, 2vw, 28px);
 }
 
-.reward-stage .reward-guide-bar {
+.loot-pedestal-header .loot-summary-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 14px;
+  gap: 2px 10px;
+}
+
+.loot-pedestal-header .loot-summary-chunk {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.reward-stage .reward-guide-bar {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
   margin: 0;
-  padding: 8px 12px;
+  padding: 9px 14px;
+}
+
+.reward-stage .reward-guide-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .reward-stage .reward-step-pill {
   min-height: 36px;
-  padding: 5px 9px;
+  padding: 5px 12px;
   gap: 5px;
   font-size: 12px;
 }
 
-/* 窄屏奖杯下方留给领取说明和临时反馈，两者共用空间，领取按钮位置固定。 */
+/* 窄屏奖杯下方留给领取说明和临时反馈，两项步骤胶囊等宽撑满 100% 容器宽度。 */
 @media (max-width: 899px) and (min-height: 521px) {
+  .reward-stage .reward-guide-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .reward-stage .reward-guide-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 7px;
+  }
+  .reward-stage .reward-guide-steps:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reward-stage .reward-step-pill {
+    width: 100%;
+    justify-content: center;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
   .reward-stage .reward-guide-text {
     order: -1;
     display: grid;
     place-items: center;
-    min-height: 38px;
+    min-height: 22px;
+    text-align: center;
   }
   .loot-pedestal-header:has([data-hint-open]) + .reward-guide-bar .reward-guide-text {
     visibility: hidden;
@@ -871,27 +934,26 @@
     gap: 6px;
   }
   .reward-stage .loot-pedestal-header {
-    grid-template-columns: 54px minmax(0, 1fr) 60px;
+    grid-template-columns: 50px minmax(0, 1fr) 52px;
     gap: 3px 8px;
     padding: 6px 9px;
   }
   .loot-pedestal-header .pedestal-halo {
-    width: 54px;
-    height: 54px;
+    width: 50px;
+    height: 50px;
   }
   .loot-pedestal-header .victory-medal svg {
-    width: 29px;
+    width: 28px;
   }
   .reward-stage .loot-pedestal-header .eyebrow {
     font-size: 9px;
     letter-spacing: .12em;
   }
   .reward-stage .loot-pedestal-header p {
-    font-size: 12px;
+    font-size: 11.5px;
   }
   .reward-stage .reward-guide-bar {
-    padding: 6px 8px;
-    justify-content: center;
+    padding: 8px 10px;
   }
   .reward-stage .quiz-toggle-left {
     gap: 4px;
@@ -970,14 +1032,34 @@
     padding: 1px 4px;
     font-size: 10px;
   }
-  .reward-stage .is-single .game-card :is(h3, p) {
+  .reward-stage .is-single .rarity-gem {
+    bottom: -8px;
+    transform: translateX(-50%) scale(0.82);
+  }
+  .reward-stage .is-single .game-card h3 {
+    padding: 2px 3px;
+    font-size: 11px;
+    line-height: 1.3;
+    margin: 10px 0 0;
+  }
+  .reward-stage .is-single .game-card p {
     padding: 3px;
     font-size: 11px;
     line-height: 1.35;
     margin: 0;
   }
   .reward-stage .is-single .game-card .card-type {
-    font-size: 9px;
+    font-size: 8px;
+    padding: 10px 3px 9px;
+    gap: 2px;
+  }
+  .reward-stage .is-single .game-card .card-branch-crest {
+    width: 12px;
+    height: 12px;
+  }
+  .reward-stage .is-single .game-card .card-branch-crest svg {
+    width: 8px;
+    height: 8px;
   }
   .reward-stage .is-single .game-card footer {
     padding: 4px;
@@ -1896,18 +1978,16 @@
   }
   .codex-panel .codex-detail > .learning-actions button {
     min-width: 0;
-    padding-inline: 6px;
+    padding-inline: 5px;
     white-space: nowrap;
-    gap: 4px;
+    gap: 3px;
     font-size: 11px;
   }
-  .codex-panel .learning-actions svg { width: 13px; height: 13px; }
+  .codex-panel .codex-detail > .learning-actions button span {
+    white-space: nowrap;
+  }
+  .codex-panel .learning-actions svg { width: 13px; height: 13px; flex-shrink: 0; }
   .codex-panel .mastery-prefix { display: none; }
-}
-.reward-stage .reward-guide-bar {
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
 }
 .reward-stage .reward-skip-row {
   display: flex;
@@ -1923,14 +2003,11 @@
 .map-screen .map-scroll:not(:has(.preview-selected)) {
   mask-image: linear-gradient(#000 calc(100% - 18px), transparent);
 }
-[data-visual-theme="titanium-bronze"] :is(.run-setup, .codex-body, .codex-grid, .codex-panel) button:is([aria-pressed=true], .selected, .active) {
+:root :is(.run-setup, .codex-body, .codex-grid, .codex-panel) button:is([aria-pressed=true], .selected, .active) {
   border-color: #e3be77;
   box-shadow: inset 0 0 0 1px #ffd18570, 0 0 12px #e5b76422;
   background: linear-gradient(115deg, #423122, #18181d);
   color: #ffe2a3;
-}
-[data-visual-theme="cyber-cyan"] :is(.emote-menu, .history-rail section) {
-  border-color: #6eecff;
 }
 @media (min-width: 900px) and (min-height: 580px) {
   .reward-stage .report-triumph-banner {
@@ -2075,13 +2152,59 @@
   .looting .reward-choice-heading small, .looting .mana-curve-head small {
     display: none;
   }
-  .reward-stage .reward-guide-bar, .reward-stage .quiz-toggle-bar {
+  .reward-stage .reward-guide-bar {
+    width: fit-content;
+    max-width: 100%;
+    flex-direction: row;
     margin: 0;
-    padding: 4px;
+    padding: 4px 6px;
+  }
+  .reward-stage .reward-guide-steps {
+    display: flex;
+    width: auto;
+    gap: 5px;
+  }
+  .reward-stage .quiz-toggle-bar {
+    margin: 0;
+    padding: 4px 8px;
   }
   .reward-stage .reward-step-pill {
+    width: auto;
     font-size: 11px;
-    padding-inline: 4px;
+    padding-inline: 7px;
+  }
+  .reward-stage .report-triumph-banner {
+    min-height: 0;
+    padding: 8px 14px;
+    gap: 12px;
+  }
+  .report-triumph-banner .report-hero-showcase {
+    height: 112px;
+    min-height: 0;
+  }
+  .report-triumph-banner .report-hero-cutout {
+    max-height: 114px;
+  }
+  .report-triumph-banner .report-rank-stamp {
+    padding: 4px 8px;
+  }
+  .report-triumph-banner .report-hero-copy h1 {
+    font-size: 20px;
+    margin: 2px 0;
+  }
+  .report-triumph-banner .report-hero-copy p {
+    font-size: 12px;
+    margin: 2px 0;
+  }
+  .codex-panel .pillar-progress > button {
+    padding: 4px 4px 7px;
+  }
+  .codex-panel .pillar-progress b {
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  .codex-panel .codex-detail .knowledge-detail {
+    padding-bottom: 10px;
   }
   .loot-pedestal-header:has([data-hint-open]) ~ .post-battle-quiz .quiz-toggle-bar {
     padding-left: min(324px, 47%);

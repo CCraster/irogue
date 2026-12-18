@@ -1,6 +1,12 @@
 import type { CampaignId } from '../engine/campaigns';
 import type { HeroClassId, Keyword, MapNodeType } from '../engine/types';
 
+export interface CardCopyVariant {
+  rulesText: string;
+  shortEffect: string;
+  upgradeSummary?: string;
+}
+
 export interface CardPresentation {
   name: string;
   /** 固定的卡框等级，与卡牌升级状态分别表达。 */
@@ -10,6 +16,18 @@ export interface CardPresentation {
   artPath: string;
   /** 只描述可计算的战斗效果；工程类比放在 analogy 中。 */
   rulesText: string;
+  /** 规则版本 1+ 的重做卡面展示文案；旧规则 0 沿用 rulesText / shortEffect。 */
+  v1Copy?: {
+    base: CardCopyVariant;
+    upgraded: CardCopyVariant;
+  };
+  /** 规则版本 2+ 的基础平衡校准展示文案，旧规则 0/1 沿用 rulesText / shortEffect。 */
+  v2BaseCopy?: {
+    rulesText: string;
+    shortEffect: string;
+  };
+  /** 规则版本 2+ 的专项机制升级展示文案，覆盖通用属性升级文案。 */
+  v2UpgradeCopy?: CardCopyVariant;
   analogy: string;
   flavorText: string;
   iconKey: string;
@@ -20,6 +38,8 @@ export interface CardPresentation {
 export interface RelicPresentation {
   name: string;
   rulesText: string;
+  /** 规则版本 2+ 的平衡校准展示文案；旧规则 0/1 沿用 rulesText。 */
+  v2RulesText?: string;
   analogy: string;
   iconKey: string;
   knowledgeId: string;
@@ -62,6 +82,14 @@ export interface EventPresentation {
   knowledgeId: string;
   /** 键对应引擎事件选项 ID，展示顺序沿用引擎定义。 */
   options: Record<string, { label: string; effectSummary: string; insightHint: string }>;
+  /** 规则版本 2+ 的新版决策事件或非程序员友好化诊断展示文案；旧规则 0/1 沿用基础字段。 */
+  v2?: {
+    title?: string;
+    subtitle?: string;
+    description: string;
+    diagnostic?: EventPresentation['diagnostic'];
+    options: Record<string, { label: string; effectSummary: string; insightHint: string }>;
+  };
 }
 
 export interface ConfusedTermPair {
@@ -96,7 +124,21 @@ export interface HeroPresentation {
   name: string; title: string; avatarPath: string;
   heroPowerName: string; heroPowerDesc: string; knowledgeId: string;
 }
-export interface HeroClassPresentation extends HeroPresentation { tagline: string; starterRelicId: string; strategyDescription: string }
+export interface HeroLoadTraitPresentation {
+  name: string;
+  shortDesc: string;
+  popoverRule: string;
+  fullDesc: string;
+}
+export interface HeroClassPresentation extends HeroPresentation {
+  tagline: string;
+  starterRelicId: string;
+  strategyDescription: string;
+  /** 规则版本 2+ 的英雄技能与策略描述；旧规则 0/1 沿用基础字段。 */
+  v2HeroPowerDesc?: string;
+  v2StrategyDescription?: string;
+  loadTrait: HeroLoadTraitPresentation;
+}
 
 /** 主题只映射引擎 ID 与展示内容，不参与战斗结算。 */
 export interface CampaignPresentation {

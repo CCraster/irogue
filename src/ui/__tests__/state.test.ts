@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { battleKnowledge, eventKnowledge, knowledgeFor, summary } from '../state';
-import { createNewRun, chooseMapNode, startCurrentBattle, resolveBattleOutcome, skipReward, pickRewardCardPack, pickRewardRelic, applyCampHeal, applyCampUpgrade, resolveEventChoice, isRunState, saveRun, loadRun } from '../../engine';
+import { CARDS_BY_ID, createNewRun, chooseMapNode, startCurrentBattle, resolveBattleOutcome, skipReward, pickRewardCardPack, pickRewardRelic, applyCampHeal, applyCampUpgrade, getEventDef, getReleaseDrillTempChoices, getRulesVersion, leaveLab, leaveMarket, resolveEventChoice, isRunState, saveRun, loadRun } from '../../engine';
 import { getThemePack } from '../../themes/registry';
 import { SETTINGS_KEY, DEFAULT_SETTINGS, loadSettings, saveSettings, parseSettings } from '../settingsStore';
 const theme = getThemePack();
@@ -14,18 +14,36 @@ describe('V2 UI 状态集成', () => {
       const preferred = run.map.nodes.find(n => ids.includes(n.id) && (layer === 2 ? n.type === 'event' : layer === 4 ? n.type === 'elite' : n.type === 'camp'));
       run = chooseMapNode(run, preferred?.id ?? ids[0]);
       if (run.status === 'in_battle') {
-        const state = startCurrentBattle(run).state;
-        expect(battleKnowledge(theme, run, state)).toContain(theme.hero.knowledgeId);
+        const started = startCurrentBattle(run);
+        const state = started.state;
+        expect(battleKnowledge(theme, started.run, state)).toContain(theme.hero.knowledgeId);
         expect(knowledgeFor({ kind: 'hero', side: 'enemy' }, theme, state.encounterId)).toBe(theme.encounters[state.encounterId].postBattleInsight.knowledgeId);
-        run = resolveBattleOutcome(run, 'player', { playerHp: 20, cardsPlayed: layer, turns: 3, encounteredCardIds: [] });
+        run = resolveBattleOutcome(started.run, 'player', { playerHp: 20, cardsPlayed: layer, turns: 3, encounteredCardIds: [] });
         if (run.status === 'reward') {
           const relic = run.rewardOffer!.relicIds[0];
           run = layer === 1 ? pickRewardCardPack(run, 0) : skipReward(run);
           if (relic) run = pickRewardRelic(run, relic);
           expect(run.status).toBe('map');
         }
-      } else if (run.status === 'event') run = resolveEventChoice(run, 0);
-      else if (run.status === 'camp') run = layer === 7 ? applyCampUpgrade(run, run.deck.find(c => !c.upgraded)!.uid) : applyCampHeal(run);
+      } else if (run.status === 'event') {
+        const nodeId = run.currentNodeId!;
+        const def = getEventDef(run.map.nodes.find(n => n.id === nodeId)!.eventId!, getRulesVersion(run));
+        const idx = Math.max(0, def.options.findIndex(o => o.isOptimalDiagnosis || o.effects.every(e => e.type !== 'lose_hp' && e.type !== 'spend_budget')));
+        const opt = def.options[idx];
+        let uid: string | undefined;
+        let tempId: string | undefined;
+        for (const e of opt.effects) {
+          if (e.type === 'remove_chosen_card') uid = run.deck.find(c => c.temporaryBattlesLeft === undefined)?.uid;
+          else if (e.type === 'upgrade_chosen_card') uid = run.deck.find(c => !c.upgraded && c.temporaryBattlesLeft === undefined && (e.filter !== 'unit' || CARDS_BY_ID[c.defId].type === 'unit'))?.uid;
+          else if (e.type === 'add_timed_effect' && e.requiresTargetCard) uid = run.deck[0]?.uid;
+          else if (e.type === 'choose_temp_upgraded_card') tempId = getReleaseDrillTempChoices(run, nodeId)[0];
+        }
+        run = resolveEventChoice(run, idx, uid, tempId);
+      } else if (run.status === 'camp') {
+        const upg = run.deck.find(c => !c.upgraded && c.temporaryBattlesLeft === undefined);
+        run = upg ? applyCampUpgrade(run, upg.uid) : applyCampHeal(run);
+      } else if (run.status === 'market') run = leaveMarket(run);
+      else if (run.status === 'lab') run = leaveLab(run);
       expect(isRunState(run)).toBe(true);
       expect(saveRun(run, storage)).toBe(true); expect(loadRun(storage)).toEqual(run);
     }

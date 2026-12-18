@@ -681,3 +681,315 @@ events.event_failover_drill = {
     }
   }
 };
+
+// 规则版本 2+ 六个全面重写的长期决策事件与六个非程序员友好化诊断文案。
+events.event_entry_boundary.v2 = {
+  title: '入口边界保护',
+  subtitle: '长期架构决策',
+  description: '入口队列正在堆积杂乱请求：你可以立刻投入预算精简一套冗余模块，或者开放紧急配额换取充裕预算，代价是未来两场战斗以更高系统负载开局。',
+  options: {
+    a: {
+      label: '精简入口冗余（支付 2 预算）',
+      effectSummary: '支付 2 预算，指定移除牌组中 1 张非临时牌。',
+      insightHint: '提早移除低效牌能显著提高后续抓到核心组件的稳定度。',
+    },
+    b: {
+      label: '放宽配额换取预算',
+      effectSummary: '获得 5 预算；未来 2 场战斗开局负载 +2。',
+      insightHint: '前期拿到大额预算能直奔第 5 层市场采购核心插件，注意管控高载节奏。',
+    },
+    c: {
+      label: '保持现状离开',
+      effectSummary: '不消耗资源，直接返回地图。',
+      insightHint: '当预算不足且当前防线难以承受开局高压时，稳妥跳过也是一种选择。',
+    },
+  },
+};
+
+events.event_concurrency_contract.v2 = {
+  title: '并发契约选择',
+  subtitle: '长期架构决策',
+  description: '调度层准备签署新一批并发配额契约：选择快速预热常驻轻量协程抢占先手，或把全部算力投入升级一名核心服务节点。',
+  options: {
+    a: {
+      label: '启用开局常驻预热节点',
+      effectSummary: '未来 2 场战斗开局召唤 1 个 1/1 突袭节点。',
+      insightHint: '开局自带先手解场单位，可轻松应对早期快攻或配合牺牲联动。',
+    },
+    b: {
+      label: '定向强化核心节点',
+      effectSummary: '指定永久升级 1 张未升级随从牌；未来 2 场战斗在第 2 个己方回合少获得 1 点可用算力。',
+      insightHint: '永久强化核心随从贯穿整局征程，而减能仅短暂影响接下来两战的第 2 回合。',
+    },
+  },
+};
+
+events.event_index_route.v2 = {
+  title: '索引方案选择',
+  subtitle: '长期架构决策',
+  description: '热路径查询出现分化：为最关键的一张核心牌建立覆盖索引降低首抽门槛，或者将索引预算折现，代价是下一战对手开局披上额外护甲。',
+  options: {
+    a: {
+      label: '为核心牌建立覆盖索引',
+      effectSummary: '指定牌组中 1 张牌，未来 3 场战斗首次抽到时费用 -1（最低 0）。',
+      insightHint: '把关键高费引擎或核心指令提前一回合打出，能直接改变战局走向。',
+    },
+    b: {
+      label: '回收索引预算',
+      effectSummary: '获得 4 预算；下一场战斗敌方开局获得 4 点护甲。',
+      insightHint: '若当前牌组输出充沛，可用下一战敌方 4 点护甲换取一笔立即可用的市场预算。',
+    },
+  },
+};
+
+events.event_consistency_recovery.v2 = {
+  title: '一致性恢复',
+  subtitle: '长期架构决策',
+  description: '集群刚经历一次主从切换：你可以稳妥地对账回血并顺带清除一项持续负面状态，或者以当前可用性为代价，强行拉起一件全新的架构插件。',
+  options: {
+    a: {
+      label: '对账修复并清理暗伤',
+      effectSummary: '恢复 5 点可用性，并清除 1 个可清除的长期负面效果。',
+      insightHint: '回复可用性的同时一并化解此前架构决策留下的长期负载或减能代价。',
+    },
+    b: {
+      label: '带压接入新插件（损失 4 可用性）',
+      effectSummary: '失去 4 点可用性，获得 1 件未持有的普通架构插件。',
+      insightHint: '在血量安全时用生命换取常驻插件收益；可用性不足以承受代价时将自动禁用。',
+    },
+  },
+};
+
+events.event_release_drill.v2 = {
+  title: '灰度发布演练',
+  subtitle: '长期架构决策',
+  description: '灰度泳道已就绪：先领用一张自带强化的临时试验牌帮你在未来两战渡过难关，或者直接永久升级一张现有核心牌，代价是短期内每回合起手负载偏高。',
+  options: {
+    a: {
+      label: '试用临时强化模块',
+      effectSummary: '从 3 张候选中挑选 1 张已升级临时牌加入牌组，使用 2 场战斗后自动移除。',
+      insightHint: '无需污染后期牌库即可补足当前中段战力；临时牌不参与复制、改造与删牌。',
+    },
+    b: {
+      label: '永久升级并承担热身压力',
+      effectSummary: '指定永久升级 1 张未升级非临时牌；未来 2 场战斗每回合第 1 张手打牌额外 +1 负载。',
+      insightHint: '永久升级对首领战收益巨大，注意配合降载卡牌或英雄技能避免误入满载。',
+    },
+  },
+};
+
+events.event_failover_drill.v2 = {
+  title: '故障切换演练',
+  subtitle: '长期架构决策',
+  description: '灾备切换预案摆在桌面：开启双活开局防护垫稳住随后两场硬仗，或者压缩应急预留换取高额预算，代价是对手首次释放技能后下一次蓄力更快。',
+  options: {
+    a: {
+      label: '部署开局防护垫',
+      effectSummary: '未来 2 场战斗开局获得 3 点护甲。',
+      insightHint: '连续两战开局自带护甲，既保护可用性又可直接配合重甲类卡牌联动。',
+    },
+    b: {
+      label: '压缩预留换取高额预算',
+      effectSummary: '获得 6 预算；未来 2 场战斗敌方首次使用技能后，下一次技能冷却减少 1（最低为 1）。',
+      insightHint: '6 点预算足以在后续实验室完成关键注入或复制，适合能够快速压制对手的构筑。',
+    },
+  },
+};
+
+events.diag_idl_breaking_change.v2 = {
+  description: '新版本刚上线就爆发大量报错，所有报错都集中在还没升级的旧客户端，而数据库和服务器都很空闲。你会先采取哪种措施？',
+  diagnostic: {
+    incidentCode: 'IDL_BREAKING_CHANGE',
+    severity: 'P1',
+    signals: [
+      { metric: '版本状态', value: 'v2 刚切流', level: 'crit', clue: '错误是从新版本切流那一刻突然开始的，旧版本实例完全正常。' },
+      { metric: '出错范围', value: '仅旧版客户端 12%', level: 'crit', clue: '旧客户端看不懂新版本改掉的字段含义，导致解析失败。' },
+      { metric: '数据库与机器', value: '8ms 非常空闲', level: 'ok', clue: '服务器与数据库资源都很充裕，完全不是性能不够。' },
+      { metric: '改动检查', value: '复用旧字段编号', level: 'warn', clue: '新版本把原本的开关字段直接改成了多选编号，破坏了兼容。' },
+    ],
+    optimalTip: '刚发布就出错且资源空闲时，优先恢复旧版本兼容，而不是盲目加机器或反复重试同样会失败的请求。',
+    optimalCodeSnippet: events.diag_idl_breaking_change.diagnostic!.optimalCodeSnippet,
+  },
+  options: {
+    a: {
+      label: '恢复旧版本兼容，撤销破坏性字段改动',
+      effectSummary: '最佳诊断：获得下一战优势与 2 预算。',
+      insightHint: '直击版本不兼容根因：下一战起手多抽 1 张，移除敌方关键牌，并获得 2 预算。',
+    },
+    b: {
+      label: '先限制新版本流量，保住旧版本稳定服务',
+      effectSummary: '稳妥处置：获得 1 预算。',
+      insightHint: '能先缩小影响面、保护未受损用户，稳妥拿 1 预算，但未彻底修复字段兼容问题。',
+    },
+    c: {
+      label: '让失败的旧客户端加倍重试请求',
+      effectSummary: '错误处置：无奖励，展示原因。',
+      insightHint: '重试发送的仍是旧客户端看不懂的数据，只会让错误翻倍，正确做法是回滚不兼容改动。',
+    },
+  },
+};
+
+events.diag_race_detector.v2 = {
+  description: '平时单个请求测试完全正常，但 800 人同时抢同一份库存时频繁崩溃、还出现扣成负数的情况。你应该怎么处理？',
+  diagnostic: {
+    incidentCode: 'RACE_DETECTOR',
+    severity: 'P1',
+    signals: [
+      { metric: '单个请求测试', value: '100% 正常', level: 'ok', clue: '一次只来一个人时功能完全正确，说明核心逻辑本身没错。' },
+      { metric: '同时访问人数', value: '800 人并发', level: 'crit', clue: '人一多就同时读写同一份数据，彼此踩踏导致崩溃与超卖。' },
+      { metric: '错误提示', value: '同时修改同一内存', level: 'crit', clue: '系统明确报错有多个任务在同一瞬间改写同一块共享数据。' },
+      { metric: '安全防护', value: '未排队加锁', level: 'warn', clue: '缺少并发冲突检查，也没有让修改同一份数据的操作排队执行。' },
+    ],
+    optimalTip: '单人正常、多人同时改同一份数据才出错，根因是缺少并发保护；需要定位共享写入并用锁或条件更新排队保护。',
+    optimalCodeSnippet: events.diag_race_detector.diagnostic!.optimalCodeSnippet,
+  },
+  options: {
+    a: {
+      label: '先临时调低同时处理的请求数量，减缓冲突',
+      effectSummary: '稳妥处置：获得 1 预算。',
+      insightHint: '降低并发能暂时减少碰撞频率，稳妥获得 1 预算，但彻底解决仍需给共享数据加保护。',
+    },
+    b: {
+      label: '开启并发冲突检测，把同一份数据的读写放进保护区排队',
+      effectSummary: '最佳诊断：获得下一战优势与 2 预算。',
+      insightHint: '从根源消除多人同时改写冲突：下一战开局获得 5 点护甲，并获得 2 预算。',
+    },
+    c: {
+      label: '再增加更多并发处理通道，让请求跑得更快',
+      effectSummary: '错误处置：无奖励，展示原因。',
+      insightHint: '更多通道只会让更多人同时抢改同一份数据，崩溃更严重；应定位冲突并加锁保护。',
+    },
+  },
+};
+
+events.diag_online_ddl_lock.v2 = {
+  description: '服务器 CPU 只用了 22%，但所有订单页面卡死超过 8 秒。监控显示一个 15 分钟没结束的慢查询挡住了刚发起的改表操作，后面 140 个普通请求全被堵在队伍里。怎么处置？',
+  diagnostic: {
+    incidentCode: 'ONLINE_DDL_LOCK',
+    severity: 'P0',
+    signals: [
+      { metric: '服务器 CPU', value: '仅 22% 空闲', level: 'ok', clue: '机器算力远未打满，页面卡死纯粹是在干等别人释放锁。' },
+      { metric: '排队阻塞', value: '140 个请求卡住', level: 'crit', clue: '正常订单查询全都排在改表操作后面无法通过。' },
+      { metric: '排头堵点', value: '15 分钟未结束慢查询', level: 'crit', clue: '一条老查询一直占着表不放，导致改表一直等、后面全堵死。' },
+      { metric: '页面耗时', value: '8 秒超时', level: 'warn', clue: '等待队列越拉越长，再往里塞新请求只会更堵。' },
+    ],
+    optimalTip: 'CPU 很低却全员卡死时，先找排在最前面占着资源的堵点：取消排队中的改表并清理超长慢查询即可瞬间疏通。',
+    optimalCodeSnippet: events.diag_online_ddl_lock.diagnostic!.optimalCodeSnippet,
+  },
+  options: {
+    a: {
+      label: '继续多次重复提交改表操作',
+      effectSummary: '错误处置：无奖励，展示原因。',
+      insightHint: '重复提交只会往堵塞队列里再塞入更多等锁任务；应先取消等待中的改表并清理堵点慢查询。',
+    },
+    b: {
+      label: '先暂停非核心写入，避免排队继续加长',
+      effectSummary: '稳妥处置：获得 1 预算。',
+      insightHint: '能减缓队伍扩张，稳妥拿到 1 预算，但未解除最前方慢查询和改表的锁堵点。',
+    },
+    c: {
+      label: '取消排队中的改表并清理 15 分钟卡死查询，再设短超时变更',
+      effectSummary: '最佳诊断：获得下一战优势与 2 预算。',
+      insightHint: '直接疏通锁队列：下一战敌方生命降低 5 点、移除敌方关键牌，并获得 2 预算。',
+    },
+  },
+};
+
+events.diag_redis_bigkey.v2 = {
+  description: '缓存命中率高达 99%，绝大多数数据都在缓存里。但有一条足足 32MB 的超大热门记录每次读取都会卡住整个缓存通道，连带拖慢其他小请求。你会怎么做？',
+  diagnostic: {
+    incidentCode: 'REDIS_BIGKEY',
+    severity: 'P1',
+    signals: [
+      { metric: '缓存命中率', value: '99% 正常', level: 'ok', clue: '绝大多数数据都能直接从缓存拿到，缓存整体并没有失效。' },
+      { metric: '单条记录大小', value: '32MB 超大单条', level: 'crit', clue: '这一条巨无霸记录每次传输都堵住整条单线程通道。' },
+      { metric: '缓存延迟', value: '220ms 尖刺', level: 'crit', clue: '其他轻巧的小查询也被那条 32MB 大记录拖慢了。' },
+      { metric: '重复回源', value: '600 路同时查同一条', level: 'warn', clue: '它偶尔过期时，600 个请求会同时冲向数据库查同一份数据。' },
+    ],
+    optimalTip: '命中率 99% 却卡顿时，绝不能把整套缓存全删光；只需把 32MB 的巨型记录拆小，并把 600 路重复回源合并为 1 路。',
+    optimalCodeSnippet: events.diag_redis_bigkey.diagnostic!.optimalCodeSnippet,
+  },
+  options: {
+    a: {
+      label: '把 32MB 超大记录按业务拆小，并把重复回源合并为一次',
+      effectSummary: '最佳诊断：获得下一战优势与 2 预算。',
+      insightHint: '彻底消除大包堵路与并发回源风暴：下一战敌方生命削弱 6 点，并获得 2 预算。',
+    },
+    b: {
+      label: '先限制这条超大记录的访问频率，保护其他小请求',
+      effectSummary: '稳妥处置：获得 1 预算。',
+      insightHint: '先隔开大记录对周围请求的连带拖慢，稳妥获得 1 预算，后续仍需拆分超大记录。',
+    },
+    c: {
+      label: '直接把整个缓存全部清空重新加载',
+      effectSummary: '错误处置：无奖励，展示原因。',
+      insightHint: '原本 99% 命中的流量会瞬间全部压垮数据库；正确做法是针对性拆分 32MB 超大记录。',
+    },
+  },
+};
+
+events.diag_golden_five_min.v2 = {
+  description: '零点涌来平时 10 倍的流量，同时 5 分钟前刚推送过一次新配置。此刻接口延迟暴涨、连接池已用掉 98%，随时可能全站雪崩。你的第一步操作是？',
+  diagnostic: {
+    incidentCode: 'GOLDEN_FIVE_MIN',
+    severity: 'P0',
+    signals: [
+      { metric: '最近改动', value: '5 分钟前刚推配置', level: 'crit', clue: '延迟暴涨正好紧跟 23:55 的配置更新，高度可疑。' },
+      { metric: '访问流量', value: '平时的 10 倍', level: 'crit', clue: '非核心功能正在抢占核心下单链路的通道配额。' },
+      { metric: '连接池占用', value: '98% 濒临耗尽', level: 'crit', clue: '剩余容量只剩 2%，任何停机重启都会让服务彻底瘫痪。' },
+      { metric: '报错率', value: '18% 超时', level: 'warn', clue: '必须先止血恢复核心服务，再事后慢慢深查细节。' },
+    ],
+    optimalTip: '故障紧跟近期变更且负载逼近极限时，先冻结一切新改动、限制非核心流量并立刻回滚 5 分钟前的变更止血。',
+    optimalCodeSnippet: events.diag_golden_five_min.diagnostic!.optimalCodeSnippet,
+  },
+  options: {
+    a: {
+      label: '先临时限制非核心功能流量，把剩余连接留给核心链路',
+      effectSummary: '稳妥处置：获得 1 预算。',
+      insightHint: '限流保核心能先稳住局面拿到 1 预算，但未回滚 5 分钟前的疑似问题配置。',
+    },
+    b: {
+      label: '立刻冻结改动，限流保核心并回滚 5 分钟前的配置推送',
+      effectSummary: '最佳诊断：获得下一战优势与 2 预算。',
+      insightHint: '第一时间双管齐下止血：下一战开局获得 5 点护甲、移除敌方关键牌，并获得 2 预算。',
+    },
+    c: {
+      label: '把全部服务器立刻同时重启一遍',
+      effectSummary: '错误处置：无奖励，展示原因。',
+      insightHint: '十倍流量高峰下同时重启所有机器会让可用容量瞬间归零；应先限流并回滚近期变更。',
+    },
+  },
+};
+
+events.diag_pprof_flamegraph.v2 = {
+  description: '应用服务器 CPU 飙到 96%，但数据库查询只用 12 毫秒非常健康。性能分析图明确指出：64% 的 CPU 都浪费在循环里反复把同一份数据重复打包成文本。先改哪里？',
+  diagnostic: {
+    incidentCode: 'PPROF_FLAMEGRAPH',
+    severity: 'P1',
+    signals: [
+      { metric: '应用 CPU', value: '96% 接近满载', level: 'crit', clue: '瓶颈就在应用程序自己的计算上，不在外部依赖。' },
+      { metric: '耗时分布图', value: '64% 重复打包文本', level: 'crit', clue: '同一份不变的结果在循环里被重复编码了上万次，完全可以复用。' },
+      { metric: '等待任务数', value: '8000 个堆积', level: 'warn', clue: '单个任务算得太慢导致后面排起长队。' },
+      { metric: '数据库耗时', value: '12ms 非常健康', level: 'ok', clue: '数据库响应极快，不是瓶颈，不需要去动数据库索引。' },
+    ],
+    optimalTip: '性能画像已经指明 64% 算力耗在重复打包，而数据库仅 12ms 很健康；直接复用编码结果即可立竿见影。',
+    optimalCodeSnippet: events.diag_pprof_flamegraph.diagnostic!.optimalCodeSnippet,
+  },
+  options: {
+    a: {
+      label: '复用已打包的结果，消除循环里的重复编码并对比验证',
+      effectSummary: '最佳诊断：获得下一战优势与 2 预算。',
+      insightHint: '精准切中 64% CPU 热点：下一战起手多抽 1 张、削弱敌方 4 点生命，并获得 2 预算。',
+    },
+    b: {
+      label: '先临时扩容应用服务器，分摊 96% 的 CPU 压力',
+      effectSummary: '稳妥处置：获得 1 预算。',
+      insightHint: '扩容能短期缓解排队并获得 1 预算，但重复计算仍在持续浪费机器成本。',
+    },
+    c: {
+      label: '给数据库新增一套查询索引',
+      effectSummary: '错误处置：无奖励，展示原因。',
+      insightHint: '监控显示数据库只有 12ms 非常健康，加索引无法解决应用内部的重复打包热点。',
+    },
+  },
+};

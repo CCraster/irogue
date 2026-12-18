@@ -3,6 +3,7 @@ import type { CombatEntry } from './CombatLog';
 import type { ThemePack } from '../themes/types';
 import type { BoardApp } from '../renderer/BoardApp';
 import { formatCard } from '../themes/formatCard';
+import type { RulesVersion } from '../engine';
 
 import { ShieldIcon, StarIcon, BoltIcon, BattleSwordsIcon, BookIcon, CloseIcon } from './Icons';
 
@@ -13,8 +14,8 @@ const emotes = [
 export interface Reveal { defId: string; uid: string; cost: number; upgraded?: boolean }
 
 /** 亮牌与原事件并行。连续出牌直接替换，跳过和离场由调用方清空。 */
-export function EnemyReveal({ card, theme, allies }: { card: Reveal; theme: ThemePack; allies: number }) {
-  const info = formatCard(theme, card.defId, card.upgraded);
+export function EnemyReveal({ card, theme, allies, rulesVersion = 0 }: { card: Reveal; theme: ThemePack; allies: number; rulesVersion?: RulesVersion }) {
+  const info = formatCard(theme, card.defId, card.upgraded, rulesVersion);
   return <aside className="enemy-reveal" data-crowded={allies > 2} role="status">
     <img src={info.artPath} alt=""/><strong><b>{card.cost}</b>{info.name}</strong>
     <span>{info.shortEffect || info.rulesText}</span>

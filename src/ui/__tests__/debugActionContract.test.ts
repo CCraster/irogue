@@ -95,7 +95,7 @@ describe('Debug 面板零空操作契约守卫', () => {
         hooks.slots = []; hooks.cursor = 0;
         const calls = {
           boot: 0, scene: 0, battle: 0, preview: 0, queueFx: 0,
-          disable: 0, visualTheme: 0, guide: 0, fxTriggered: 0, sound: 0,
+          disable: 0, guide: 0, fxTriggered: 0, sound: 0,
         };
         const mockBoard = scenario === 'live_battle'
           ? ({
@@ -116,8 +116,6 @@ describe('Debug 面板零空操作契约守卫', () => {
 
         const makeView = () => DebugPanel({
           theme,
-          visualTheme: 'titanium-bronze',
-          onVisualTheme: () => { calls.visualTheme++; },
           onGuide: () => { calls.guide++; },
           board: () => mockBoard,
           battle: () => (scenario === 'live_battle' ? battleFixture : null),
